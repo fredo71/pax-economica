@@ -393,13 +393,13 @@
                             "DisplayName": "Growth",
                             "Kind": "value",
                             "Type": "float",
-                            "Formula": "0.5",
+                            "Formula": "0.5 if gdp < 25 else 0.25",
                             "calculated_value": 0.5,
                             "Unit": " / turn",
                             "Modifiable_by": [
                                 "director"
                             ],
-                            "Description": "per-turn growth rate. Read bare it resolves effective, so attached modifiers compose onto it without any formula looking for them."
+                            "Description": "per-turn growth rate, halved once this province's gdp reaches 25. Read bare it resolves effective, so attached modifiers compose onto it without any formula looking for them."
                         }
                     }
                 }
