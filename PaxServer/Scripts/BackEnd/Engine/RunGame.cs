@@ -15,6 +15,6 @@ public static class RunGame
     // reads only prevGameState, so the order values are filled in never matters (§1)
     public static double CalculateValue(GameState prevGameState, Value value)
     {
-        return FormulaReader.Evaluate(prevGameState, value);
+        return FormulaEvaluator.Evaluate(prevGameState, value);
     }
 }
