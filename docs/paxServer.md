@@ -185,7 +185,7 @@ Sending the whole game state has a known cost: anything sent can be read with F1
 
 ## Planned: the formula language
 
-Decided, not built yet. The language itself is defined in docs/engineSpec.md §2: a formula is a Python expression, plus `@Kind` and `prev.base`. This section keeps why.
+Decided, being built. The language itself is defined in docs/engineSpec.md §2: a formula is a Python expression, plus `@Kind` and `prev.base`. This section keeps why, and the order it is built in.
 
 **Why Python.** The AI writes formulas, so whatever a model writes from habit must mean what it expects. The spec used to mix C# and Python, with two silent traps: `%` took C#'s sign (`-7 % 3` was `-1`, where Python gives `2`), and `not` took C#'s precedence (`not a == b` read as `(not a) == b`). Taking Python's meaning along with its syntax removes both. Two departures: nothing raises (division by zero, an index out of range and a missing name each give an answer and log), and it is strictly typed, since every value declares its type. Conditions are bools, `and`/`or` return a bool rather than an operand, and types are checked at load. C# was considered for its typing and rejected: its habits clash with the spec in bigger ways (`7 / 2` is `3` between ints, a bool cannot be multiplied, no random an expression can call).
 
@@ -203,7 +203,16 @@ Decided, not built yet. The language itself is defined in docs/engineSpec.md §2
 
 Steps chain, so a formula can go up, down, and up again: `@Province.institution_military.manpower`. If a step finds nothing, the result is null; the null carries through the formula and becomes the type's default (0) at the end, and is logged once so a typo does not silently read 0 forever.
 
-**How it will be built.** Every node (game state, actor, province, world, institution, value) implements one interface: `Parent` (the node that contains it, null at the top), `Kind` (what `@` checks) and `FindChild(name)` (one step down). The walk lives in one place, using only those three. `Parent` is `[JsonIgnore]` (it would loop forever when serialised) and is wired by the game state after every load and `Copy()`, replacing `AssignPaths`; a value's path can then be computed from its parents instead of stored.
+**Built in slices.** The chain is in place: tokens (`TokenReader`), the tree (`SyntaxTreeBuilder`, covering the whole syntax) and the walk (`FormulaEvaluator`, covering only arithmetic and names so far). A slice adds one group of the language across everything it needs at once: the data that holds its values, its type rule and its evaluation. Each slice starts from a real formula in `europe.json` that the game cannot run yet, and is done when the game runs it.
+
+1. **Bools.** Comparisons (chained), `and`, `or`, `not`, `True`, `False` and `a if c else b`. A bool is carried as 1 or 0 while evaluating, since §2 makes a bool count as a number. The first formula: Andorra's (`ad_06`) growth, `0.5 if gdp < 25 else 0.25`. Its gdp starts near 23.6 and grows 0.5% a turn, so its growth halves after about 12 turns; the other 385 provinces stay at `0.5` to compare against. This slice also brings the type check (below), with two types: number and bool.
+2. **Values that hold a province, and lists.** `neighbors` kept on load, `ref(province)` and `list` values, indexing, `in`, `len`, `choice`, and entities getting values of their own. This is what lets an entity move on its own.
+3. **Comprehensions, reducers and `key=lambda`.**
+4. **`@Kind`**, and the rest of §2's function set.
+
+**The type check runs when a game is created.** Every formula's tree is built once and checked against each value's own declared `Type` (`float` and `int` are numbers, `bool` is a bool); a name's type is read from the value it points at. A document with a type error is refused, listing every problem, the same way a document whose provinces don't match the map is refused. Each tick then rebuilds the trees and evaluates them without repeating the check.
+
+**How the references will be built.** Every node (game state, actor, province, world, institution, value) implements one interface: `Parent` (the node that contains it, null at the top), `Kind` (what `@` checks) and `FindChild(name)` (one step down). The walk lives in one place, using only those three. `Parent` is `[JsonIgnore]` (it would loop forever when serialised) and is wired by the game state after every load and `Copy()`, replacing `AssignPaths`; a value's path can then be computed from its parents instead of stored.
 
 **Rejected.**
 - `self`: undefined, as above.
@@ -232,7 +241,7 @@ After milestone 1:
 8. **(done)** the page reads `GET /api/game` instead of `sampleGameState.json`: its schema and join follow the game document's shape, and a Next turn button runs a tick and redraws, keeping the selected province and its open blocks
 9. **(done)** each tab plays its own game: `POST /api/game` creates one and sends its token, the page keeps it in `sessionStorage` and sends it on every call, and a game unused for 30 minutes is dropped (the page then starts a new one)
 10. **(done)** entities: each actor's `Entity` entries are loaded and checked (every location is a province), and drawn as a clickable dot in the owner's colour. The side panel shows either a province, with an Entities dropdown, or an entity, with its owner and a button to its location
-11. the formula language (docs/engineSpec.md §2, Planned above), so entities can move on their own
+11. the formula language (docs/engineSpec.md §2), so entities can move on their own. Built in slices (Planned above): the chain of tokens, tree and walk is **(done)**, running today's arithmetic; next is bools
 12. clicks become actions (`POST /actions`), and the server decides
 13. the engine goes behind the server (docs/engineSpec.md)
 14. the server pushes the new game state to every open page (SignalR) each time the engine stops
