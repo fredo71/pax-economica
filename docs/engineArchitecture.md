@@ -61,7 +61,7 @@ JSON gives the **document** structure for free — holders, values, paths, the f
 JSON gives nothing for what is *inside* an expression field. `exemple.json:35` is one opaque string to a JSON reader:
 
 ```
-"sum( a.diplomacy.at_war as t where t.key == b apply t.value ) > 0"
+"sum(is_at_war for rival, is_at_war in a.diplomacy.at_war.items() if rival == b) > 0"
 ```
 
 So the compiler stages apply only to the contents of expression fields. Roughly eight fields carry them:
@@ -171,20 +171,20 @@ This also means a checked node cannot hold a direct pointer to a declaration. La
 
 Expressions are lexed, parsed and bound once, when the document is loaded. Nothing re-parses during a tick. A holder created mid-tick has its own declarations bound at that point and added to the collection — nothing existing is touched.
 
-### The pipeline is not a function call
+### The comprehension is not a function call
 
-`sum(x)` is ordinary call syntax. `x as t where p apply q` is not: `p` cannot be evaluated before `t` exists, where a function call evaluates its arguments first. So the pipeline gets its own node:
+`sum(x)` is ordinary call syntax. `q for t in x if p` is not: `p` and `q` cannot be evaluated before `t` exists, where a function call evaluates its arguments first. So the comprehension gets its own node:
 
 ```
 source      provinces
 variable    "p"
-filter      p.owner == self      optional
+filter      p.owner == @Actor    optional
 projection  p.gdp                optional
 ```
 
 Evaluating it iterates the source and, for each element, makes a child context binding the variable, evaluates the filter there, and if truthy evaluates the projection there. This is what LINQ's `Where` and `Select` do, and the implementation uses them directly over `List<Value>`.
 
-Note `min` and `max` appear twice in §2 — as scalar selection at line 40 and as reducers at line 43. Same name, two arities.
+Note `min` and `max` appear three times in §2 — as scalar selection, as reducers, and as choosers with `key=lambda`. Same name, told apart by their arguments. `lambda` gets the same treatment as a comprehension: its body is evaluated once per element, in a child context binding its parameter.
 
 ---
 
@@ -303,15 +303,15 @@ Evaluate("2 + 3 * 4")   ->  14
 **Covered**
 
 ```
-arithmetic   + - * / %
-comparison   < > <= >= == !=
+arithmetic   + - * / // % **
+comparison   < > <= >= == !=, chained
 logical      and or not
-selection    if  clamp  abs  sign  trunc,  and min/max over scalars
-precedence   §2 line 100
-division     saturation and modulo, §2 lines 62-68
+selection    a if c else b,  clamp  abs  sign  round  int,  and min/max over scalars
+precedence   §2 Logical operators
+division     saturation, floor division and modulo, §2 Division, modulo and truncation
 ```
 
-**Excluded:** `as/where/apply`, all reducers, the roots (`provinces`, `actors`, `entities`, `contracts`), `adjacent`, `provinces_within`, `has`, `get`, `flatten`. Each needs a world. Also `random()` — §2 line 124 hashes against holder id, value path and tick, none of which exist yet.
+**Excluded:** comprehensions, lists, all reducers and choosers, the roots (`provinces`, `actors`, `entities`, `contracts`), names (`@Kind`, `.name`), `provinces_within`, `hasattr`, `get`, `flatten`. Each needs a world. Also `random()`, `uniform`, `randint` and `choice` — §2 Chance hashes against holder id, value path and tick, none of which exist yet.
 
 `DIV_EPSILON` and `MAX_VALUE` live in the document's `Settings` (§15), which this slice has no document for, so the evaluator takes them as arguments.
 
@@ -321,14 +321,14 @@ Table-driven, one row per rule, per `docs/testing.md`.
 
 | Group | Rows drawn from |
 |---|---|
-| arithmetic | §2 line 37 |
-| precedence and associativity | §2 line 100 — `2 + 3 * 4 == 14`, `10 - 3 - 2 == 5` |
-| division | §2 lines 62-64 — `0/0 == 0`, saturation sign preserved |
-| modulo | §2 lines 66-74 — `-7 % 3 == -1`, follows the dividend |
-| truncation | §2 line 76 — toward zero, and `a == trunc(a/b)*b + (a%b)` |
-| logical | §2 lines 89-92 — `3 and 5 == 1`, results always 0 or 1 |
-| comparison | §2 line 38 — returns 0 or 1 |
-| selection | §2 line 40 |
+| arithmetic | §2 function set |
+| precedence and associativity | §2 Logical operators — `2 + 3 * 4 == 14`, `10 - 3 - 2 == 5`, `-2 ** 2 == -4`, `not 1 == 2` is 1 |
+| division | §2 Division — `0/0 == 0`, saturation sign preserved |
+| modulo | §2 Division — `-7 % 3 == 2`, follows the divisor |
+| truncation | §2 Division — `int(x)` toward zero, `//` floors, and `a == (a // b) * b + a % b` |
+| logical | §2 Logical operators — `True and False` is False; `3 and 5` is a type error, not 5 |
+| comparison | §2 function set — returns a bool, `0 < 5 < 10` chains, and `True + 1 == 2` |
+| selection | §2 Selection |
 | totality | §1 line 26 — no input produces an exception |
 | parse errors | malformed text yields a diagnostic, never a crash |
 

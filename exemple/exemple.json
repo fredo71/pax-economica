@@ -32,7 +32,7 @@
                 "a",
                 "b"
             ],
-            "Value": "sum( a.diplomacy.at_war as t where t.key == b apply t.value ) > 0",
+            "Value": "sum(is_at_war for rival, is_at_war in a.diplomacy.at_war.items() if rival == b) > 0",
             "Revisable_by": [],
             "Description": "true when a is at war with b. Revisable_by is empty, so no AI can redefine what counts as hostile."
         }
@@ -43,7 +43,7 @@
                 "gdp": {
                     "Kind": "formula",
                     "Type": "float",
-                    "Value": "sum( provinces as p where p.owner == self apply p.gdp )",
+                    "Value": "sum(p.gdp for p in provinces if p.owner == @Actor)",
                     "calculated_value": 1000,
                     "Description": "the nation's total economic output: the sum of gdp across every province it owns."
                 },
@@ -64,7 +64,7 @@
                 "money": {
                     "Kind": "formula",
                     "Type": "float",
-                    "Value": "prev.base + gdp*tax - sum( self.get(cost) )",
+                    "Value": "prev.base + gdp*tax - sum(@Actor.get(cost))",
                     "calculated_value": 0,
                     "Description": "the treasury: rises from tax revenue, falls as everything tagged cost is paid."
                 }
@@ -135,7 +135,7 @@
             "Emissions": [
                 {
                     "When": "loyalty < 0.3",
-                    "Applies_to": "provinces as p where p.owner == self",
+                    "Applies_to": "[p for p in provinces if p.owner == @Actor]",
                     "Modifier_id": [
                         {
                             "Target_value": "institution_economy_province.growth",
@@ -150,7 +150,7 @@
                             "On_match": "cancel"
                         }
                     ],
-                    "Description": "disloyalty drags on growth everywhere this nation rules. self resolves to the holder, so Applies_to means this actor's provinces; bare loyalty resolves inside this institution."
+                    "Description": "disloyalty drags on growth everywhere this nation rules. @Actor reaches the actor carrying this institution, so Applies_to means this actor's provinces; bare loyalty resolves inside this institution."
                 }
             ]
         }
@@ -184,19 +184,19 @@
             "location": {
                 "Kind": "formula",
                 "Type": "ref(province)",
-                "Value": "if( progress.base >= 1, destination, prev.base )",
+                "Value": "destination if progress.base >= 1 else prev.base",
                 "calculated_value": "",
                 "Description": "where it stands. A formula rather than a value, because this type moves: it snaps to destination the instant progress crosses 1, with no landing step anywhere."
             },
             "movement": {},
             "on_encounter": {
-                "soldiers": "-sum( others as o where hostile(self.owner, o.owner) apply o.soldiers ) * 0.1",
+                "soldiers": "-sum(o.soldiers for o in others if hostile(@Entity.owner, o.owner)) * 0.1",
                 "Revisable_by": []
             },
             "Destroyed_when": "soldiers < 10",
             "on_destroy": [
                 {
-                    "Write": "self.owner.institution_economy_nation.Modifier",
+                    "Write": "@Entity.owner.institution_economy_nation.Modifier",
                     "Id": "auto",
                     "Template": "modifier_one_time_cost",
                     "Arg": {
@@ -260,13 +260,13 @@
                     "Writable_by": [
                         "move_army"
                     ],
-                    "Valid": "count( adjacent(self.location) as c where c.id == value ) > 0",
+                    "Valid": "value in @Entity.location.neighbors",
                     "Description": "where it is headed. Only move_army writes it, and only to an adjacent province."
                 },
                 "progress": {
                     "Kind": "formula",
                     "Type": "float",
-                    "Value": "if( prev.base >= 1, prev.base - 1, prev.base + self.speed )",
+                    "Value": "prev.base - 1 if prev.base >= 1 else prev.base + @Entity.speed",
                     "calculated_value": 0,
                     "Bounds": [
                         0,
@@ -366,7 +366,7 @@
     "Actions": {
         "recruit_army": {
             "Description": "spend money to raise an army. The upfront charge is a one-tick modifier, not a direct write, because money is a formula and formulas are never written.",
-            "Requires": "self.institution_economy_nation.money >= soldiers*1000",
+            "Requires": "@Actor.institution_economy_nation.money >= soldiers*1000",
             "Available": [
                 "owner"
             ],
@@ -383,12 +383,12 @@
             },
             "Effect": [
                 {
-                    "Write": "self.Entity",
+                    "Write": "@Actor.Entity",
                     "Id": "auto",
                     "Template": "entity_army",
                     "Arg": {
                         "owner": {
-                            "Value": "self.id"
+                            "Value": "@Actor.id"
                         },
                         "location": {
                             "Value": "location"
@@ -399,7 +399,7 @@
                     }
                 },
                 {
-                    "Write": "self.institution_economy_nation.Modifier",
+                    "Write": "@Actor.institution_economy_nation.Modifier",
                     "Id": "auto",
                     "Template": "modifier_one_time_cost",
                     "Arg": {
@@ -412,7 +412,7 @@
         },
         "establish_economy": {
             "Description": "attach a fresh economy institution. Free, but only if there is not one already.",
-            "Requires": "self.has(institution_economy_nation) == 0",
+            "Requires": "not hasattr(@Actor, \"institution_economy_nation\")",
             "Available": [
                 "owner"
             ],
@@ -420,7 +420,7 @@
             "Parameters": {},
             "Effect": [
                 {
-                    "Write": "self.Institution",
+                    "Write": "@Actor.Institution",
                     "Id": "institution_economy_nation",
                     "Template": "institution_economy_nation"
                 }
@@ -428,7 +428,7 @@
         },
         "move_army": {
             "Description": "order one of the owner's movable entities toward an adjacent province. Writes destination, never location, because location is a formula and cannot be written.",
-            "Requires": "true",
+            "Requires": "True",
             "Available": [
                 "owner"
             ],
@@ -436,7 +436,7 @@
             "Parameters": {
                 "army": {
                     "Type": "ref(entity)",
-                    "Filter": "count( value.get(movable_location) ) > 0 and value.owner == self.id",
+                    "Filter": "len(value.get(movable_location)) > 0 and value.owner == @Actor.id",
                     "Description": "which of the owner's movable entities to order."
                 },
                 "destination": {
@@ -457,7 +457,7 @@
         },
         "defect": {
             "Description": "bribe a demoralised enemy army into changing sides. One value write, because ownership is a field rather than a position in the document.",
-            "Requires": "self.institution_economy_nation.money >= bribe and bribe >= army.soldiers * 100 * army.morale",
+            "Requires": "@Actor.institution_economy_nation.money >= bribe and bribe >= army.soldiers * 100 * army.morale",
             "Available": [
                 "actor"
             ],
@@ -465,7 +465,7 @@
             "Parameters": {
                 "army": {
                     "Type": "ref(entity)",
-                    "Filter": "value.type == \"entity_army\" and value.owner != self.id and hostile(self.id, value.owner)",
+                    "Filter": "value.type == \"entity_army\" and value.owner != @Actor.id and hostile(@Actor.id, value.owner)",
                     "Description": "an enemy army you are at war with."
                 },
                 "bribe": {
@@ -478,12 +478,12 @@
                     "Write": "army",
                     "Arg": {
                         "owner": {
-                            "Value": "self.id"
+                            "Value": "@Actor.id"
                         }
                     }
                 },
                 {
-                    "Write": "self.institution_economy_nation.Modifier",
+                    "Write": "@Actor.institution_economy_nation.Modifier",
                     "Id": "auto",
                     "Template": "modifier_one_time_cost",
                     "Arg": {
@@ -503,7 +503,7 @@
                         "gdp": {
                             "Kind": "formula",
                             "Type": "float",
-                            "Value": "sum( provinces as p where p.owner == self apply p.gdp )",
+                            "Value": "sum(p.gdp for p in provinces if p.owner == @Actor)",
                             "calculated_value": 1000,
                             "Description": "the nation's total economic output: the sum of gdp across every province it owns."
                         },
@@ -524,7 +524,7 @@
                         "money": {
                             "Kind": "formula",
                             "Type": "float",
-                            "Value": "prev.base + gdp*tax - sum( self.get(cost) )",
+                            "Value": "prev.base + gdp*tax - sum(@Actor.get(cost))",
                             "calculated_value": 0,
                             "Description": "the treasury: rises from tax revenue, falls as everything tagged cost is paid."
                         }
@@ -575,7 +575,7 @@
                     "location": {
                         "Kind": "formula",
                         "Type": "ref(province)",
-                        "Value": "if( progress.base >= 1, destination, prev.base )",
+                        "Value": "destination if progress.base >= 1 else prev.base",
                         "calculated_value": "province_france",
                         "Description": "where it stands. A formula rather than a value, because this type moves: it snaps to destination the instant progress crosses 1, with no landing step anywhere."
                     },
@@ -633,13 +633,13 @@
                             "Writable_by": [
                                 "move_army"
                             ],
-                            "Valid": "count( adjacent(self.location) as c where c.id == value ) > 0",
+                            "Valid": "value in @Entity.location.neighbors",
                             "Description": "where it is headed. Only move_army writes it, and only to an adjacent province."
                         },
                         "progress": {
                             "Kind": "formula",
                             "Type": "float",
-                            "Value": "if( prev.base >= 1, prev.base - 1, prev.base + self.speed )",
+                            "Value": "prev.base - 1 if prev.base >= 1 else prev.base + @Entity.speed",
                             "calculated_value": 0,
                             "Bounds": [
                                 0,
@@ -650,13 +650,13 @@
                     },
                     "movement": {},
                     "on_encounter": {
-                        "soldiers": "-sum( others as o where hostile(self.owner, o.owner) apply o.soldiers ) * 0.1",
+                        "soldiers": "-sum(o.soldiers for o in others if hostile(@Entity.owner, o.owner)) * 0.1",
                         "Revisable_by": []
                     },
                     "Destroyed_when": "soldiers < 10",
                     "on_destroy": [
                         {
-                            "Write": "self.owner.institution_economy_nation.Modifier",
+                            "Write": "@Entity.owner.institution_economy_nation.Modifier",
                             "Id": "auto",
                             "Template": "modifier_one_time_cost",
                             "Arg": {
@@ -676,7 +676,7 @@
                         "gdp": {
                             "Kind": "formula",
                             "Type": "float",
-                            "Value": "sum( provinces as p where p.owner == self apply p.gdp )",
+                            "Value": "sum(p.gdp for p in provinces if p.owner == @Actor)",
                             "calculated_value": 1000,
                             "Description": "the nation's total economic output: the sum of gdp across every province it owns."
                         },
@@ -697,7 +697,7 @@
                         "money": {
                             "Kind": "formula",
                             "Type": "float",
-                            "Value": "prev.base + gdp*tax - sum( self.get(cost) )",
+                            "Value": "prev.base + gdp*tax - sum(@Actor.get(cost))",
                             "calculated_value": 0,
                             "Description": "the treasury: rises from tax revenue, falls as everything tagged cost is paid."
                         }
@@ -753,7 +753,7 @@
                 "Writable_by": [
                     "actor"
                 ],
-                "Valid": "count( self.entities as e where e.owner == value and e.type == \"entity_army\" ) > 0 and count( self.entities as e where e.owner == prev.base and e.type == \"entity_army\" ) == 0",
+                "Valid": "any(e.owner == value and e.type == \"entity_army\" for e in @Province.entities) and not any(e.owner == prev.base and e.type == \"entity_army\" for e in @Province.entities)",
                 "Description": "who holds this province. Writable by any actor, but only one with an army here while the current owner has none. Two claimants in one phase produce two distinct ref writes, so neither lands and the tile stays put."
             },
             "Modifier": {
@@ -817,7 +817,7 @@
                 "Writable_by": [
                     "actor"
                 ],
-                "Valid": "count( self.entities as e where e.owner == value and e.type == \"entity_army\" ) > 0 and count( self.entities as e where e.owner == prev.base and e.type == \"entity_army\" ) == 0"
+                "Valid": "any(e.owner == value and e.type == \"entity_army\" for e in @Province.entities) and not any(e.owner == prev.base and e.type == \"entity_army\" for e in @Province.entities)"
             },
             "Modifier": {},
             "Institution": {
@@ -887,8 +887,8 @@
             },
             "Emissions": [
                 {
-                    "When": "true",
-                    "Applies_to": "actors as a where a.id == \"fra\"",
+                    "When": "True",
+                    "Applies_to": "[a for a in actors if a.id == \"fra\"]",
                     "Modifier_id": [
                         {
                             "Modifier_id": "modifier_removed_cost",
@@ -903,8 +903,8 @@
                     "Description": "the payer's side."
                 },
                 {
-                    "When": "true",
-                    "Applies_to": "actors as a where a.id == \"eng\"",
+                    "When": "True",
+                    "Applies_to": "[a for a in actors if a.id == \"eng\"]",
                     "Modifier_id": [
                         {
                             "Modifier_id": "modifier_removed_cost",
@@ -933,8 +933,8 @@
             ],
             "Emissions": [
                 {
-                    "When": "true",
-                    "Applies_to": "provinces as p where p.owner == \"fra\" or p.owner == \"eng\"",
+                    "When": "True",
+                    "Applies_to": "[p for p in provinces if p.owner == \"fra\" or p.owner == \"eng\"]",
                     "Modifier_id": [
                         {
                             "Target_value": "institution_economy_province.growth",

@@ -58,7 +58,7 @@ The densest tests in the project, and the ones to write most of.
 [InlineData("2 + 3 * 4",  14)]
 [InlineData("10 / 0",      0)]   // §2 DIV_EPSILON
 [InlineData("7 % 3",       1)]
-[InlineData("trunc(3.9)",  3)]
+[InlineData("int(3.9)",    3)]
 public void Arithmetic(string expr, double expected) =>
     Assert.Equal(expected, Eval(expr), precision: 9);
 ```

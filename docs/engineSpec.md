@@ -29,28 +29,42 @@ Order-independence is a property the implementation has to preserve, not merely 
 
 ## 2. Expressions
 
+**An expression is a Python expression**: Python's syntax, Python's meaning and Python's operator precedence. The AI writes these, and an expression a model writes from habit must mean what it expects. Two things have no Python equivalent and are the only syntax to learn: `@Kind` (Roots and sets, below) and `prev.base` / `prev.effective` (§4).
+
 One closed function set. Formulas, conditions, hooks and validity checks all draw on it, and nothing outside it exists.
 
 ```
 ENGINE
 
-arithmetic      + − × ÷ %
-comparison      < > <= >= == !=          returning 0 or 1
-logical         and, or, not             returning 0 or 1
-selection       if(c, a, b), min, max, clamp, abs, sign, trunc
-chance          random(), random(a, b), random_int(a, b)
-sets            as, where, apply
-reducers        sum, count, avg, min, max
-roots           provinces, actors, entities, contracts
-map             adjacent(p), provinces_within(p, n)
-presence        <holder>.has(name)
+arithmetic      + - * / // % **
+comparison      < > <= >= == !=, chained (0 < x < 10)   returning a bool
+membership      in, not in                               returning a bool
+logical         and, or, not                             bools in, a bool out
+selection       a if c else b, min, max, clamp, abs, sign, round, int
+chance          random(), uniform(a, b), randint(a, b), choice(xs)
+literals        0.5, "text", True, False, None, [a, b, c]
+lists           xs[i], len(xs)
+comprehensions  <expr> for <name> in <set> if <condition>
+reducers        sum, len, avg, min, max, any, all
+choosers        max(xs, key=lambda p: ...), min(xs, key=lambda p: ...)
+names           growth, @Province, .name, provinces, actors, entities, contracts, world
+map             p.neighbors, provinces_within(p, n)
+presence        hasattr(<holder>, "<name>")
 search          <holder>.get(tag), get_effective(tag), get_base(tag)
 shape           flatten
 ```
 
+**There are no statements.** No assignment, no loops, no `def`, no imports, no classes, and `lambda` only as a `key=`. An expression computes one answer and always ends.
+
 There is no pathfinding. `provinces_within` returns a set of provinces, never a route.
 
-**There is no positional operation on a set or list.** No indexing, no `first`, no `last`, no `sort`. This is a standing constraint rather than an omission: list concatenation (§3) composes in whatever order modifiers are walked, and that order is unobservable *only* because nothing can read a position. Anything positional added later breaks the frozen-phase invariant the same day, and would have to arrive with a rule fixing composition order.
+**Where Python would raise, this language answers and logs.** Division by zero saturates, an index out of range is clamped, and a missing name gives its type's default (§3). It follows from §1: no expression may fail.
+
+**Unlike Python, it is strictly typed.** Every value declares its type (§3), so every expression has one, and it is checked when the document is loaded, not when the expression runs: a mistake is reported once, with its position, as a load error (§15). Three rules follow:
+
+- **A condition is a bool.** `and`, `or`, `not`, `a if c else b`, a comprehension's `if`, `any` and `all` accept only bools. Python's truthiness is gone: `x if neighbors else y` is a type error, written `len(neighbors) > 0` instead.
+- **A bool is a number.** As in Python, `True` is 1 and `False` is 0 in arithmetic, so `-0.3 * (winter_severity > 0.5)` is legal. A number is never a bool.
+- **Both branches of `a if c else b` have the same type**, and so do both sides of `==`, except a bool compared with a number.
 
 ### Division, modulo and truncation
 
@@ -59,60 +73,54 @@ All arithmetic evaluates in float. There is no integer arithmetic to mix with, s
 ```
 ENGINE
 
-x / y  =  0                       when |x| < DIV_EPSILON and |y| < DIV_EPSILON
-       =  sign(x) * MAX_VALUE     when |y| < DIV_EPSILON
-       =  x / y                   otherwise
+x / y   =  0                       when |x| < DIV_EPSILON and |y| < DIV_EPSILON
+        =  sign(x) * MAX_VALUE     when |y| < DIV_EPSILON
+        =  x / y                   otherwise
 
-x % y  =  0                       when |y| < DIV_EPSILON
-       =  remainder, sign following the DIVIDEND, as in C#
+x // y  =  0                       when |y| < DIV_EPSILON
+        =  floor(x / y)            otherwise, as in Python
+
+x % y   =  0                       when |y| < DIV_EPSILON
+        =  remainder, sign following the DIVISOR, as in Python
 ```
 
 `DIV_EPSILON` and `MAX_VALUE` are engine constants (§15). The sign is preserved, so a negative numerator over zero returns negative. `0 / 0` is 0, because a saturating answer has no meaning when there is nothing to divide.
 
 Modulo by zero returns 0 rather than saturating, because `|x % y| < |y|` always holds — as the divisor shrinks toward zero so does the result, so zero is the limit rather than an arbitrary choice.
 
-**`%` follows the dividend**, so `-7 % 3` is `-1`, not `2`. State this loudly: truncated-mod versus floor-mod is the classic silent cross-language difference, and a model trained mostly on Python will assume the wrong one.
+**`%` follows the divisor, as in Python**, so `-7 % 3` is `2`, not `-1`. Truncated-mod versus floor-mod is the classic silent cross-language difference; Python's is chosen because it is the one a model assumes.
 
-**`trunc(x)` discards the fractional part, toward zero**, and integer division is written `trunc(a / b)`. The direction is forced rather than chosen: the identity `a == trunc(a/b) * b + (a % b)` only holds with truncation toward zero, so `%` following the dividend and `trunc` rounding toward zero are one decision, not two.
+**`//` floors, and `%` follows the divisor: one decision, not two.** The identity `a == (a // b) * b + a % b` only holds with both. `int(x)` discards the fractional part toward zero and `round(x)` rounds half to even, both as in Python.
 
 This is the rule that makes ratio expressions safe. A denominator of zero means the quantity being divided by is absent, and saturating is almost always the right reading — a demand of zero should produce an unbounded ratio, not a collapsed one. Downstream, `min`, `clamp` and `bounds` contain it.
 
 ### Logical operators
 
-C#'s semantics, spelled as words because that is what the scenarios already
-use and what reads in a JSON string. Any nonzero figure is true; the result
-is always 0 or 1.
+Python's spelling, strictly typed: both sides are bools and the result is a bool.
 
 ```
 ENGINE
 
-not a       1 when a is zero, else 0
-a and b     1 when both are nonzero, else 0        &&
-a or b      1 when either is nonzero, else 0       ||
+not a       True when a is False, else False
+a and b     True when both are True, else False
+a or b      True when either is True, else False
 ```
 
-Precedence follows C# exactly, so an expression a model writes from habit
-parses the way it expects:
+**Here `and` and `or` always return a bool**, where Python returns one of the operands. `3 and 5` is a type error, not 5, and `bribe or 0` is not a default — a missing value already reads as its type default (§3), so the idiom has nothing to do.
+
+Precedence follows Python exactly, so an expression a model writes from habit parses the way it expects:
 
 ```
 ENGINE
 
-not   >   * / %   >   + −   >   < > <= >=   >   == !=   >   and   >   or
+**   >   unary -   >   * / // %   >   + -   >   in, not in, < > <= >= == !=   >   not   >   and   >   or   >   if-else   >   lambda
 ```
 
-**They short-circuit, and that is observationally free here.** In C#, `&&`
-skipping its right operand matters because evaluation can have effects or
-throw. In this engine an expression can do neither — §1 makes every operation
-total, and nothing in the function set writes — so skipping is a speed
-decision that no formula can detect. Even `random()` is unaffected, being a
-hash over coordinates rather than a draw from a stream.
+Two consequences worth stating, because both differ from C#: `not a == b` is `not (a == b)`, and `-2 ** 2` is `-4`. Comparisons chain: `0 < x < 10` is `0 < x and x < 10`.
 
-**`and` is not multiplication**, despite §2's older "conditionality is
-multiplication" framing, which stands for *scaling* a magnitude by a
-condition. As a logical operator it must normalise: `3 and 5` is 1, where
-`3 * 5` is 15. Multiplication remains the right tool for
-`-0.3 * (winter_severity > 0.5)`, where the comparison is already 0 or 1 and
-the product is a magnitude rather than a truth value.
+**They short-circuit, and that is observationally free here.** In Python, `and` skipping its right operand matters because evaluation can have effects or raise. In this engine an expression can do neither — §1 makes every operation total, and nothing in the function set writes — so skipping is a speed decision that no formula can detect. Even `random()` is unaffected, being a hash over coordinates rather than a draw from a stream.
+
+**`and` is not multiplication.** `and` combines truth values; multiplication scales a magnitude. Multiplication remains the right tool for `-0.3 * (winter_severity > 0.5)`, where the comparison is a bool, counts as 0 or 1, and the product is a magnitude rather than a truth value.
 
 ### Chance
 
@@ -124,15 +132,16 @@ ENGINE
 random() = hash( WORLD_SEED, holder_id, value_path, tick, call_site )
 ```
 
-`call_site` is the static index of that `random()` occurrence within its expression, assigned at parse time, so two draws in one formula differ while each stays stable.
+`call_site` is the static index of that call within its expression, assigned at parse time, so two draws in one formula differ while each stays stable. The other three are built on the same hash.
 
 ```
 random()             uniform float in [0, 1)
-random(a, b)         uniform float in [a, b)
-random_int(a, b)     uniform int in [a, b], inclusive
+uniform(a, b)        uniform float in [a, b)
+randint(a, b)        uniform int in [a, b], both ends included
+choice(xs)           one element of xs, each equally likely
 ```
 
-Total on every input: `random(5, 5)` is 5, and reversed bounds return `a` rather than failing.
+The names and meanings are Python's (`random.random`, `random.uniform`, `random.randint`, `random.choice`). Total on every input: `uniform(5, 5)` is 5, reversed bounds return `a` rather than failing, and `choice` of an empty list is `None`.
 
 Everything §1 requires falls out. The same coordinates give the same figure however many times they are read, so a formula read in phase 1 and again in phase 4 draws once. Nothing is consumed, so call order cannot matter. One seed persists instead of generator state, and a tick replays identically.
 
@@ -140,44 +149,66 @@ A hook trigger of `becomes random() < 0.05` fires on roughly one tick in twenty,
 
 ### Roots and sets
 
+**Names.** An expression reaches other values by walking the tree of holders:
+
+| written | means |
+|---|---|
+| `growth` | a value on the same holder |
+| `prev.base`, `prev.effective` | this value's own last figure (§4) |
+| `@Province`, `@Actor`, `@Entity`, `@Institution`, `@World` | up to the nearest containing holder of that kind |
+| `.name` | one step down. Through a ref, it steps into what the ref points at: `@Entity.location.neighbors` |
+| `provinces`, `actors`, `entities`, `contracts`, `world` | from the root. `provinces.be_bru` is one province |
+| a name bound by `for` or `lambda` | the element it is bound to |
+
+Steps chain, so an expression can go up, down and up again: `@Province.institution_military.manpower`. `id`, `name`, `owner`, `location` and `type` are read like any value.
+
+**There is no `self`.** Values sit on every kind of holder — actor, province, world, institution, entity, modifier, contract — so "the holder this belongs to" has no single answer. `@Kind` names which one.
+
+**A step that finds nothing gives `None`.** `None` carries through the expression and becomes the value's type default at the end (§3), logged once, so a typo does not silently read 0 forever.
+
 `provinces`, `actors`, `entities` and `contracts` are the global sets of every holder of that kind. Qualified, `p.entities` is the set of entities located in province `p`, which is a different set from the root `entities`.
 
-**Institutions have no root**, though they are holders (§6). A root exists for things you find by *searching* — you do not know which provinces are hostile, so you filter `provinces`. An institution you find by *naming*: `self.faction_opposition.loyalty`, because its identity is which holder carries it plus its own name. There is nothing a root would let you reach that a path does not.
+**Institutions have no root**, though they are holders (§6). A root exists for things you find by *searching* — you do not know which provinces are hostile, so you filter `provinces`. An institution you find by *naming*: `@Actor.faction_opposition.loyalty`, because its identity is which holder carries it plus its own name. There is nothing a root would let you reach that a path does not.
 
-A set expression is a pipeline. A reducer wraps it.
+**Sets.** A set is read with a comprehension, Python's own syntax. A reducer wraps it; square brackets make it a list.
 
 ```
 ENGINE
 
-<set> as <name> [where <condition>] [apply <expression>]
+<expression> for <name> in <set> [if <condition>]
 ```
 
 Four things may fill the `<set>` position: a root, a qualified root (`p.entities`), a tag gather (`<holder>.get(tag)`), and a stored `list<T>` or `map<K,V>` (§3).
 
-`as` binds each element of the set to `<name>` for the rest of the pipeline. **There is no implicit binding, and no bare name is a legal reference.** Every reference is `self.<field>` or `<bound-name>.<field>` — nothing else parses — precisely so the same three letters can never mean two different things depending on how deeply an expression happens to be nested.
-
-The one place a bound name stands alone is when it binds a **scalar** rather than a holder — an element of `list<float>` has no field to reach for, so `where x > 5` must parse. This does not reopen the ambiguity above: a name introduced by `as` is declared inside the expression that uses it, which is exactly what a bare field name is not.
-
-Binding an element of a `map<K,V>` yields a key/figure pair, addressed `<name>.key` and `<name>.value` — the same `<bound-name>.<field>` form as everything else.
-
-`where` filters the bound set by a condition and returns a set of holders. `apply` maps each bound element to an expression and returns a set of its results. Both clauses are optional and chainable.
+`for` binds each element of the set to `<name>` for the rest of the comprehension; `if` keeps the elements where the condition holds; the leading expression turns each one into a result. A map is read the Python way: `.items()` gives key and figure, `.keys()` and `.values()` one side each.
 
 ```
-sum( provinces as p where p.owner == self apply p.gdp )
-count( self.location.entities as e where e.owner != self.owner )
-avg( entities as e where e.type == "field_army" apply e.morale )
+sum(p.gdp for p in provinces if p.owner == @Actor)
+len([e for e in @Entity.location.entities if e.owner != @Entity.owner])
+avg(e.morale for e in entities if e.type == "field_army")
 ```
 
-Bindings nest without shadowing outward: a name introduced by an outer `as` is still visible inside a pipeline nested within it, which is what makes a two-level query expressible at all —
+Bindings nest without shadowing outward: a name bound by an outer `for` is still visible inside a comprehension nested within it, which is what makes a two-level query expressible at all —
 
 ```
-sum( provinces as p where p.owner == self
-       apply sum( p.entities as e where e.owner == p.owner apply e.cost ) )
+sum(sum(e.cost for e in p.entities if e.owner == p.owner)
+    for p in provinces if p.owner == @Actor)
 ```
 
-`count` accepts a set of holders or a set of numbers. The other reducers require numbers; `sum(provinces)` is a load error, and so is `sum` over a map, which would have to guess between keys and values — pick a side with a pipeline, `sum( self.trust as t apply t.value )`. `count` over a map is unambiguous and legal.
+`len` accepts a set of holders or a set of numbers. `sum`, `avg`, `min` and `max` require numbers; `sum(provinces)` is a load error, and so is `sum` over a map, which would have to guess between keys and values — pick a side, `sum(@Actor.trust.values())`. `len` over a map is unambiguous and legal. `any` and `all` take conditions, as in Python.
 
-**There are no loops and no recursion.** Everything that would need one is a filter and a reduction over a finite set. Every reducer is defined on the empty set — `sum`, `count` and `avg` return 0; `min` and `max` return 0 — so an expression written against conditions that never occur returns zero rather than failing.
+**Choosing an element.** `max(xs, key=lambda p: <expression>)` returns the *element* with the highest figure, not the figure; `min` the lowest. Ties go to the lowest id. An empty set gives `None`.
+
+```
+max(@Entity.location.neighbors, key=lambda p: p.institution_economy_province.gdp)
+choice([p for p in @Entity.location.neighbors if p.owner == @Entity.owner])
+```
+
+**Lists can be indexed.** `xs[i]` counts from 0, and a negative `i` counts from the end, as in Python. An index past either end is clamped to the first or last element and logged; an empty list gives `None`.
+
+**Every set comes out sorted by id**, so indexing, `choice` and `key=` ties give the same answer on every run. List concatenation (§3) composes modifier contributions in the order of the modifier instances' ids, for the same reason: position is observable, so every order must be fixed.
+
+**There are no loops and no recursion.** Everything that would need one is a filter and a reduction over a finite set. Every reducer is defined on the empty set — `sum`, `len` and `avg` return 0; `min` and `max` return 0 — so an expression written against conditions that never occur returns zero rather than failing.
 
 **The absent case needs no handling anywhere.** This is the main practical payoff of totality: a filter over a set that does not exist yields the empty set, which reduces to zero, which is almost always the right answer.
 
@@ -188,18 +219,18 @@ Set algebra and `unique` are deferred until something needs them.
 ```
 ENGINE
 
-<holder>.has(<name>)     1 when <name> is a usable key on that holder, else 0
+hasattr(<holder>, "<name>")     True when <name> is a usable key on that holder, else False
 ```
 
-**It tests whether a key can be used, not what it holds.** Any key — a value, an institution, an entity, a modifier instance — and a value sitting at its type default still answers 1, because it is there to be read. A name that resolves to nothing answers 0.
+**It tests whether a key can be used, not what it holds.** Any key — a value, an institution, an entity, a modifier instance — and a value sitting at its type default still answers True, because it is there to be read. A name that resolves to nothing answers 0.
 
-That distinction is the point. §3 makes a missing read return the type default, so a figure of 0 cannot tell you whether the value is absent or merely zero; `has` is what separates them, and §6's aggregation rule is the same question asked over a set — "aggregations skip holders that lack the value entirely, because a zero and an absence are different facts."
+That distinction is the point. §3 makes a missing read return the type default, so a figure of 0 cannot tell you whether the value is absent or merely zero; `hasattr` is what separates them, and §6's aggregation rule is the same question asked over a set — "aggregations skip holders that lack the value entirely, because a zero and an absence are different facts."
 
-A path through an id that no longer resolves answers 0, which is how a scenario tests whether something it points at still exists — and, with `destroyed_when` (§10.6), how anything expires when the thing it depended on is gone.
+A path through an id that no longer resolves answers False, which is how a scenario tests whether something it points at still exists — and, with `destroyed_when` (§10.6), how anything expires when the thing it depended on is gone.
 
 ### Tags and `get`
 
-`apply` reads a named field off a set whose shape you already know. `get` is for the opposite case: gathering every contribution to a concept without enumerating, or even knowing, everywhere it might come from.
+A comprehension reads a named field off a set whose shape you already know. `get` is for the opposite case: gathering every contribution to a concept without enumerating, or even knowing, everywhere it might come from.
 
 A **tag** is a declared name — `cost`, `revenue`, whatever a scenario needs — registered once and tracked like any other runtime declaration (§7.5). A value names the tags it carries:
 
@@ -213,7 +244,7 @@ ENGINE
 <holder>.get(<tag>)
 ```
 
-`get` walks everything reachable from its target, however deep and through however many kinds of holder, and returns the figure of every value carrying that tag, as a `list<T>` where `T` is the tag's declared type (§7.5). Matching is by declared tag only, never by a value's own name — a value called `cost` that carries no `cost` tag is invisible to it, and a value called anything else that does carry the tag is found. This is what lets a new unit type join an existing sum by declaring one tag, with the formula that reads it — `sum( self.get(cost) )` — never edited and never aware the new type exists.
+`get` walks everything reachable from its target, however deep and through however many kinds of holder, and returns the figure of every value carrying that tag, as a `list<T>` where `T` is the tag's declared type (§7.5). Matching is by declared tag only, never by a value's own name — a value called `cost` that carries no `cost` tag is invisible to it, and a value called anything else that does carry the tag is found. This is what lets a new unit type join an existing sum by declaring one tag, with the formula that reads it — `sum(@Actor.get(cost))` — never edited and never aware the new type exists.
 
 **Three spellings, two meanings**, mirroring the reference suffixes of §4 so there is one rule to learn rather than two:
 
@@ -227,21 +258,21 @@ ENGINE
 
 `get_base` differs from `get` only where a tagged **`value`** carries modifiers — a `formula` has one reading (§4), so for a formula-kind contributor the two return the same figure.
 
-**The walk emits in canonical order**, sorted by `(holder_id, value_path)`. No expression can observe that order, since nothing reads a position, so this is not a correctness rule. It is what keeps a stored result reproducible: without it the same tag on the same tick yields a differently-ordered list across runs, save files churn, and the document rendered to the AI differs for identical state.
+**The walk emits in canonical order**, sorted by `(holder_id, value_path)`. Lists can be indexed, so this order is observable and is a correctness rule: the same tag on the same tick must yield the same list on every run, or indexing it gives a different answer, save files churn, and the document rendered to the AI differs for identical state.
 
 Because the result is an ordinary `list<T>`, it can be stored, passed and reduced like any other. A tag whose own type is a list gives `list<list<T>>` — awkward but legal, and `flatten` is exactly the tool for it.
 
-A single `get` call already returns a flat list; there is nothing nested yet to flatten. `flatten` earns its place once a set-valued expression is used *inside* `apply`, which produces one set per bound element:
+A single `get` call already returns a flat list; there is nothing nested yet to flatten. `flatten` earns its place once a set-valued expression is used *inside* a comprehension, which produces one set per bound element:
 
 ```
-sum( flatten( provinces as p where p.owner == self apply p.get(upkeep) ) )
+sum(flatten([p.get(upkeep) for p in provinces if p.owner == @Actor]))
 ```
 
 **A value may carry more than one tag.** `upkeep` might be tagged both `cost` (it draws down the treasury) and, in a scenario with logistics, `supply_draw` (it also strains a different pool) — two reducers, each seeing only the tag it asks for and unaware of the other.
 
 ### Conditionality is multiplication
 
-Comparison returns 0 or 1, so a conditional effect is a product.
+Comparison returns a bool, and a bool counts as 0 or 1 in arithmetic, so a conditional effect is a product.
 
 ```
 -0.3 * (winter_severity > 0.5)
@@ -253,25 +284,25 @@ Equality applies to enums, strings and refs. Two refs are equal when they hold t
 
 ### Selection
 
-`if(c, a, b)` returns `a` when `c` is nonzero, `b` otherwise. Any nonzero figure counts as true.
+`a if c else b` returns `a` when `c` is True, `b` otherwise. `c` must be a bool, and `a` and `b` must have the same type.
 
 For numbers this is redundant with multiplication, which is the preferred form. It exists because multiplication has no meaning for non-numeric types: a string or a ref cannot be scaled by 0.
 
-`min`, `max`, `clamp`, `abs` and `sign` are ordinary numeric functions and carry no conditional meaning.
+`min`, `max`, `clamp`, `abs`, `sign`, `round` and `int` are ordinary numeric functions and carry no conditional meaning. `clamp(x, low, high)` and `sign(x)` are the two that Python lacks.
 
 ### Functions
 
 A scenario, or the AI, may name an expression and reuse it.
 
 ```
-fn hostile(a, b) = sum( a.relations as r where r.target == b apply r.at_war ) > 0
+fn hostile(a, b) = sum(r.at_war for r in a.relations if r.target == b) > 0
 ```
 
 A function takes parameters and returns one figure or one set. **Functions are named expressions, not procedures** — no statements, no sequencing, no assignment, no recursion. They are expanded at load, so a call costs nothing at runtime and an expression built from total functions is itself total.
 
 Anyone may declare a function, including the AI, and functions may call other functions. A function name is registered like any other runtime declaration (§7.2) and is subject to find-or-create.
 
-Parameters are how a function reaches outside its own bindings. `a` and `b` are ordinary names introduced by the function's own parameter list, exactly like an `as` binding — there is no other way for `hostile` to refer to two different holders at once, since nothing in this language is ever bare.
+Parameters are how a function reaches outside its own bindings. `a` and `b` are ordinary names introduced by the function's own parameter list, exactly like a `for` binding — there is no other way for `hostile` to refer to two different holders at once.
 
 ---
 
@@ -316,7 +347,7 @@ Defaults come from the type, not the declaration.
 | type | default |
 |---|---|
 | `int`, `float` | 0 |
-| `bool` | 0 |
+| `bool` | `False`, which counts as 0 in arithmetic |
 | `enum(<name>)` | first option declared for that enum |
 | `ref(<kind>)` | null |
 | `list<T>`, `map<K,V>` | empty |
@@ -582,7 +613,7 @@ Everything that carries values is one of these. The engine knows no others.
 
 `owner` is never null. Unowned territory belongs to an actor named `empty`, which is prompted to take no action, so no aggregation anywhere needs null handling. **The loader creates `empty` rather than requiring a scenario to declare it**, since the alternative is a null `owner`, which this sentence says never happens and nothing downstream handles.
 
-`neighbors` is a fixed list of province references, declared once alongside `owner` and never changed at runtime — the map's adjacency is scenario geography, not something play alters. `adjacent(p)` (§2) reads it directly; nothing else may need to.
+`neighbors` is a `list<ref(province)>` value declared alongside `owner`, read as `p.neighbors` (§2). It is an ordinary value, not a special mechanism, so a scenario that wants adjacency to change in play — a bridge built, a pass closed — writes it under whatever permission it declares.
 
 A province holds the set of entities located on it, reachable as `p.entities`.
 
@@ -600,7 +631,7 @@ Province count should be coarse — tens to low hundreds. Fine granularity overw
 
 **Institution.** A named grouping of values inside an actor, a province or `World` — an economy, a ministry, a faction, a diplomatic register. It carries values, takes modifier instances at a path, declares emissions (§9.4) and may declare `destroyed_when` (§10.6), which is everything a holder does.
 
-An institution is the only kind with **no root set** (§2). The others are found by searching; an institution is found by naming — `self.faction_opposition.loyalty` — because its identity is which holder carries it plus its own name.
+An institution is the only kind with **no root set** (§2). The others are found by searching; an institution is found by naming — `@Actor.faction_opposition.loyalty` — because its identity is which holder carries it plus its own name.
 
 The fourth is the least obvious and the most load-bearing. Because a holder writes only to itself or where permitted, a bomber cannot damage a province — it places a modifier there, and that modifier is thereafter its own thing with its own life. Artillery and aircraft both feed the same one. **The modifier instance is the third party that makes cross-holder effects possible without cross-holder writes.**
 
@@ -638,11 +669,11 @@ A war is a relation plus what is happening on tiles. There is no front object an
 
 National figures are never stored; they are summed over holders.
 
-**Aggregations skip holders that lack the value entirely.** `sum(actors as a apply a.institutional_strength)` sums the ones that have it rather than treating the rest as zero, because a zero and an absence are different facts.
+**Aggregations skip holders that lack the value entirely.** `sum(a.institutional_strength for a in actors)` sums the ones that have it rather than treating the rest as zero, because a zero and an absence are different facts.
 
 That skip is where late binding lives. A scenario addition declaring `energy_output` on a new entity type is picked up by an existing national sum with no formula edited. `get` (§2) generalizes this further: it needs no set to already be assembled, only a tag.
 
-Note the asymmetry with §3: a *direct read* of a missing value returns the type default; an *aggregation* skips it. `<holder>.has(v)` tests presence where the difference matters.
+Note the asymmetry with §3: a *direct read* of a missing value returns the type default; an *aggregation* skips it. `hasattr(<holder>, "v")` tests presence where the difference matters.
 
 ---
 
@@ -754,7 +785,7 @@ Three things follow. §12.6 gives a woken actor "the actions its authority permi
 
 **`valid` does not become `requires`.** They fail differently and must stay apart: a failed `valid` is a write-time rejection (§15) — the write does not happen, everything else continues — where a failed `requires` goes to adjudication (§11.2), which is an AI call. An implicit action carries `requires: true` and keeps the value's own `valid` as the write-time check it already was. Merging them would turn every out-of-range nudge into an AI call.
 
-**The director is the one exception**, as §12.1 already says: it never invokes an action and has no `self`, so it writes directly, gated only by whether `writable_by` names `director`.
+**The director is the one exception**, as §12.1 already says: it never invokes an action and belongs to no actor, so it writes directly, gated only by whether `writable_by` names `director`.
 
 **Effects are pulled, not pushed.** A bomber does not push damage onto a province; the province's devastation reads how much bombing is happening to it. The active party is the one being changed, except where both parties agreed in advance, which is what a contract is.
 
@@ -842,7 +873,7 @@ Any holder may declare one or more emissions — not only entities. A contract, 
 
 **Emissions are also the only placement mechanism.** There is no second form for attaching a modifier to a named path: a `applies_to` naming one holder is the same declaration as one naming ten, and a holder's stored instances (§9.3) are where placements land, never how they are declared.
 
-An institution declaring an emission is the ordinary way internal pressure reaches the world — a faction whose loyalty falls below a threshold emitting a growth penalty onto every province its actor owns. `self` inside such an emission resolves to the **holder**, so `applies_to: "provinces as p where p.owner == self"` means what it looks like, while bare names resolve inside the institution's own values.
+An institution declaring an emission is the ordinary way internal pressure reaches the world — a faction whose loyalty falls below a threshold emitting a growth penalty onto every province its actor owns. `@Actor` inside such an emission reaches the **actor carrying the institution**, so `applies_to: "[p for p in provinces if p.owner == @Actor]"` means what it looks like, while bare names resolve inside the institution's own values.
 
 ```json
 ENGINE
@@ -855,7 +886,7 @@ ENGINE
 }
 ```
 
-`when` gates whether the emission is currently active, evaluated against `self` — the holder declaring it — rather than scaling a magnitude the way a modifier's own contribution does. `applies_to` is a set expression, the same `where`/`as` syntax as everywhere else, naming every holder that gets its own instance.
+`when` gates whether the emission is currently active, evaluated where the emission is declared — bare names and `@Kind` start from the holder declaring it — rather than scaling a magnitude the way a modifier's own contribution does. `applies_to` is a set expression, the same comprehension syntax as everywhere else, naming every holder that gets its own instance.
 
 **`modifier_id` is a list, because one emission may instantiate more than one modifier at once, and each needs its own answer to "what happens on repeat."** Each entry is either a reference to a reusable template, carrying its own `arg` and `on_match`, or a full inline declaration with no separate catalog entry at all — the same choice already available for a province's own `Modifier_id` list:
 
@@ -941,15 +972,15 @@ ENGINE
 
 "destination": { "kind": "value", "type": "ref(province)",
                  "writable_by": ["owner"],
-                 "valid": "count( adjacent(self.location) as c where c.id == value ) > 0" },
+                 "valid": "value in @Entity.location.neighbors" },
 
 "progress":    { "kind": "formula", "type": "float", "bounds": [0, 1],
-                 "formula": "if( prev.base >= 1, prev.base - 1,
-                                  prev.base + self.speed
-                                  / (1 + destination.ruggedness * self.ruggedness_penalty) )" },
+                 "formula": "prev.base - 1 if prev.base >= 1
+                             else prev.base + @Entity.speed
+                                  / (1 + destination.ruggedness * @Entity.ruggedness_penalty)" },
 
 "location":    { "kind": "formula", "type": "ref(province)",
-                 "formula": "if( progress.base >= 1, destination, prev.base )" }
+                 "formula": "destination if progress.base >= 1 else prev.base" }
 ```
 
 **Arrival is a plain conditional read, not a phase-2 procedure.** `location`'s formula snaps to `destination` the instant `progress` crosses 1; nothing else has to notice or react. There is no separate landing step — reading `location` once `progress` has crossed 1 already gives the new answer, because that is what the formula says.
@@ -999,10 +1030,10 @@ A `valid` of the usual shape reads "write it only if you have force here and the
 ```
 ENGINE
 
-"valid": "count( self.Entity as e where e.owner == value
-                   and e.type == \"entity_army\" ) > 0
-          and count( self.Entity as e where e.owner == prev.base
-                       and e.type == \"entity_army\" ) == 0"
+"valid": "any(e.owner == value and e.type == \"entity_army\"
+              for e in @Province.entities)
+          and not any(e.owner == prev.base and e.type == \"entity_army\"
+                      for e in @Province.entities)"
 ```
 
 Capture therefore happens in phase 1, as an ordinary transaction or action, which means **it lags one tick behind arrival**. This is the correct behaviour and resolves what was previously ambiguous: an entity must survive to the next tick's phase 1 to take a province, and a garrison destroyed this tick is gone before the claim is evaluated, so nothing ever tests against a defender that no longer exists.
@@ -1070,7 +1101,7 @@ ENGINE
 ```
 ENGINE
 
-{ "write": "self.Entity", "template": "entity_army", "id": "auto",
+{ "write": "@Actor.Entity", "template": "entity_army", "id": "auto",
   "arg": { "location":          { "value": "location" },
            "Values.soldiers":   { "value": "soldiers" },
            "Values.cost.Value": { "value": "soldiers * 7" } } }
@@ -1084,7 +1115,7 @@ Reaching outside the root is not possible and does not need to be — touching a
 
 **`approval` names actors whose consent is required before any effect lands.** All must approve; a refusal means nothing is written. Empty or absent is the common case. This is what lets a contract be created by an ordinary action while still being agreed by both parties, and it is the only thing in the vocabulary that asks more than one actor.
 
-`ai` here means an actor AI playing a nation — never the director, which has no `self` and never invokes an action (§12.1). Every write passes the target value's `writable_by` and `valid`. Nothing is interpreted from prose.
+`ai` here means an actor AI playing a nation — never the director, which belongs to no actor and never invokes an action (§12.1). Every write passes the target value's `writable_by` and `valid`. Nothing is interpreted from prose.
 
 **There is no domain field.** `requires` already names what it reads and is strictly more expressive than a category label. An action may carry a label for interface grouping, which means nothing mechanically.
 
@@ -1145,7 +1176,7 @@ A contract is a bundle of effects with shared lifetime and joint authorship. **C
 
 **The director** manages the world. It plans, wakes actors, adjudicates contested actions, sets the quantities it owns, and narrates. There is one.
 
-**The director never invokes an action and has no `self`.** `self` is only ever the actor a value or an action belongs to (§14), and the director isn't playing as any actor — everything it does (a direct write, placing a modifier on an explicit `target`) already names its target explicitly, the same way those channels work for anyone else.
+**The director never invokes an action and belongs to no actor.** `@Actor` always reaches the actor a value or an action belongs to (§2), and the director isn't playing as any actor — everything it does (a direct write, placing a modifier on an explicit `target`) already names its target explicitly, the same way those channels work for anyone else.
 
 **An actor AI** plays one nation from the same action vocabulary the player uses. One per actor the player is not.
 
@@ -1214,13 +1245,13 @@ A hook condition is not an ordinary expression, because expressions read one fro
 ```
 ENGINE
 
-becomes <expr>          fires when the expression goes from 0 to nonzero
+becomes <expr>          fires when a bool expression goes from False to True
 crosses <expr> [bands]  fires when the expression passes a listed boundary
 ```
 
 **Comparison is phase 7 against phase 7 of the previous tick.** A value may move several times within a tick; this is the only comparison that latches predictably.
 
-**Binary conditions fire on transition** and re-arm when the expression returns to 0.
+**Binary conditions fire on transition** and re-arm when the expression returns to False.
 
 **Banded conditions fire once per crossing.** Crossing from the start of the band list toward its end fires; crossing back does not, and re-arms. This is what "the worsening direction" means mechanically — the author states it by the order they write the bands, because the engine cannot know which way is worse for an arbitrary expression.
 
@@ -1333,6 +1364,7 @@ destination     an entity's next province
 progress        movement toward destination
 entities        qualified: the set of entities on a province
                 unqualified: the root set of all entities
+neighbors       a province's bordering provinces
 provinces       root set
 actors          root set
 contracts       root set
@@ -1343,14 +1375,14 @@ prev            prefix for a field's own prior figure — always prev.base
                 or prev.effective (§4), never bare
 base            a value's stored figure, ignoring active modifiers
 effective       a value's stored figure composed with active modifiers
-self            the holder the expression belongs to
 value           what is being written, inside a valid check
-key             a map entry's key, inside a pipeline binding one
 others          the other participants, inside an encounter block
 tags            the tags a value declaration carries
 ```
 
-`value` is reserved only as a **bare** name inside a `valid` check. `<bound>.value` — a map entry's figure — is a qualified reference in a different syntactic position, and §2's requirement that every reference be qualified is precisely what keeps the two apart.
+Python's keywords and the names §2 gives a meaning are reserved the same way: `and`, `or`, `not`, `in`, `if`, `else`, `for`, `lambda`, `True`, `False`, `None`, and every function in §2's set. `@Province`, `@Actor` and the other `@Kind` names need no reservation, since no declared name can start with `@`.
+
+`value` is reserved only as a **bare** name inside a `valid` check. Because no value may be declared under that name, a bare `value` there can never be mistaken for a sibling.
 
 `scope` and `host` are no longer reserved. §10.2 collapsed three arrangements into one, and neither name has anything left to say.
 
@@ -1390,7 +1422,7 @@ liveliness     director-side narration of quiet actors (§12.6)
 - A type error: `list + scalar`, a numeric reducer over a non-numeric collection, or a value whose declared type cannot hold its own expression
 - `bounds` on anything but `int` or `float`
 - A permission entry that is not a known principal or action name — the vocabulary is closed, and a misspelling must not read as an unfamiliar actor tag
-- A province listing itself in `neighbors`, which would put `p` inside `adjacent(p)`
+- A province listing itself in `neighbors`, which would put `p` inside `p.neighbors`
 
 A permission naming a principal that *cannot* resolve on that holder kind — `owner` on `World` — is **not** an error. It matches nobody, which is a thing an author may legitimately want, and is different from a misspelling.
 

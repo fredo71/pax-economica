@@ -90,7 +90,8 @@ A province's outline and id are fixed. Everything else about it (owner, name, va
 ```
 Turn                    0
 Institution             the institution declarations (read by nothing yet)
-Actor.<tag>             Name, Colour, Institution
+Actor.<tag>             Name, Colour, Institution, Entity
+Entity.<id>             Name, Type, Location (a province id). The id is unique within its actor
 Provinces.<id>          Name, Neighbors, owner (an actor tag), Modifier, Institution
 World                   Institution
 Institution.<name>      DisplayName, Values
@@ -100,7 +101,7 @@ Values.<name>           DisplayName, Type, Formula, calculated_value, Unit, Desc
 - **`Formula`** is evaluated every tick, plain numbers included (`"0.5"`). A write will replace this text, not `calculated_value` (see Choices).
 - **`calculated_value`** is the figure the last tick produced.
 - **`DisplayName`** and **`Unit`** are for the page (`"GDP"`, `" M$"`).
-- **Read but dropped on load:** `Kind` (left over, no longer used), the top-level `Institution` block, `Neighbors`, `Modifier`, `Entity`, `Modifiable_by` and `Writable_by`. A loaded game state doesn't keep them, so they're gone after the first tick.
+- **Read but dropped on load:** `Kind` (left over, no longer used), the top-level `Institution` block, `Neighbors`, `Modifier`, `Modifiable_by` and `Writable_by`. A loaded game state doesn't keep them, so they're gone after the first tick.
 
 ### Checking what arrives
 
@@ -180,11 +181,13 @@ Sending the whole game state has a known cost: anything sent can be read with F1
 
 ---
 
-## Planned: references in formulas
+## Planned: the formula language
 
-Decided, not built yet. Formulas are evaluated first with plain names and full paths; this comes after.
+Decided, not built yet. The language itself is defined in docs/engineSpec.md §2: a formula is a Python expression, plus `@Kind` and `prev.base`. This section keeps why.
 
-**The problem.** docs/engineSpec.md defines `self` three different ways: "the holder the expression belongs to" (§14), the actor or province carrying the institution (line 845), and "only ever the actor" (line 1148). Values can sit on any holder (actor, province, world, institution, entity, modifier, contract), so "what is `self`?" has no single answer.
+**Why Python.** The AI writes formulas, so whatever a model writes from habit must mean what it expects. The spec used to mix C# and Python, with two silent traps: `%` took C#'s sign (`-7 % 3` was `-1`, where Python gives `2`), and `not` took C#'s precedence (`not a == b` read as `(not a) == b`). Taking Python's meaning along with its syntax removes both. Two departures: nothing raises (division by zero, an index out of range and a missing name each give an answer and log), and it is strictly typed, since every value declares its type. Conditions are bools, `and`/`or` return a bool rather than an operand, and types are checked at load. C# was considered for its typing and rejected: its habits clash with the spec in bigger ways (`7 / 2` is `3` between ints, a bool cannot be multiplied, no random an expression can call).
+
+**The problem with `self`.** The spec defined `self` three different ways: "the holder the expression belongs to" (§14), the actor or province carrying the institution (§9.4), and "only ever the actor" (§12.1). Values can sit on any holder (actor, province, world, institution, entity, modifier, contract), so "what is `self`?" had no single answer.
 
 **The decision.** A formula moves through the tree with named steps instead:
 
@@ -204,8 +207,11 @@ Steps chain, so a formula can go up, down, and up again: `@Province.institution_
 - `self`: undefined, as above.
 - `../` (count levels up): reaches everything `@` does, but `../../x` means whatever happens to be two levels up today, and silently changes meaning when the tree changes shape.
 - `/Province` as the symbol: `/` is already division.
-
-**Still to do in the spec:** §2 ("every reference is `self.<field>` or a bound name"), §14's `self` entry, and lines 845 and 1148 must change to match.
+- `as … where … apply` pipelines: invented syntax. Python's comprehensions do the same job and are what models already write.
+- `if(c, a, b)`: replaced by Python's `a if c else b`, so there is one style.
+- `highest(…)` / `lowest(…)` to pick an element: there is no Python-shaped way to name the element being compared. `max(xs, key=lambda p: …)` is Python's own.
+- The spec's ban on indexing lists: it guarded against lists whose order nobody could predict. Sorting every set by id, and composing modifiers by instance id, fixes the order instead.
+- `adjacent(p)` as a function: `neighbors` as an ordinary value needs no mechanism of its own, and can change in play (a bridge, a closed pass).
 
 ---
 
@@ -223,9 +229,11 @@ After milestone 1:
 7. **(done)** the server loads `europe.json` at startup, refuses to start if its province ids don't match the map, serves the game state at `GET /api/game`, and runs a tick on `POST /api/game`: every value's formula is recalculated from the previous state, and the turn goes up by one
 8. **(done)** the page reads `GET /api/game` instead of `sampleGameState.json`: its schema and join follow the game document's shape, and a Next turn button runs a tick and redraws, keeping the selected province and its open blocks
 9. **(done)** each tab plays its own game: `POST /api/game` creates one and sends its token, the page keeps it in `sessionStorage` and sends it on every call, and a game unused for 30 minutes is dropped (the page then starts a new one)
-10. clicks become actions (`POST /actions`), and the server decides
-11. the engine goes behind the server (docs/engineSpec.md)
-12. the server pushes the new game state to every open page (SignalR) each time the engine stops
+10. **(done)** entities: each actor's `Entity` entries are loaded and checked (every location is a province), and drawn as a clickable dot in the owner's colour. The side panel shows either a province, with an Entities dropdown, or an entity, with its owner and a button to its location
+11. the formula language (docs/engineSpec.md §2, Planned above), so entities can move on their own
+12. clicks become actions (`POST /actions`), and the server decides
+13. the engine goes behind the server (docs/engineSpec.md)
+14. the server pushes the new game state to every open page (SignalR) each time the engine stops
 
 ---
 

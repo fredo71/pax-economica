@@ -118,10 +118,10 @@ The engine never pauses mid-tick. It finishes, then reports. An answer arrives a
 |---|---|---|
 | `Token` | one lexical item | §2 |
 | `Lexer` | text to tokens | §2 |
-| `SyntaxNode` | the node types: literal, name, unary, binary, member, call, set pipeline | §2 |
-| `Parser` | tokens to `SyntaxNode`. precedence exactly C#'s: `not` > `* / %` > `+ -` > `< > <= >=` > `== !=` > `and` > `or` | §2 line 100 |
+| `SyntaxNode` | the node types: literal, name, unary, binary, member, call, index, list, conditional, comprehension, lambda | §2 |
+| `Parser` | tokens to `SyntaxNode`. precedence exactly Python's: `**` > unary `-` > `* / // %` > `+ -` > `in`, comparisons > `not` > `and` > `or` > `if-else` > `lambda` | §2 Logical operators |
 | `Evaluator` | walks a `SyntaxNode` against a context and a world. reads, never writes | §2 |
-| `Functions` | the closed function set — arithmetic, comparison, logical, `if/min/max/clamp/abs/sign/trunc`, `random`, `as/where/apply`, `sum/count/avg/min/max`, roots, `adjacent`, `provinces_within`, `has`, `get`, `flatten` | §2 lines 37-48 |
+| `Functions` | the closed function set — arithmetic, comparison, logical, `min/max/clamp/abs/sign/round/int`, `random/uniform/randint/choice`, `sum/len/avg/min/max/any/all`, roots, `provinces_within`, `hasattr`, `get`, `flatten` | §2 function set |
 
 `Evaluator` takes the world as a parameter. It is never part of the world, and it holds nothing between calls.
 
