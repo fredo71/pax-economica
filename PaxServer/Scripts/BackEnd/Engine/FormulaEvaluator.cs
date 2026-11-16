@@ -5,8 +5,6 @@ public static class FormulaEvaluator
     const double DefaultFigure = 0;
     const double NearZero = 1e-9;                 // DIV_EPSILON (§2, §15): left to the scenario's scale
     const double LargestFigure = 1e12;            // MAX_VALUE (§2, §15)
-    const string PreviousBase = "prev.base";
-    const string PreviousEffective = "prev.effective";
 
     // value is the one being calculated: its path is where names start from
     public static double Evaluate(GameState prevGameState, Value value)
@@ -20,9 +18,7 @@ public static class FormulaEvaluator
     // the token reader and the tree builder print what went wrong; this adds which value it was
     static SyntaxNode? BuildTree(Value value)
     {
-        List<Token>? tokens = TokenReader.ReadTokens(value.Formula);
-        SyntaxNode? tree = null;
-        if (tokens != null) tree = SyntaxTreeBuilder.BuildTree(tokens);
+        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula);
         if (tree == null) Console.WriteLine($"{value.Path}: \"{value.Formula}\" cannot be read, so it gives {DefaultFigure}");
         return tree;
     }
@@ -39,35 +35,11 @@ public static class FormulaEvaluator
     // a name, or names joined by dots: growth, prev.base, world.technology.tech
     static double? FindFigure(SyntaxNode node, GameState prevGameState, Value value)
     {
-        string? name = JoinName(node);
-        if (name == null) return ReportProblem(node, value, "only names joined by dots are supported yet");
-        string path = ResolvePath(name, value);
+        string? path = FormulaNames.FindPath(node, value);
+        if (path == null) return ReportProblem(node, value, "only names joined by dots are supported yet");
         Value? found = prevGameState.FindValue(path);
-        if (found == null) return ReportProblem(node, value, $"\"{name}\" names nothing (looked for {path})");
+        if (found == null) return ReportProblem(node, value, $"names nothing (looked for {path})");
         return found.CalculatedValue;
-    }
-
-    // null when the chain does not start with a plain name, as in @Province.gdp or f(x).gdp
-    static string? JoinName(SyntaxNode node)
-    {
-        if (node is NameNode plain) return plain.Name;
-        if (node is not MemberNode member) return null;
-        string? targetName = JoinName(member.Target);
-        if (targetName == null) return null;
-        return $"{targetName}.{member.MemberName}";
-    }
-
-    // §4: prev.effective equals prev.base until modifiers exist
-    static string ResolvePath(string name, Value value)
-    {
-        bool isOwnFigure = name == PreviousBase || name == PreviousEffective;
-        if (isOwnFigure) return value.Path;
-
-        bool isFullPath = name.Contains('.');
-        if (isFullPath) return name;
-
-        string institutionPath = value.Path[..value.Path.LastIndexOf('.')];
-        return $"{institutionPath}.{name}";
     }
 
     // stops at the first side that fails, so a problem is printed once

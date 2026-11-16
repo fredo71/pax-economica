@@ -20,9 +20,11 @@ public static class SyntaxTreeBuilder
         [TokenKind.In] = ComparisonOperator.In,
     };
 
-    // null when the tokens do not form one formula
-    public static SyntaxNode? BuildTree(List<Token> tokens)
+    // null when the formula cannot be cut into tokens, or its tokens do not form one formula
+    public static SyntaxNode? BuildTree(string formula)
     {
+        List<Token>? tokens = TokenReader.ReadTokens(formula);
+        if (tokens == null) return null;
         int position = 0;
         SyntaxNode? tree = ReadExpression(tokens, ref position);
         if (tree == null) return null;
