@@ -32,7 +32,7 @@
                 "a",
                 "b"
             ],
-            "Value": "sum(is_at_war for rival, is_at_war in a.diplomacy.at_war.items() if rival == b) > 0",
+            "Value": "any(is_at_war for rival, is_at_war in a.diplomacy.at_war.items() if rival == b)",
             "Revisable_by": [],
             "Description": "true when a is at war with b. Revisable_by is empty, so no AI can redefine what counts as hostile."
         }

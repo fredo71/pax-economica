@@ -63,8 +63,8 @@ There is no pathfinding. `provinces_within` returns a set of provinces, never a 
 **Unlike Python, it is strictly typed.** Every value declares its type (§3), so every expression has one, and it is checked when the document is loaded, not when the expression runs: a mistake is reported once, with its position, as a load error (§15). Three rules follow:
 
 - **A condition is a bool.** `and`, `or`, `not`, `a if c else b`, a comprehension's `if`, `any` and `all` accept only bools. Python's truthiness is gone: `x if neighbors else y` is a type error, written `len(neighbors) > 0` instead.
-- **A bool is a number.** As in Python, `True` is 1 and `False` is 0 in arithmetic, so `-0.3 * (winter_severity > 0.5)` is legal. A number is never a bool.
-- **Both branches of `a if c else b` have the same type**, and so do both sides of `==`, except a bool compared with a number.
+- **A bool only does logic.** Unlike Python, `True` is not 1: a bool never takes part in arithmetic or ordering, so `-0.3 * (winter_severity > 0.5)` is a type error, written `-0.3 if winter_severity > 0.5 else 0` instead. A number is never a bool either.
+- **Both branches of `a if c else b` have the same type**, and so do both sides of `==`, with no exception. A formula's type is exactly the type its value declares.
 
 ### Division, modulo and truncation
 
@@ -120,7 +120,7 @@ Two consequences worth stating, because both differ from C#: `not a == b` is `no
 
 **They short-circuit, and that is observationally free here.** In Python, `and` skipping its right operand matters because evaluation can have effects or raise. In this engine an expression can do neither — §1 makes every operation total, and nothing in the function set writes — so skipping is a speed decision that no formula can detect. Even `random()` is unaffected, being a hash over coordinates rather than a draw from a stream.
 
-**`and` is not multiplication.** `and` combines truth values; multiplication scales a magnitude. Multiplication remains the right tool for `-0.3 * (winter_severity > 0.5)`, where the comparison is a bool, counts as 0 or 1, and the product is a magnitude rather than a truth value.
+**`and` is not multiplication.** `and` combines truth values; multiplication scales a magnitude. The two never mix, since a bool is not a number: a magnitude that applies only under a condition is a conditional, `-0.3 if winter_severity > 0.5 else 0`.
 
 ### Chance
 
@@ -270,12 +270,12 @@ sum(flatten([p.get(upkeep) for p in provinces if p.owner == @Actor]))
 
 **A value may carry more than one tag.** `upkeep` might be tagged both `cost` (it draws down the treasury) and, in a scenario with logistics, `supply_draw` (it also strains a different pool) — two reducers, each seeing only the tag it asks for and unaware of the other.
 
-### Conditionality is multiplication
+### Conditionality is a conditional
 
-Comparison returns a bool, and a bool counts as 0 or 1 in arithmetic, so a conditional effect is a product.
+Comparison returns a bool, and a bool only does logic, so a conditional effect is written as a conditional whose other branch is zero.
 
 ```
--0.3 * (winter_severity > 0.5)
+-0.3 if winter_severity > 0.5 else 0
 ```
 
 **No construct anywhere in this specification takes a separate condition field**, with one exception: an emission's `when` (§9.4), which gates whether an instance exists at all rather than scaling a magnitude. Everything else that should not apply evaluates to zero and contributes nothing.
@@ -286,7 +286,7 @@ Equality applies to enums, strings and refs. Two refs are equal when they hold t
 
 `a if c else b` returns `a` when `c` is True, `b` otherwise. `c` must be a bool, and `a` and `b` must have the same type.
 
-For numbers this is redundant with multiplication, which is the preferred form. It exists because multiplication has no meaning for non-numeric types: a string or a ref cannot be scaled by 0.
+It is the one way to make anything depend on a condition, for every type: a number, a string or a ref alike.
 
 `min`, `max`, `clamp`, `abs`, `sign`, `round` and `int` are ordinary numeric functions and carry no conditional meaning. `clamp(x, low, high)` and `sign(x)` are the two that Python lacks.
 
@@ -295,7 +295,7 @@ For numbers this is redundant with multiplication, which is the preferred form. 
 A scenario, or the AI, may name an expression and reuse it.
 
 ```
-fn hostile(a, b) = sum(r.at_war for r in a.relations if r.target == b) > 0
+fn hostile(a, b) = any(r.at_war for r in a.relations if r.target == b)
 ```
 
 A function takes parameters and returns one figure or one set. **Functions are named expressions, not procedures** — no statements, no sequencing, no assignment, no recursion. They are expanded at load, so a call costs nothing at runtime and an expression built from total functions is itself total.
@@ -997,7 +997,7 @@ ENGINE
 
 **Partial progress is still not partial presence.** An entity at `progress` 0.9 reads `location` as wherever it currently, fully is — there is no intermediate value for `location` to take, because the formula is binary: arrived, or not.
 
-Everything else is unchanged: speed and terrain penalties are ordinary values, impassability is `progress`'s formula multiplying by `(destination.is_water == 0)`, a multi-province order is a `value` holding the remaining steps and a `formula` writing the next one, and **the engine never sees a path.** Retreat is an entity writing its own `destination`, which still costs a tick, because the write lands at the end of whichever phase issued it and is read at phase 2 of the next tick.
+Everything else is unchanged: speed and terrain penalties are ordinary values, impassability is `progress`'s formula giving `prev.base if destination.is_water else …`, a multi-province order is a `value` holding the remaining steps and a `formula` writing the next one, and **the engine never sees a path.** Retreat is an entity writing its own `destination`, which still costs a tick, because the write lands at the end of whichever phase issued it and is read at phase 2 of the next tick.
 
 ### 10.5 Encounters and ownership
 
