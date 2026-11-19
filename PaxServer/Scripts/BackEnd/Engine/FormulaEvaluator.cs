@@ -11,11 +11,11 @@ public static class FormulaEvaluator
 
     // value is the one being calculated: its path is where names start from.
     // CalculatedValue is still a double, so a bool is stored as 1 or 0
-    public static double Evaluate(GameState prevGameState, Value value)
+    public static double Evaluate(GameState previousGameState, Value value)
     {
         SyntaxNode? tree = BuildTree(value);
         if (tree == null) return DefaultFigure;
-        Result? result = EvaluateNode(tree, prevGameState, value);
+        Result? result = EvaluateNode(tree, previousGameState, value);
         if (result == null) return DefaultFigure;
         return ReadAsNumber(result);
     }
@@ -28,24 +28,24 @@ public static class FormulaEvaluator
         return tree;
     }
 
-    static Result? EvaluateNode(SyntaxNode node, GameState prevGameState, Value value)
+    static Result? EvaluateNode(SyntaxNode node, GameState previousGameState, Value value)
     {
         if (node is NumberNode number) return new NumberResult(Saturate(number.Figure));
         if (node is BooleanNode boolean) return new BooleanResult(boolean.IsTrue);
-        if (node is NameNode or MemberNode) return FindResult(node, prevGameState, value);
-        if (node is UnaryNode unary) return EvaluateUnary(unary, prevGameState, value);
-        if (node is BinaryNode binary) return EvaluateBinary(binary, prevGameState, value);
-        if (node is ComparisonNode comparison) return EvaluateComparison(comparison, prevGameState, value);
-        if (node is ConditionalNode conditional) return EvaluateConditional(conditional, prevGameState, value);
+        if (node is NameNode or MemberNode) return FindResult(node, previousGameState, value);
+        if (node is UnaryNode unary) return EvaluateUnary(unary, previousGameState, value);
+        if (node is BinaryNode binary) return EvaluateBinary(binary, previousGameState, value);
+        if (node is ComparisonNode comparison) return EvaluateComparison(comparison, previousGameState, value);
+        if (node is ConditionalNode conditional) return EvaluateConditional(conditional, previousGameState, value);
         return ReportProblem(node, value, "this is not supported yet");
     }
 
     // a name, or names joined by dots: growth, prev.base, world.technology.tech
-    static Result? FindResult(SyntaxNode node, GameState prevGameState, Value value)
+    static Result? FindResult(SyntaxNode node, GameState previousGameState, Value value)
     {
         string? path = FormulaNames.FindPath(node, value);
         if (path == null) return ReportProblem(node, value, "only names joined by dots are supported yet");
-        Value? found = prevGameState.FindValue(path);
+        Value? found = previousGameState.FindValue(path);
         if (found == null) return ReportProblem(node, value, $"names nothing (looked for {path})");
 
         FormulaType? foundType = FormulaTypeChecker.ReadDeclaredType(found.Type);
@@ -54,43 +54,43 @@ public static class FormulaEvaluator
         return new NumberResult(found.CalculatedValue);
     }
 
-    static Result? EvaluateUnary(UnaryNode unary, GameState prevGameState, Value value)
+    static Result? EvaluateUnary(UnaryNode unary, GameState previousGameState, Value value)
     {
-        Result? operand = EvaluateNode(unary.Operand, prevGameState, value);
+        Result? operand = EvaluateNode(unary.Operand, previousGameState, value);
         if (operand == null) return null;
         bool isNot = unary.Operator == TokenKind.Not;
         if (isNot) return new BooleanResult(!ReadAsBoolean(operand));
         return new NumberResult(-ReadAsNumber(operand));
     }
 
-    static Result? EvaluateBinary(BinaryNode binary, GameState prevGameState, Value value)
+    static Result? EvaluateBinary(BinaryNode binary, GameState previousGameState, Value value)
     {
         bool isLogical = binary.Operator is TokenKind.And or TokenKind.Or;
-        if (isLogical) return EvaluateLogical(binary, prevGameState, value);
-        return EvaluateArithmetic(binary, prevGameState, value);
+        if (isLogical) return EvaluateLogical(binary, previousGameState, value);
+        return EvaluateArithmetic(binary, previousGameState, value);
     }
 
     // the right side is only evaluated when the left side does not already decide, as in Python
-    static Result? EvaluateLogical(BinaryNode binary, GameState prevGameState, Value value)
+    static Result? EvaluateLogical(BinaryNode binary, GameState previousGameState, Value value)
     {
-        Result? left = EvaluateNode(binary.Left, prevGameState, value);
+        Result? left = EvaluateNode(binary.Left, previousGameState, value);
         if (left == null) return null;
         bool leftIsTrue = ReadAsBoolean(left);
         bool isAnd = binary.Operator == TokenKind.And;
         bool leftDecides = isAnd ? !leftIsTrue : leftIsTrue;
         if (leftDecides) return new BooleanResult(leftIsTrue);
 
-        Result? right = EvaluateNode(binary.Right, prevGameState, value);
+        Result? right = EvaluateNode(binary.Right, previousGameState, value);
         if (right == null) return null;
         return new BooleanResult(ReadAsBoolean(right));
     }
 
     // stops at the first side that fails, so a problem is printed once
-    static Result? EvaluateArithmetic(BinaryNode binary, GameState prevGameState, Value value)
+    static Result? EvaluateArithmetic(BinaryNode binary, GameState previousGameState, Value value)
     {
-        Result? left = EvaluateNode(binary.Left, prevGameState, value);
+        Result? left = EvaluateNode(binary.Left, previousGameState, value);
         if (left == null) return null;
-        Result? right = EvaluateNode(binary.Right, prevGameState, value);
+        Result? right = EvaluateNode(binary.Right, previousGameState, value);
         if (right == null) return null;
         double leftFigure = ReadAsNumber(left);
         double rightFigure = ReadAsNumber(right);
@@ -103,13 +103,13 @@ public static class FormulaEvaluator
     }
 
     // a chain stops at the first pair that is false, as in Python: the operands after it are never evaluated
-    static Result? EvaluateComparison(ComparisonNode comparison, GameState prevGameState, Value value)
+    static Result? EvaluateComparison(ComparisonNode comparison, GameState previousGameState, Value value)
     {
-        Result? left = EvaluateNode(comparison.Operands[0], prevGameState, value);
+        Result? left = EvaluateNode(comparison.Operands[0], previousGameState, value);
         if (left == null) return null;
         for (int index = 0; index < comparison.Operators.Count; index++)
         {
-            Result? right = EvaluateNode(comparison.Operands[index + 1], prevGameState, value);
+            Result? right = EvaluateNode(comparison.Operands[index + 1], previousGameState, value);
             if (right == null) return null;
             ComparisonOperator comparisonOperator = comparison.Operators[index];
             bool pairIsTrue = IsComparisonTrue(comparisonOperator, left, right);
@@ -134,13 +134,13 @@ public static class FormulaEvaluator
     }
 
     // only the chosen branch is evaluated
-    static Result? EvaluateConditional(ConditionalNode conditional, GameState prevGameState, Value value)
+    static Result? EvaluateConditional(ConditionalNode conditional, GameState previousGameState, Value value)
     {
-        Result? condition = EvaluateNode(conditional.Condition, prevGameState, value);
+        Result? condition = EvaluateNode(conditional.Condition, previousGameState, value);
         if (condition == null) return null;
         bool conditionIsTrue = ReadAsBoolean(condition);
         SyntaxNode chosen = conditionIsTrue ? conditional.WhenTrue : conditional.WhenFalse;
-        return EvaluateNode(chosen, prevGameState, value);
+        return EvaluateNode(chosen, previousGameState, value);
     }
 
     // §2: a bool counts as a number, 1 or 0

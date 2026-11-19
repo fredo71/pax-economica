@@ -26,7 +26,7 @@ public class GameManager
     {
         lock (game.TickLock)
         {
-            game.State = RunGame.RunTick(game.State);
+            game.State = TickRunner.RunTick(game.State);
         }
     }
 }
