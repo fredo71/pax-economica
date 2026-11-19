@@ -52,7 +52,7 @@ public static class FormulaTypeChecker
 
         FormulaType? found = FindNodeType(tree, gameState, value, problems);
         bool bothKnown = declared != null && found != null;
-        if (bothKnown && !IsStorableAs(found!, declared!))
+        if (bothKnown && found != declared)
         {
             AddProblem(problems, value, tree, $"it gives {Describe(found)}, but the value is declared \"{value.Type}\"");
         }
@@ -134,13 +134,16 @@ public static class FormulaTypeChecker
             CheckBoolean(right, $"the right side of {symbol}", binary.Right, value, problems);
             return new BooleanType();
         }
+
+        bool isNotEvaluatedYet = binary.Operator is TokenKind.FloorDivide or TokenKind.Remainder or TokenKind.Power;
+        if (isNotEvaluatedYet) return AddProblem(problems, value, binary, $"{symbol} is not supported yet");
         CheckNumeric(left, $"the left side of {symbol}", binary.Left, value, problems);
         CheckNumeric(right, $"the right side of {symbol}", binary.Right, value, problems);
         return new NumberType();
     }
 
     // each operator compares the two operands on either side of it. ordering needs numbers;
-    // equality needs two things of the same type, a bool counting as a number; in waits for lists
+    // equality needs two things of exactly the same type; in waits for lists
     static FormulaType? FindComparisonType(ComparisonNode comparison, GameState gameState, Value value, List<string> problems)
     {
         List<FormulaType?> operandTypes = [];
@@ -167,7 +170,7 @@ public static class FormulaTypeChecker
             else if (isEquality)
             {
                 bool bothKnown = left != null && right != null;
-                if (bothKnown && !IsComparable(left!, right!))
+                if (bothKnown && left != right)
                 {
                     AddProblem(problems, value, rightOperand, $"{symbol} compares {Describe(left)} with {Describe(right)}");
                 }
@@ -203,27 +206,13 @@ public static class FormulaTypeChecker
         if (isWrongType) AddProblem(problems, value, node, $"{role} must be a bool, found {Describe(found)}");
     }
 
-    // an unknown type was already reported where it was found, so it is not reported again
+    // a bool is never a number: it only does logic. an unknown type was already reported where it was found,
+    // so it is not reported again
     static void CheckNumeric(FormulaType? found, string role, SyntaxNode node, Value value, List<string> problems)
     {
-        bool isWrongType = found != null && !IsNumeric(found);
+        bool isWrongType = found != null && found is not NumberType;
         if (isWrongType) AddProblem(problems, value, node, $"{role} must be a number, found {Describe(found)}");
     }
-
-    // a bool counts as a number (§2), so it may be stored in a number value; a number is never a bool
-    static bool IsStorableAs(FormulaType found, FormulaType declared)
-    {
-        bool isBoolStoredAsNumber = found is BooleanType && declared is NumberType;
-        return found == declared || isBoolStoredAsNumber;
-    }
-
-    static bool IsComparable(FormulaType left, FormulaType right)
-    {
-        bool bothNumeric = IsNumeric(left) && IsNumeric(right);
-        return left == right || bothNumeric;
-    }
-
-    static bool IsNumeric(FormulaType type) => type is NumberType or BooleanType;
 
     static string Describe(FormulaType? type)
     {
