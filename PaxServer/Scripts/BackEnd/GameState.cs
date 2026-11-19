@@ -24,6 +24,7 @@ public class GameState
         CheckActorTags();
         CheckProvinceOwners();
         AssignPaths();
+        CheckStoredProvinces();
     }
 
     // the first part of every path, as a formula writes it ("world.technology.tech")
@@ -108,6 +109,17 @@ public class GameState
         {
             bool ownerExists = Actors.ContainsKey(province.Owner);
             Require(ownerExists, $"province {provinceId} is owned by {province.Owner}, which is not an actor");
+        }
+    }
+
+    // after AssignPaths, so the problem can name the value
+    void CheckStoredProvinces()
+    {
+        foreach (Value value in GetValues())
+        {
+            if (value.CalculatedValue is not ProvinceResult province) continue;
+            bool provinceExists = Provinces.ContainsKey(province.ProvinceId);
+            Require(provinceExists, $"{value.Path} holds {province.ProvinceId}, which is not a province");
         }
     }
 

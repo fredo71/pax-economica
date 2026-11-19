@@ -1,7 +1,7 @@
 using static GameStateChecks;
 
 // gives a stored result the meaning its value's declared Type says it has. it never looks anything up:
-// whether a stored province exists is checked when the game is created
+// whether a stored province exists is checked by GameState, which sees every province
 public static class StoredResults
 {
     // throws JsonException when the result does not fit the type, which refuses the document.

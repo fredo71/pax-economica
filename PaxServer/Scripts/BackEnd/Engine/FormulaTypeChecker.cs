@@ -59,16 +59,6 @@ public static class FormulaTypeChecker
         return problems;
     }
 
-    // that a stored result fits its type is already settled when the value is built (StoredResults);
-    // whether a stored province exists needs the whole game. null when there is nothing wrong
-    public static string? FindStoredResultProblem(Value value, GameState gameState)
-    {
-        if (value.CalculatedValue is not ProvinceResult province) return null;
-        bool exists = gameState.Provinces.ContainsKey(province.ProvinceId);
-        if (exists) return null;
-        return $"{value.Path}: calculated_value \"{province.ProvinceId}\" is not a province";
-    }
-
     // null when the declared type is not supported yet
     public static FormulaType? ReadDeclaredType(string declaredType)
     {
