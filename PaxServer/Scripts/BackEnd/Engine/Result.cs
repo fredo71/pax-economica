@@ -5,5 +5,7 @@ public record NumberResult(double Figure) : Result;
 
 public record BooleanResult(bool IsTrue) : Result;
 
-// what the text means (a province id, so far) is decided by the declared type, never by the text itself
+// a string as the document wrote it. a value declared ref(province) turns it into a ProvinceResult when it is built
 public record TextResult(string Text) : Result;
+
+public record ProvinceResult(string ProvinceId) : Result;

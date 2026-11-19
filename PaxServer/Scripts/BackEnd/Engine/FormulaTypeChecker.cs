@@ -59,22 +59,14 @@ public static class FormulaTypeChecker
         return problems;
     }
 
-    // the calculated_value written in the document is not a formula, so CheckFormula never sees it.
-    // null when it fits the declared type, or when that type is not supported (CheckFormula reports that)
+    // that a stored result fits its type is already settled when the value is built (StoredResults);
+    // whether a stored province exists needs the whole game. null when there is nothing wrong
     public static string? FindStoredResultProblem(Value value, GameState gameState)
     {
-        FormulaType? declared = ReadDeclaredType(value.Type);
-        if (declared == null) return null;
-        bool fits = FitsDeclaredType(value.CalculatedValue, declared, gameState);
-        if (fits) return null;
-        return $"{value.Path}: calculated_value {value.CalculatedValue} does not fit type \"{value.Type}\"";
-    }
-
-    // a bool is stored as 1 or 0 (ResultJsonConverter)
-    static bool FitsDeclaredType(Result stored, FormulaType declared, GameState gameState)
-    {
-        if (declared is ProvinceType) return stored is TextResult text && gameState.Provinces.ContainsKey(text.Text);
-        return stored is NumberResult;
+        if (value.CalculatedValue is not ProvinceResult province) return null;
+        bool exists = gameState.Provinces.ContainsKey(province.ProvinceId);
+        if (exists) return null;
+        return $"{value.Path}: calculated_value \"{province.ProvinceId}\" is not a province";
     }
 
     // null when the declared type is not supported yet

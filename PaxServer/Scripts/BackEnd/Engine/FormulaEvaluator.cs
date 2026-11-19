@@ -6,8 +6,6 @@ public static class FormulaEvaluator
     const double DefaultFigure = 0;
     const double NearZero = 1e-9;                 // DIV_EPSILON (§2, §15): left to the scenario's scale
     const double LargestFigure = 1e12;            // MAX_VALUE (§2, §15)
-    const double TrueFigure = 1;                  // §2: a bool counts as a number
-    const double FalseFigure = 0;
 
     // value is the one being calculated: its path is where names start from
     public static Result Evaluate(GameState previousGameState, Value value)
@@ -16,7 +14,7 @@ public static class FormulaEvaluator
         if (tree == null) return FindResultOnFailure(value);
         Result? result = EvaluateNode(tree, previousGameState, value);
         if (result == null) return FindResultOnFailure(value);
-        return ConvertForStorage(result);
+        return result;
     }
 
     // the token reader and the tree builder print what went wrong; this adds which value it was
@@ -27,22 +25,14 @@ public static class FormulaEvaluator
         return tree;
     }
 
-    // a number or a bool falls to 0. a province has no default that could be stored, so it keeps last turn's
-    // result: value is still the copy of last turn's value (TickRunner fills a copy of the previous state)
+    // a number falls to 0 and a bool to False. a province has no default that could be stored, so it keeps last
+    // turn's result: value is still the copy of last turn's value (TickRunner fills a copy of the previous state)
     static Result FindResultOnFailure(Value value)
     {
         FormulaType? declared = FormulaTypeChecker.ReadDeclaredType(value.Type);
-        bool isProvince = declared is ProvinceType;
-        if (isProvince) return value.CalculatedValue;
+        if (declared is ProvinceType) return value.CalculatedValue;
+        if (declared is BooleanType) return new BooleanResult(false);
         return new NumberResult(DefaultFigure);
-    }
-
-    // a value stores only numbers and text (ResultJsonConverter), so a bool is stored as 1 or 0
-    static Result ConvertForStorage(Result result)
-    {
-        bool isBoolean = result is BooleanResult;
-        if (isBoolean) return new NumberResult(ReadAsNumber(result));
-        return result;
     }
 
     static Result? EvaluateNode(SyntaxNode node, GameState previousGameState, Value value)
@@ -63,13 +53,9 @@ public static class FormulaEvaluator
         string? path = FormulaNames.FindPath(node, value);
         if (path == null) return ReportProblem(node, value, "only names joined by dots are supported yet");
         string? provinceId = previousGameState.FindProvinceId(path);
-        if (provinceId != null) return new TextResult(provinceId);
+        if (provinceId != null) return new ProvinceResult(provinceId);
         Value? found = previousGameState.FindValue(path);
         if (found == null) return ReportProblem(node, value, $"names nothing (looked for {path})");
-
-        FormulaType? foundType = FormulaTypeChecker.ReadDeclaredType(found.Type);
-        bool isBoolean = foundType is BooleanType;
-        if (isBoolean) return new BooleanResult(ReadAsNumber(found.CalculatedValue) != FalseFigure);
         return found.CalculatedValue;
     }
 
@@ -138,10 +124,11 @@ public static class FormulaEvaluator
         return new BooleanResult(true);
     }
 
+    // the type check only lets two results of the same type meet in == and !=, and records compare by content
     static bool IsComparisonTrue(ComparisonOperator comparisonOperator, Result left, Result right)
     {
-        if (comparisonOperator == ComparisonOperator.Equal) return AreEqual(left, right);
-        if (comparisonOperator == ComparisonOperator.NotEqual) return !AreEqual(left, right);
+        if (comparisonOperator == ComparisonOperator.Equal) return left == right;
+        if (comparisonOperator == ComparisonOperator.NotEqual) return left != right;
 
         double leftFigure = ReadAsNumber(left);
         double rightFigure = ReadAsNumber(right);
@@ -150,14 +137,6 @@ public static class FormulaEvaluator
         if (comparisonOperator == ComparisonOperator.LessOrEqual) return leftFigure <= rightFigure;
         if (comparisonOperator == ComparisonOperator.GreaterOrEqual) return leftFigure >= rightFigure;
         throw new InvalidOperationException($"{comparisonOperator} reached evaluation: the type check refuses it until lists exist");
-    }
-
-    // the type check only lets two texts, or two numbers or bools, meet here; a bool compares as 1 or 0
-    static bool AreEqual(Result left, Result right)
-    {
-        bool bothText = left is TextResult && right is TextResult;
-        if (bothText) return left == right;
-        return ReadAsNumber(left) == ReadAsNumber(right);
     }
 
     // only the chosen branch is evaluated
@@ -170,11 +149,10 @@ public static class FormulaEvaluator
         return EvaluateNode(chosen, previousGameState, value);
     }
 
-    // §2: a bool counts as a number, 1 or 0
+    // a bool is never a number (§2)
     static double ReadAsNumber(Result result)
     {
         if (result is NumberResult number) return number.Figure;
-        if (result is BooleanResult boolean) return boolean.IsTrue ? TrueFigure : FalseFigure;
         throw new InvalidOperationException($"expected a number, got {result}: the type check let this through");
     }
 

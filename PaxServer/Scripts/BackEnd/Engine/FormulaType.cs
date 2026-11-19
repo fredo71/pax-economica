@@ -6,5 +6,5 @@ public record NumberType : FormulaType;
 
 public record BooleanType : FormulaType;
 
-// ref(province): held as a TextResult with the province id
+// ref(province): its result is a ProvinceResult
 public record ProvinceType : FormulaType;

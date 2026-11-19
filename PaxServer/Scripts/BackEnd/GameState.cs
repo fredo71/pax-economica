@@ -307,7 +307,7 @@ public class Value
     public string Formula { get; }                                          // evaluated every tick: "0.5", "prev.base + growth*prev.base"
     [JsonPropertyName("calculated_value")]
     [JsonConverter(typeof(ResultJsonConverter))]
-    public Result CalculatedValue                                           // that it fits Type is checked when a game is created
+    public Result CalculatedValue                                           // of its Type once built: StoredResults converts what was read
     {
         get;
         internal set
@@ -331,7 +331,7 @@ public class Value
         DisplayName = displayName;
         Type = type;
         Formula = formula;
-        CalculatedValue = calculatedValue;
+        CalculatedValue = StoredResults.ConvertToDeclaredType(calculatedValue, type, displayName);
         Unit = unit;
         Description = description;
     }
