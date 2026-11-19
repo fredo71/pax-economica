@@ -1,41 +1,20 @@
 // works out a value's result from its formula, reading only the previous game state.
-// a formula that cannot be read, or that uses something not supported yet, logs and gives FindResultOnFailure's result.
-// the type check has already passed when the game was created, so a result of the wrong kind is a bug in it, and throws
+// the type check passed every formula when the game was created, so nothing here can fail on good code:
+// a formula that cannot be read or evaluated, or a result of the wrong kind, is a bug in the type check, and throws
 public static class FormulaEvaluator
 {
-    const double DefaultFigure = 0;
     const double NearZero = 1e-9;                 // DIV_EPSILON (§2, §15): left to the scenario's scale
     const double LargestFigure = 1e12;            // MAX_VALUE (§2, §15)
 
     // value is the one being calculated: its path is where names start from
     public static Result Evaluate(GameState previousGameState, Value value)
     {
-        SyntaxNode? tree = BuildTree(value);
-        if (tree == null) return FindResultOnFailure(value);
-        Result? result = EvaluateNode(tree, previousGameState, value);
-        if (result == null) return FindResultOnFailure(value);
-        return result;
-    }
-
-    // the token reader and the tree builder print what went wrong; this adds which value it was
-    static SyntaxNode? BuildTree(Value value)
-    {
         SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula);
-        if (tree == null) Console.WriteLine($"{value.Path}: \"{value.Formula}\" cannot be read");
-        return tree;
+        if (tree == null) throw new InvalidOperationException($"{value.Path}: \"{value.Formula}\" cannot be read, yet it passed the type check");
+        return EvaluateNode(tree, previousGameState, value);
     }
 
-    // a number falls to 0 and a bool to False. a province has no default that could be stored, so it keeps last
-    // turn's result: value is still the copy of last turn's value (TickRunner fills a copy of the previous state)
-    static Result FindResultOnFailure(Value value)
-    {
-        FormulaType? declared = FormulaTypeChecker.ReadDeclaredType(value.Type);
-        if (declared is ProvinceType) return value.CalculatedValue;
-        if (declared is BooleanType) return new BooleanResult(false);
-        return new NumberResult(DefaultFigure);
-    }
-
-    static Result? EvaluateNode(SyntaxNode node, GameState previousGameState, Value value)
+    static Result EvaluateNode(SyntaxNode node, GameState previousGameState, Value value)
     {
         if (node is NumberNode number) return new NumberResult(Saturate(number.Figure));
         if (node is BooleanNode boolean) return new BooleanResult(boolean.IsTrue);
@@ -44,31 +23,30 @@ public static class FormulaEvaluator
         if (node is BinaryNode binary) return EvaluateBinary(binary, previousGameState, value);
         if (node is ComparisonNode comparison) return EvaluateComparison(comparison, previousGameState, value);
         if (node is ConditionalNode conditional) return EvaluateConditional(conditional, previousGameState, value);
-        return ReportProblem(node, value, "this is not supported yet");
+        throw DescribeTypeCheckBug(node, value, "this is not supported yet");
     }
 
     // a name, or names joined by dots: growth, prev.base, world.technology.tech, or a province: provinces.be_wlx
-    static Result? FindResult(SyntaxNode node, GameState previousGameState, Value value)
+    static Result FindResult(SyntaxNode node, GameState previousGameState, Value value)
     {
         string? path = FormulaNames.FindPath(node, value);
-        if (path == null) return ReportProblem(node, value, "only names joined by dots are supported yet");
+        if (path == null) throw DescribeTypeCheckBug(node, value, "only names joined by dots are supported yet");
         string? provinceId = previousGameState.FindProvinceId(path);
         if (provinceId != null) return new ProvinceResult(provinceId);
         Value? found = previousGameState.FindValue(path);
-        if (found == null) return ReportProblem(node, value, $"names nothing (looked for {path})");
+        if (found == null) throw DescribeTypeCheckBug(node, value, $"names nothing (looked for {path})");
         return found.CalculatedValue;
     }
 
-    static Result? EvaluateUnary(UnaryNode unary, GameState previousGameState, Value value)
+    static Result EvaluateUnary(UnaryNode unary, GameState previousGameState, Value value)
     {
-        Result? operand = EvaluateNode(unary.Operand, previousGameState, value);
-        if (operand == null) return null;
+        Result operand = EvaluateNode(unary.Operand, previousGameState, value);
         bool isNot = unary.Operator == TokenKind.Not;
         if (isNot) return new BooleanResult(!ReadAsBoolean(operand));
         return new NumberResult(-ReadAsNumber(operand));
     }
 
-    static Result? EvaluateBinary(BinaryNode binary, GameState previousGameState, Value value)
+    static Result EvaluateBinary(BinaryNode binary, GameState previousGameState, Value value)
     {
         bool isLogical = binary.Operator is TokenKind.And or TokenKind.Or;
         if (isLogical) return EvaluateLogical(binary, previousGameState, value);
@@ -76,27 +54,22 @@ public static class FormulaEvaluator
     }
 
     // the right side is only evaluated when the left side does not already decide, as in Python
-    static Result? EvaluateLogical(BinaryNode binary, GameState previousGameState, Value value)
+    static Result EvaluateLogical(BinaryNode binary, GameState previousGameState, Value value)
     {
-        Result? left = EvaluateNode(binary.Left, previousGameState, value);
-        if (left == null) return null;
+        Result left = EvaluateNode(binary.Left, previousGameState, value);
         bool leftIsTrue = ReadAsBoolean(left);
         bool isAnd = binary.Operator == TokenKind.And;
         bool leftDecides = isAnd ? !leftIsTrue : leftIsTrue;
         if (leftDecides) return new BooleanResult(leftIsTrue);
 
-        Result? right = EvaluateNode(binary.Right, previousGameState, value);
-        if (right == null) return null;
+        Result right = EvaluateNode(binary.Right, previousGameState, value);
         return new BooleanResult(ReadAsBoolean(right));
     }
 
-    // stops at the first side that fails, so a problem is printed once
-    static Result? EvaluateArithmetic(BinaryNode binary, GameState previousGameState, Value value)
+    static Result EvaluateArithmetic(BinaryNode binary, GameState previousGameState, Value value)
     {
-        Result? left = EvaluateNode(binary.Left, previousGameState, value);
-        if (left == null) return null;
-        Result? right = EvaluateNode(binary.Right, previousGameState, value);
-        if (right == null) return null;
+        Result left = EvaluateNode(binary.Left, previousGameState, value);
+        Result right = EvaluateNode(binary.Right, previousGameState, value);
         double leftFigure = ReadAsNumber(left);
         double rightFigure = ReadAsNumber(right);
 
@@ -104,18 +77,16 @@ public static class FormulaEvaluator
         if (binary.Operator == TokenKind.Minus) return new NumberResult(Saturate(leftFigure - rightFigure));
         if (binary.Operator == TokenKind.Multiply) return new NumberResult(Saturate(leftFigure * rightFigure));
         if (binary.Operator == TokenKind.Divide) return new NumberResult(Divide(leftFigure, rightFigure));
-        return ReportProblem(binary, value, "this is not supported yet");
+        throw DescribeTypeCheckBug(binary, value, "this is not supported yet");
     }
 
     // a chain stops at the first pair that is false, as in Python: the operands after it are never evaluated
-    static Result? EvaluateComparison(ComparisonNode comparison, GameState previousGameState, Value value)
+    static Result EvaluateComparison(ComparisonNode comparison, GameState previousGameState, Value value)
     {
-        Result? left = EvaluateNode(comparison.Operands[0], previousGameState, value);
-        if (left == null) return null;
+        Result left = EvaluateNode(comparison.Operands[0], previousGameState, value);
         for (int index = 0; index < comparison.Operators.Count; index++)
         {
-            Result? right = EvaluateNode(comparison.Operands[index + 1], previousGameState, value);
-            if (right == null) return null;
+            Result right = EvaluateNode(comparison.Operands[index + 1], previousGameState, value);
             ComparisonOperator comparisonOperator = comparison.Operators[index];
             bool pairIsTrue = IsComparisonTrue(comparisonOperator, left, right);
             if (!pairIsTrue) return new BooleanResult(false);
@@ -140,10 +111,9 @@ public static class FormulaEvaluator
     }
 
     // only the chosen branch is evaluated
-    static Result? EvaluateConditional(ConditionalNode conditional, GameState previousGameState, Value value)
+    static Result EvaluateConditional(ConditionalNode conditional, GameState previousGameState, Value value)
     {
-        Result? condition = EvaluateNode(conditional.Condition, previousGameState, value);
-        if (condition == null) return null;
+        Result condition = EvaluateNode(conditional.Condition, previousGameState, value);
         bool conditionIsTrue = ReadAsBoolean(condition);
         SyntaxNode chosen = conditionIsTrue ? conditional.WhenTrue : conditional.WhenFalse;
         return EvaluateNode(chosen, previousGameState, value);
@@ -179,10 +149,9 @@ public static class FormulaEvaluator
         return Math.Clamp(figure, -LargestFigure, LargestFigure);
     }
 
-    // always returns null, so a failing step can return this directly
-    static Result? ReportProblem(SyntaxNode node, Value value, string reason)
+    // returned rather than thrown here, so the caller's `throw` shows the compiler that the path ends
+    static InvalidOperationException DescribeTypeCheckBug(SyntaxNode node, Value value, string reason)
     {
-        Console.WriteLine($"{value.Path}: cannot evaluate \"{value.Formula}\" at {node.Position}: {reason}");
-        return null;
+        return new InvalidOperationException($"{value.Path}: cannot evaluate \"{value.Formula}\" at {node.Position}: {reason}, yet it passed the type check");
     }
 }
