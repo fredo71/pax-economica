@@ -1,5 +1,5 @@
-// works out a value's figure from its formula, reading only the previous game state.
-// a formula that cannot be read, or that uses something not supported yet, gives the default figure and logs.
+// works out a value's result from its formula, reading only the previous game state.
+// a formula that cannot be read, or that uses something not supported yet, logs and gives FindResultOnFailure's result.
 // the type check has already passed when the game was created, so a result of the wrong kind is a bug in it, and throws
 public static class FormulaEvaluator
 {
@@ -9,23 +9,40 @@ public static class FormulaEvaluator
     const double TrueFigure = 1;                  // §2: a bool counts as a number
     const double FalseFigure = 0;
 
-    // value is the one being calculated: its path is where names start from.
-    // CalculatedValue is still a double, so a bool is stored as 1 or 0
-    public static double Evaluate(GameState previousGameState, Value value)
+    // value is the one being calculated: its path is where names start from
+    public static Result Evaluate(GameState previousGameState, Value value)
     {
         SyntaxNode? tree = BuildTree(value);
-        if (tree == null) return DefaultFigure;
+        if (tree == null) return FindResultOnFailure(value);
         Result? result = EvaluateNode(tree, previousGameState, value);
-        if (result == null) return DefaultFigure;
-        return ReadAsNumber(result);
+        if (result == null) return FindResultOnFailure(value);
+        return ConvertForStorage(result);
     }
 
     // the token reader and the tree builder print what went wrong; this adds which value it was
     static SyntaxNode? BuildTree(Value value)
     {
         SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula);
-        if (tree == null) Console.WriteLine($"{value.Path}: \"{value.Formula}\" cannot be read, so it gives {DefaultFigure}");
+        if (tree == null) Console.WriteLine($"{value.Path}: \"{value.Formula}\" cannot be read");
         return tree;
+    }
+
+    // a number or a bool falls to 0. a province has no default that could be stored, so it keeps last turn's
+    // result: value is still the copy of last turn's value (TickRunner fills a copy of the previous state)
+    static Result FindResultOnFailure(Value value)
+    {
+        FormulaType? declared = FormulaTypeChecker.ReadDeclaredType(value.Type);
+        bool isProvince = declared is ProvinceType;
+        if (isProvince) return value.CalculatedValue;
+        return new NumberResult(DefaultFigure);
+    }
+
+    // a value stores only numbers and text (ResultJsonConverter), so a bool is stored as 1 or 0
+    static Result ConvertForStorage(Result result)
+    {
+        bool isBoolean = result is BooleanResult;
+        if (isBoolean) return new NumberResult(ReadAsNumber(result));
+        return result;
     }
 
     static Result? EvaluateNode(SyntaxNode node, GameState previousGameState, Value value)
@@ -40,18 +57,20 @@ public static class FormulaEvaluator
         return ReportProblem(node, value, "this is not supported yet");
     }
 
-    // a name, or names joined by dots: growth, prev.base, world.technology.tech
+    // a name, or names joined by dots: growth, prev.base, world.technology.tech, or a province: provinces.be_wlx
     static Result? FindResult(SyntaxNode node, GameState previousGameState, Value value)
     {
         string? path = FormulaNames.FindPath(node, value);
         if (path == null) return ReportProblem(node, value, "only names joined by dots are supported yet");
+        string? provinceId = previousGameState.FindProvinceId(path);
+        if (provinceId != null) return new TextResult(provinceId);
         Value? found = previousGameState.FindValue(path);
         if (found == null) return ReportProblem(node, value, $"names nothing (looked for {path})");
 
         FormulaType? foundType = FormulaTypeChecker.ReadDeclaredType(found.Type);
         bool isBoolean = foundType is BooleanType;
-        if (isBoolean) return new BooleanResult(found.CalculatedValue != FalseFigure);
-        return new NumberResult(found.CalculatedValue);
+        if (isBoolean) return new BooleanResult(ReadAsNumber(found.CalculatedValue) != FalseFigure);
+        return found.CalculatedValue;
     }
 
     static Result? EvaluateUnary(UnaryNode unary, GameState previousGameState, Value value)
@@ -119,18 +138,26 @@ public static class FormulaEvaluator
         return new BooleanResult(true);
     }
 
-    // every result is a number or a bool so far, and a bool compares as 1 or 0
     static bool IsComparisonTrue(ComparisonOperator comparisonOperator, Result left, Result right)
     {
+        if (comparisonOperator == ComparisonOperator.Equal) return AreEqual(left, right);
+        if (comparisonOperator == ComparisonOperator.NotEqual) return !AreEqual(left, right);
+
         double leftFigure = ReadAsNumber(left);
         double rightFigure = ReadAsNumber(right);
         if (comparisonOperator == ComparisonOperator.Less) return leftFigure < rightFigure;
         if (comparisonOperator == ComparisonOperator.Greater) return leftFigure > rightFigure;
         if (comparisonOperator == ComparisonOperator.LessOrEqual) return leftFigure <= rightFigure;
         if (comparisonOperator == ComparisonOperator.GreaterOrEqual) return leftFigure >= rightFigure;
-        if (comparisonOperator == ComparisonOperator.Equal) return leftFigure == rightFigure;
-        if (comparisonOperator == ComparisonOperator.NotEqual) return leftFigure != rightFigure;
         throw new InvalidOperationException($"{comparisonOperator} reached evaluation: the type check refuses it until lists exist");
+    }
+
+    // the type check only lets two texts, or two numbers or bools, meet here; a bool compares as 1 or 0
+    static bool AreEqual(Result left, Result right)
+    {
+        bool bothText = left is TextResult && right is TextResult;
+        if (bothText) return left == right;
+        return ReadAsNumber(left) == ReadAsNumber(right);
     }
 
     // only the chosen branch is evaluated

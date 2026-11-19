@@ -100,7 +100,7 @@ function buildEntities(gameState: GameState, actors: ReadonlyMap<string, Actor>,
     const owner: Actor = actorOf(actors, tag);
     for (const [idWithinOwner, entitySource] of Object.entries(actorSource.Entity)) {
       const id: string = `${tag}.${idWithinOwner}`;
-      const location: Province = provinceOf(provinces, entitySource.location);
+      const location: Province = provinceOf(provinces, entitySource.location.calculated_value);
       entities.set(id, { id, name: entitySource.name, type: entitySource.type, owner, location });
     }
   }

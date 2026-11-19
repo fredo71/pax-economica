@@ -67,7 +67,13 @@
                 "army_1": {
                     "Name": "Belgian Army",
                     "Type": "entity_army",
-                    "Location": "be_vwv"
+                    "Location": {
+                        "DisplayName": "Location",
+                        "Type": "ref(province)",
+                        "Formula": "provinces.be_wlx if prev.base == provinces.be_vwv else provinces.be_vwv",
+                        "calculated_value": "be_vwv",
+                        "Description": "patrols between Flemish and Walloon, one step each turn."
+                    }
                 }
             }
         },

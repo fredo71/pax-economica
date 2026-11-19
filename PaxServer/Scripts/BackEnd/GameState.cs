@@ -23,7 +23,6 @@ public class GameState
         World = world;
         CheckActorTags();
         CheckProvinceOwners();
-        CheckEntityLocations();
         AssignPaths();
     }
 
@@ -38,6 +37,10 @@ public class GameState
         foreach ((string actorTag, Actor actor) in Actors)
         {
             AssignPaths($"{ActorsPathRoot}.{actorTag}", actor.Institutions);
+            foreach ((string entityId, Entity entity) in actor.Entities)
+            {
+                entity.Location.Path = $"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}.{Entity.LocationName}";
+            }
         }
 
         foreach ((string provinceId, Province province) in Provinces)
@@ -81,6 +84,16 @@ public class GameState
         }
     }
 
+    // "provinces.be_wlx" gives "be_wlx". null when the path does not stop at a province that exists
+    public string? FindProvinceId(string path)
+    {
+        string[] steps = path.Split('.');
+        bool isProvincePath = steps.Length == 2 && steps[0] == ProvincesPathRoot;
+        if (!isProvincePath) return null;
+        string provinceId = steps[1];
+        return Provinces.ContainsKey(provinceId) ? provinceId : null;
+    }
+
     void CheckActorTags()
     {
         foreach (string actorTag in Actors.Keys)
@@ -95,18 +108,6 @@ public class GameState
         {
             bool ownerExists = Actors.ContainsKey(province.Owner);
             Require(ownerExists, $"province {provinceId} is owned by {province.Owner}, which is not an actor");
-        }
-    }
-
-    void CheckEntityLocations()
-    {
-        foreach ((string actorTag, Actor actor) in Actors)
-        {
-            foreach ((string entityId, Entity entity) in actor.Entities)
-            {
-                bool locationExists = Provinces.ContainsKey(entity.Location);
-                Require(locationExists, $"entity {entityId} of {actorTag} stands in {entity.Location}, which is not a province");
-            }
         }
     }
 
@@ -125,14 +126,20 @@ public class GameState
         Turn++;
     }
 
-    // every value of every actor, then of every province, then of the world, each in order of its key so the order never varies
+    // every value of every actor (its institutions, then its entities), then of every province, then of the world,
+    // each in order of its key so the order never varies
     public List<Value> GetValues()
     {
         List<Value> values = [];
 
         foreach (string actorTag in Actors.Keys.Order(StringComparer.Ordinal))
         {
-            AddValues(Actors[actorTag].Institutions, values);
+            Actor actor = Actors[actorTag];
+            AddValues(actor.Institutions, values);
+            foreach (string entityId in actor.Entities.Keys.Order(StringComparer.Ordinal))
+            {
+                values.Add(actor.Entities[entityId].Location);
+            }
         }
 
         foreach (string provinceId in Provinces.Keys.Order(StringComparer.Ordinal))
@@ -177,10 +184,20 @@ public class Actor
         Entities = entities ?? [];
     }
 
-    // steps start at an institution name ("institution_economy_province.gdp"). null when any step is missing
+    // the step of a path that leads into this actor's entities ("actors.bel.entities.army_1.location")
+    public const string EntitiesStep = "entities";
+
+    // steps start at an institution name ("institution_economy_province.gdp") or at "entities" ("entities.army_1.location").
+    // null when any step is missing
     public Value? FindValue(string[] steps)
     {
         if (steps.Length == 0) return null;
+        bool isEntityPath = steps[0] == EntitiesStep && steps.Length >= 2;
+        if (isEntityPath)
+        {
+            Entity? entity = Entities.GetValueOrDefault(steps[1]);
+            return entity?.FindValue(steps[2..]);
+        }
         Institution? institution = Institutions.GetValueOrDefault(steps[0]);
         return institution?.FindValue(steps[1..]);
     }
@@ -217,17 +234,28 @@ public class Entity
 {
     public string Name { get; }                                             // "Belgian Army"
     public string Type { get; }                                             // "entity_army", not checked: templates do not exist yet
-    public string Location { get; }                                         // a key into Provinces
+    public Value Location { get; }                                          // its result is a key into Provinces (§10.2)
+
+    // the name a formula uses for it, and the last step of its path
+    public const string LocationName = "location";
+    const string LocationType = "ref(province)";
 
     [JsonConstructor]
-    public Entity(string name, string type, string location)
+    public Entity(string name, string type, Value location)
     {
         Require(IsNonEmpty(name), "an entity has no name");
         Require(IsNonEmpty(type), $"entity {name} has no type");
-        Require(IsNonEmpty(location), $"entity {name} has no location");
+        Require(location.Type == LocationType, $"location of entity {name} must be of type {LocationType}, not \"{location.Type}\"");
         Name = name;
         Type = type;
         Location = location;
+    }
+
+    // the one remaining step is "location". null when it is anything else
+    public Value? FindValue(string[] steps)
+    {
+        bool isLocation = steps.Length == 1 && steps[0] == LocationName;
+        return isLocation ? Location : null;
     }
 }
 
@@ -278,12 +306,14 @@ public class Value
     public string Type { get; }                                             // "float"
     public string Formula { get; }                                          // evaluated every tick: "0.5", "prev.base + growth*prev.base"
     [JsonPropertyName("calculated_value")]
-    public double CalculatedValue
+    [JsonConverter(typeof(ResultJsonConverter))]
+    public Result CalculatedValue                                           // that it fits Type is checked when a game is created
     {
         get;
         internal set
         {
-            Require(IsFiniteFigure(value), $"calculated value of {DisplayName} must be a finite number");
+            bool isInfinite = value is NumberResult number && !IsFiniteFigure(number.Figure);
+            Require(!isInfinite, $"calculated value of {DisplayName} must be a finite number");
             field = value;
         }
     }
@@ -293,7 +323,7 @@ public class Value
     public string Path { get; internal set; } = "";                         // "provinces.ad_06.institution_economy_province.gdp", set by GameState
 
     [JsonConstructor]
-    public Value(string displayName, string type, string formula, double calculatedValue, string unit = "", string description = "")
+    public Value(string displayName, string type, string formula, Result calculatedValue, string unit = "", string description = "")
     {
         Require(IsNonEmpty(displayName), "a value has no display name");
         Require(IsNonEmpty(type), $"value {displayName} has no type");

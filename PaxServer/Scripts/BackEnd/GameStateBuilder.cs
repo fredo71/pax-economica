@@ -6,7 +6,7 @@ public static class GameStateBuilder
     const string SampleGameStatePath = "wwwroot/europe.json";
     const string MapFilePath = "wwwroot/provinces.geojson";
 
-    // throws if a file is missing or not valid JSON, the provinces do not match the map, or a formula fails
+    // throws if a file is missing or not valid JSON, the provinces do not match the map, or a value fails
     // its type check: the server has nothing to serve without it
     public static GameState Build()
     {
@@ -14,22 +14,24 @@ public static class GameStateBuilder
         GameState? gameState = JsonSerializer.Deserialize<GameState>(gameStateJson, GameState.WebNames);
         if (gameState == null) throw new InvalidDataException($"{SampleGameStatePath} holds null, not a game state");
         ConfirmOutlinesMatch(gameState);
-        ConfirmFormulaTypes(gameState);
+        ConfirmValueTypes(gameState);
         return gameState;
     }
 
-    // throws listing every problem of every formula, so they can all be fixed in one go
-    static void ConfirmFormulaTypes(GameState gameState)
+    // throws listing every problem of every value, its formula and its stored result, so they can all be fixed in one go
+    static void ConfirmValueTypes(GameState gameState)
     {
         List<string> problems = [];
         foreach (Value value in gameState.GetValues())
         {
-            List<string> valueProblems = FormulaTypeChecker.CheckFormula(value, gameState);
-            problems.AddRange(valueProblems);
+            List<string> formulaProblems = FormulaTypeChecker.CheckFormula(value, gameState);
+            problems.AddRange(formulaProblems);
+            string? storedResultProblem = FormulaTypeChecker.FindStoredResultProblem(value, gameState);
+            if (storedResultProblem != null) problems.Add(storedResultProblem);
         }
 
         bool hasProblems = problems.Count > 0;
-        if (hasProblems) throw new InvalidDataException($"{SampleGameStatePath} has formulas that fail their type check:\n{string.Join("\n", problems)}");
+        if (hasProblems) throw new InvalidDataException($"{SampleGameStatePath} has values that fail their type check:\n{string.Join("\n", problems)}");
     }
 
     // throws naming the first province without an outline, or the first outline without a province

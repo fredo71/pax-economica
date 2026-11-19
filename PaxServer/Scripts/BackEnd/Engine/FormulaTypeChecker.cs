@@ -8,6 +8,7 @@ public static class FormulaTypeChecker
         ["float"] = new NumberType(),
         ["int"] = new NumberType(),
         ["bool"] = new BooleanType(),
+        ["ref(province)"] = new ProvinceType(),
     };
 
     static readonly Dictionary<TokenKind, string> OperatorSymbols = new()
@@ -58,6 +59,24 @@ public static class FormulaTypeChecker
         return problems;
     }
 
+    // the calculated_value written in the document is not a formula, so CheckFormula never sees it.
+    // null when it fits the declared type, or when that type is not supported (CheckFormula reports that)
+    public static string? FindStoredResultProblem(Value value, GameState gameState)
+    {
+        FormulaType? declared = ReadDeclaredType(value.Type);
+        if (declared == null) return null;
+        bool fits = FitsDeclaredType(value.CalculatedValue, declared, gameState);
+        if (fits) return null;
+        return $"{value.Path}: calculated_value {value.CalculatedValue} does not fit type \"{value.Type}\"";
+    }
+
+    // a bool is stored as 1 or 0 (ResultJsonConverter)
+    static bool FitsDeclaredType(Result stored, FormulaType declared, GameState gameState)
+    {
+        if (declared is ProvinceType) return stored is TextResult text && gameState.Provinces.ContainsKey(text.Text);
+        return stored is NumberResult;
+    }
+
     // null when the declared type is not supported yet
     public static FormulaType? ReadDeclaredType(string declaredType)
     {
@@ -76,11 +95,13 @@ public static class FormulaTypeChecker
         return AddProblem(problems, value, node, "this is not supported yet");
     }
 
-    // a name's type is the declared Type of the value it points at
+    // a name's type is the declared Type of the value it points at, or a province when it stops at one (provinces.be_wlx)
     static FormulaType? FindNameType(SyntaxNode node, GameState gameState, Value value, List<string> problems)
     {
         string? path = FormulaNames.FindPath(node, value);
         if (path == null) return AddProblem(problems, value, node, "only names joined by dots are supported yet");
+        string? provinceId = gameState.FindProvinceId(path);
+        if (provinceId != null) return new ProvinceType();
         Value? named = gameState.FindValue(path);
         if (named == null) return AddProblem(problems, value, node, $"names nothing (looked for {path})");
         FormulaType? namedType = ReadDeclaredType(named.Type);
@@ -208,6 +229,7 @@ public static class FormulaTypeChecker
     {
         if (type is NumberType) return "a number";
         if (type is BooleanType) return "a bool";
+        if (type is ProvinceType) return "a province";
         return "something unknown";
     }
 

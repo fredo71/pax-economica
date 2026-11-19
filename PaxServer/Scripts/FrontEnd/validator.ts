@@ -16,7 +16,7 @@ const valueSchema = z.object({
   displayName: nonEmptyText,                                // "GDP", what the player reads
   type: nonEmptyText,                                       // "float"
   formula: nonEmptyText,                                    // "prev.base + growth*prev.base"
-  calculated_value: z.number(),
+  calculated_value: z.union([z.number(), z.string()]),      // what a string means (a province id) is said by type
   unit: z.string(),                                         // " M$": put right after the figure, so it carries its own leading space if it wants one
   description: z.string(),
 });
@@ -28,10 +28,14 @@ const institutionSchema = z.object({
 
 const institutionsByName = z.record(z.string(), institutionSchema);
 
+const locationSchema = valueSchema.extend({
+  calculated_value: nonEmptyText,                           // a key into provinces
+});
+
 const entitySchema = z.object({
   name: nonEmptyText,
   type: nonEmptyText,                                       // "entity_army"
-  location: nonEmptyText,                                   // a key into provinces
+  location: locationSchema,
 });
 
 const actorSchema = z.object({
@@ -163,8 +167,9 @@ function findUnknownEntityLocations(gameState: GameState): string[] {
   const problems: string[] = [];
   for (const [tag, actor] of Object.entries(gameState.Actor)) {
     for (const [id, entity] of Object.entries(actor.Entity)) {
-      const locationExists = Object.hasOwn(gameState.provinces, entity.location);
-      if (!locationExists) problems.push(`entity ${id} of ${tag} stands in ${entity.location}, which is not a province`);
+      const locationId: string = entity.location.calculated_value;
+      const locationExists = Object.hasOwn(gameState.provinces, locationId);
+      if (!locationExists) problems.push(`entity ${id} of ${tag} stands in ${locationId}, which is not a province`);
     }
   }
   return problems;
