@@ -311,7 +311,7 @@ precedence   §2 Logical operators
 division     saturation, floor division and modulo, §2 Division, modulo and truncation
 ```
 
-**Excluded:** comprehensions, lists, all reducers and choosers, the roots (`provinces`, `actors`, `entities`, `contracts`), names (`@Kind`, `.name`), `provinces_within`, `hasattr`, `get`, `flatten`. Each needs a world. Also `random()`, `uniform`, `randint` and `choice` — §2 Chance hashes against holder id, value path and tick, none of which exist yet.
+**Excluded:** comprehensions, lists, all reducers and choosers, the roots (`provinces`, `actors`, `entities`, `contracts`), names (`@Kind`, `.name`), `hasattr`, `get`, `flatten`. Each needs a world. Also `random()`, `uniform`, `randint` and `choice` — §2 Chance hashes against holder id, value path and tick, none of which exist yet.
 
 `DIV_EPSILON` and `MAX_VALUE` live in the document's `Settings` (§15), which this slice has no document for, so the evaluator takes them as arguments.
 

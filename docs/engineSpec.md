@@ -48,7 +48,6 @@ comprehensions  <expr> for <name> in <set> if <condition>
 reducers        sum, len, avg, min, max, any, all
 choosers        max(xs, key=lambda p: ...), min(xs, key=lambda p: ...)
 names           growth, @Province, .name, provinces, actors, entities, contracts, world
-map             p.neighbors, provinces_within(p, n)
 presence        hasattr(<holder>, "<name>")
 search          <holder>.get(tag), get_effective(tag), get_base(tag)
 shape           flatten
@@ -56,7 +55,7 @@ shape           flatten
 
 **There are no statements.** No assignment, no loops, no `def`, no imports, no classes, and `lambda` only as a `key=`. An expression computes one answer and always ends.
 
-There is no pathfinding. `provinces_within` returns a set of provinces, never a route.
+There is no pathfinding, and no built-in adjacency: the engine does not know which provinces border which. A scenario that wants borders declares them as an ordinary value (§6).
 
 **Where Python would raise, this language answers and logs.** Division by zero saturates, an index out of range is clamped, and a missing name gives its type's default (§3). It follows from §1: no expression may fail.
 
@@ -156,7 +155,7 @@ A hook trigger of `becomes random() < 0.05` fires on roughly one tick in twenty,
 | `growth` | a value on the same holder |
 | `prev.base`, `prev.effective` | this value's own last figure (§4) |
 | `@Province`, `@Actor`, `@Entity`, `@Institution`, `@World` | up to the nearest containing holder of that kind |
-| `.name` | one step down. Through a ref, it steps into what the ref points at: `@Entity.location.neighbors` |
+| `.name` | one step down. Through a ref, it steps into what the ref points at: `@Entity.location.institution_geography.neighbors` |
 | `provinces`, `actors`, `entities`, `contracts`, `world` | from the root. `provinces.be_bru` is one province |
 | a name bound by `for` or `lambda` | the element it is bound to |
 
@@ -200,8 +199,8 @@ sum(sum(e.cost for e in p.entities if e.owner == p.owner)
 **Choosing an element.** `max(xs, key=lambda p: <expression>)` returns the *element* with the highest figure, not the figure; `min` the lowest. Ties go to the lowest id. An empty set gives `None`.
 
 ```
-max(@Entity.location.neighbors, key=lambda p: p.institution_economy_province.gdp)
-choice([p for p in @Entity.location.neighbors if p.owner == @Entity.owner])
+max(@Entity.location.institution_geography.neighbors, key=lambda p: p.institution_economy_province.gdp)
+choice([p for p in @Entity.location.institution_geography.neighbors if p.owner == @Entity.owner])
 ```
 
 **Lists can be indexed.** `xs[i]` counts from 0, and a negative `i` counts from the end, as in Python. An index past either end is clamped to the first or last element and logged; an empty list gives `None`.
@@ -613,7 +612,7 @@ Everything that carries values is one of these. The engine knows no others.
 
 `owner` is never null. Unowned territory belongs to an actor named `empty`, which is prompted to take no action, so no aggregation anywhere needs null handling. **The loader creates `empty` rather than requiring a scenario to declare it**, since the alternative is a null `owner`, which this sentence says never happens and nothing downstream handles.
 
-`neighbors` is a `list<ref(province)>` value declared alongside `owner`, read as `p.neighbors` (§2). It is an ordinary value, not a special mechanism, so a scenario that wants adjacency to change in play — a bridge built, a pass closed — writes it under whatever permission it declares.
+**Adjacency is not part of a province.** A scenario that wants borders declares them like any other value, for instance a `list<ref(province)>` named `neighbors` in an institution of its choosing. The engine never reads it; only the scenario's own formulas and `valid` expressions do. A scenario without borders simply declares none, and one that wants them to change in play — a bridge built, a pass closed — writes the value under whatever permission it declares.
 
 A province holds the set of entities located on it, reachable as `p.entities`.
 
@@ -965,14 +964,14 @@ Each phase iterates only the entities holding the relevant block. **A block is n
 
 Movement is not a bespoke engine mechanism — it is an ordinary `value`/`formula` construction, the same primitives every other self-referencing figure in this document already uses. What makes it feel different is only that its formulas are evaluated in phase 2, ahead of Encounters, rather than phase 4 with everything else (§5) — so an arrival is visible to the encounter that same tick, not the next one.
 
-`destination` is a `value`: typed `ref`, `writable_by`-gated (an action, or a principal, per §3), checked against an adjacency `valid` at write time. `progress` and `location` are both `formula`s — self-referencing, using `prev.base`, exactly like `money` or `gdp`.
+`destination` is a `value`: typed `ref`, `writable_by`-gated (an action, or a principal, per §3), checked at write time against its `valid`, which here reads the borders the scenario declared. `progress` and `location` are both `formula`s — self-referencing, using `prev.base`, exactly like `money` or `gdp`.
 
 ```json
 ENGINE
 
 "destination": { "kind": "value", "type": "ref(province)",
                  "writable_by": ["owner"],
-                 "valid": "value in @Entity.location.neighbors" },
+                 "valid": "value in @Entity.location.institution_geography.neighbors" },
 
 "progress":    { "kind": "formula", "type": "float", "bounds": [0, 1],
                  "formula": "prev.base - 1 if prev.base >= 1
@@ -1290,7 +1289,7 @@ An asleep actor is not frozen: its economy grows, upkeep is paid, contract flows
 Forced wakes, deterministic and computed for free:
 
 - A structural change to something it owns
-- The `owner` of a province it neighbours changes, or its own does
+- The `owner` of a province it owns changes
 - A contract it is party to is signed, strained, broken, or expires
 - Another actor's entity enters a province it owns
 - **War with it is declared, or ends**
@@ -1364,7 +1363,6 @@ destination     an entity's next province
 progress        movement toward destination
 entities        qualified: the set of entities on a province
                 unqualified: the root set of all entities
-neighbors       a province's bordering provinces
 provinces       root set
 actors          root set
 contracts       root set
@@ -1422,7 +1420,6 @@ liveliness     director-side narration of quiet actors (§12.6)
 - A type error: `list + scalar`, a numeric reducer over a non-numeric collection, or a value whose declared type cannot hold its own expression
 - `bounds` on anything but `int` or `float`
 - A permission entry that is not a known principal or action name — the vocabulary is closed, and a misspelling must not read as an unfamiliar actor tag
-- A province listing itself in `neighbors`, which would put `p` inside `p.neighbors`
 
 A permission naming a principal that *cannot* resolve on that holder kind — `owner` on `World` — is **not** an error. It matches nobody, which is a thing an author may legitimately want, and is different from a misspelling.
 
@@ -1431,7 +1428,6 @@ A permission naming a principal that *cannot* resolve on that holder kind — `o
 - A write failing its `valid` expression
 - A write by a principal not in `writable_by`, where one is declared
 - A modifier placed by a principal not in `modifiable_by`, where one is declared
-- A `destination` not adjacent to `location`
 - A figure written to an `enum(<name>)` that is not one of its declared options
 - A revision of a declaration whose `revisable_by` does not name the reviser
 - A contract term that cannot pass the target's permissions — reported to the AI naming the value, the permission and the party
@@ -1457,7 +1453,7 @@ Each stage is playable, or at least inspectable, before the next begins.
 
 **3 — Change.** Transactions, two-sided flows, modifiers, instances, composition, permissions. A modifier placed by hand should visibly alter a `value`'s effective reading and vanish cleanly when removed. **Test the phase barrier here:** write a value from a transaction and confirm its `prev.base` sees the written figure at the next phase.
 
-**4 — Entities and the map.** Types, blocks, movement, adjacency, encounters, emissions, destruction. Armies move and meet. First stage that looks like a game.
+**4 — Entities and the map.** Types, blocks, movement, encounters, emissions, destruction. Armies move and meet. First stage that looks like a game.
 
 **5 — Actions and authority.** The vocabulary, `requires`, `approval`, implicit actions, the player's seat, ownership via `valid`. Playable single-player against a static world.
 

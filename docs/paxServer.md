@@ -92,7 +92,7 @@ Turn                    0
 Institution             the institution declarations (read by nothing yet)
 Actor.<tag>             Name, Colour, Institution, Entity
 Entity.<id>             Name, Type, Location (a value of type ref(province)). The id is unique within its actor
-Provinces.<id>          Name, Neighbors (a value of type list<ref(province)>), owner (an actor tag), Modifier, Institution
+Provinces.<id>          Name, owner (an actor tag), Modifier, Institution
 World                   Institution
 Institution.<name>      DisplayName, Values
 Values.<name>           DisplayName, Type, Formula, calculated_value, Unit, Description, Modifiable_by / Writable_by
@@ -132,7 +132,7 @@ Sending the whole game state has a known cost: anything sent can be read with F1
 | `Scripts/BackEnd/api.cs` | `POST /api/game` creates a game and sends its token; `GET /api/game/{token}` sends its state; `POST /api/game/{token}/tick` runs one tick. The last two answer 404 for an unknown or expired token | done |
 | `Scripts/BackEnd/GameManager.cs` | holds every game under its token, in a `MemoryCache` that drops a game after 30 minutes unused. A `Game` is just its state and its lock: `RunTick` takes that lock, so two ticks of the same game never run at once (one would be lost); other games and reads are never blocked | done |
 | `Scripts/BackEnd/GameStateBuilder.cs` | reads `europe.json` when a game is created, and throws if a province has no outline in the map file or an outline has no province, or if any formula fails its type check, listing every problem (`POST /api/game` then answers 500). It only reads the outlines' ids | done |
-| `Scripts/BackEnd/GameState.cs` | the game state: `GameState`, `Actor`, `Province`, `World`, `Institution`, `Value`, in the game document's shape. Each constructor checks its own fields; the game state also checks that every owner is an actor and that every stored province exists. The game state gives every value its path (`AssignPaths`) and finds a value by path (`FindValue`: each class handles its own step and hands the rest down; `null` when a step is missing). An entity's `Location` is a value like any other, at `actors.bel.entities.army_1.location`, and so is a province's `Neighbors`, at `provinces.be_vwv.neighbors`. `FindProvinceId` tells whether a path stops at a province (`provinces.be_wlx`). `Copy()` is a full copy through JSON | done |
+| `Scripts/BackEnd/GameState.cs` | the game state: `GameState`, `Actor`, `Province`, `World`, `Institution`, `Value`, in the game document's shape. Each constructor checks its own fields; the game state also checks that every owner is an actor and that every stored province exists. The game state gives every value its path (`AssignPaths`) and finds a value by path (`FindValue`: each class handles its own step and hands the rest down; `null` when a step is missing). An entity's `Location` is a value like any other, at `actors.bel.entities.army_1.location`. `FindProvinceId` tells whether a path stops at a province (`provinces.be_wlx`). `Copy()` is a full copy through JSON | done |
 | `Scripts/BackEnd/ResultJsonConverter.cs` | reads a `calculated_value` by its JSON token alone: a number gives a `NumberResult`, `true`/`false` a `BooleanResult`, a string a `TextResult`, an array a `ListResult` of items read the same way, and anything else refuses the document. Writes every result back as a plain number, bool, string or array | in progress |
 | `Scripts/BackEnd/StoredResults.cs` | `ConvertToDeclaredType`, called by `Value`'s constructor: gives what was read the meaning its `Type` says (a `TextResult` under `ref(province)` becomes a `ProvinceResult`; each item of a list is converted with the element type), and refuses a result that does not fit. It never checks that a province exists. Needed because the serializer only builds a constructor argument of its property's own type, so `Value` cannot receive the raw JSON | in progress |
 | `Scripts/BackEnd/GameStateChecks.cs` | the rules fields must obey (actor tags, colours, finite figures) and `Require`, which refuses a broken one | done |
@@ -213,9 +213,9 @@ Steps chain, so a formula can go up, down, and up again: `@Province.institution_
 2. **Values that hold a province, and lists.** In two parts.
    - **(done) Part 1, values that hold a province.** A value stores the `Result` its formula gave (a number, a bool or a province), `ref(province)` is a type, `provinces.be_wlx` names a province, and `==` compares two provinces. An entity's `Location` is a value. The first formula: the Belgian army's location, `provinces.be_wlx if prev.base == provinces.be_vwv else provinces.be_vwv`, so it moves between Flemish and Walloon every turn.
    - **Part 2, lists.** In three steps:
-     - **(done) 2a, lists as data.** `list<...>` is a type and `ListResult` a result, read from and written to a JSON array. Each province's `Neighbors` is a `list<ref(province)>` value with the formula `prev.base`, so it carries over unchanged.
+     - **(done) 2a, lists as data.** `list<...>` is a type and `ListResult` a result, read from and written to a JSON array. The first list is `europe.json`'s borders: each province's `institution_geography.neighbors`, an ordinary `list<ref(province)>` value with the formula `prev.base`, so it carries over unchanged. Borders are the scenario's data, not part of a province: the engine has no notion of them.
      - **2c, list operations.** `xs[i]` (negative counts from the end; clamped and logged past either end), `len`, `in`/`not in`, `[a, b]`. Every type gets a default (`0`, `False`, `[]`, and `nowhere` for a province: an id naming no province, every field of which reads as its type's default). Indexing an empty list gives the element type's default and logs.
-     - **2b, stepping through a ref** (`prev.base.neighbors`), and the Belgian army walks: `prev.base.neighbors[1] if len(prev.base.neighbors) > 0 else prev.base`.
+     - **2b, stepping through a ref** (`prev.base.institution_geography.neighbors`). A value reached through a ref must exist in every province with the same `Type`, checked at load, since the type check cannot know which province the ref will hold. Then the Belgian army walks, taking the second neighbour each turn, or staying put on an island.
    - `choice` comes after, with the random machinery (a seed and the hash in §2).
 3. **Comprehensions, reducers and `key=lambda`.**
 4. **`@Kind`**, and the rest of §2's function set.
@@ -232,7 +232,7 @@ Steps chain, so a formula can go up, down, and up again: `@Province.institution_
 - `if(c, a, b)`: replaced by Python's `a if c else b`, so there is one style.
 - `highest(…)` / `lowest(…)` to pick an element: there is no Python-shaped way to name the element being compared. `max(xs, key=lambda p: …)` is Python's own.
 - The spec's ban on indexing lists: it guarded against lists whose order nobody could predict. Sorting every set by id, and composing modifiers by instance id, fixes the order instead.
-- `adjacent(p)` as a function: `neighbors` as an ordinary value needs no mechanism of its own, and can change in play (a bridge, a closed pass).
+- `adjacent(p)` as a function, or borders built into provinces: the engine would then have to know what a border is. As an ordinary value declared by the scenario, borders need no mechanism of their own, a scenario without them declares none, and they can change in play (a bridge, a closed pass).
 
 ---
 

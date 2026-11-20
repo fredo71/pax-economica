@@ -121,7 +121,7 @@ The engine never pauses mid-tick. It finishes, then reports. An answer arrives a
 | `SyntaxNode` | the node types: literal, name, unary, binary, member, call, index, list, conditional, comprehension, lambda | §2 |
 | `Parser` | tokens to `SyntaxNode`. precedence exactly Python's: `**` > unary `-` > `* / // %` > `+ -` > `in`, comparisons > `not` > `and` > `or` > `if-else` > `lambda` | §2 Logical operators |
 | `Evaluator` | walks a `SyntaxNode` against a context and a world. reads, never writes | §2 |
-| `Functions` | the closed function set — arithmetic, comparison, logical, `min/max/clamp/abs/sign/round/int`, `random/uniform/randint/choice`, `sum/len/avg/min/max/any/all`, roots, `provinces_within`, `hasattr`, `get`, `flatten` | §2 function set |
+| `Functions` | the closed function set — arithmetic, comparison, logical, `min/max/clamp/abs/sign/round/int`, `random/uniform/randint/choice`, `sum/len/avg/min/max/any/all`, roots, `hasattr`, `get`, `flatten` | §2 function set |
 
 `Evaluator` takes the world as a parameter. It is never part of the world, and it holds nothing between calls.
 

@@ -153,6 +153,19 @@
                     "Description": "disloyalty drags on growth everywhere this nation rules. @Actor reaches the actor carrying this institution, so Applies_to means this actor's provinces; bare loyalty resolves inside this institution."
                 }
             ]
+        },
+        "institution_geography": {
+            "DisplayName": "Geography",
+            "Values": {
+                "neighbors": {
+                    "DisplayName": "Neighbors",
+                    "Kind": "value",
+                    "Type": "list<ref(province)>",
+                    "Value": [],
+                    "calculated_value": [],
+                    "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
+                }
+            }
         }
     },
     "Entities": {
@@ -260,7 +273,7 @@
                     "Writable_by": [
                         "move_army"
                     ],
-                    "Valid": "value in @Entity.location.neighbors",
+                    "Valid": "value in @Entity.location.institution_geography.neighbors",
                     "Description": "where it is headed. Only move_army writes it, and only to an adjacent province."
                 },
                 "progress": {
@@ -633,7 +646,7 @@
                             "Writable_by": [
                                 "move_army"
                             ],
-                            "Valid": "value in @Entity.location.neighbors",
+                            "Valid": "value in @Entity.location.institution_geography.neighbors",
                             "Description": "where it is headed. Only move_army writes it, and only to an adjacent province."
                         },
                         "progress": {
@@ -742,9 +755,6 @@
     "Provinces": {
         "province_france": {
             "Name": "france",
-            "Neighbors": [
-                "province_england"
-            ],
             "owner": {
                 "Kind": "value",
                 "Type": "ref(actor)",
@@ -801,14 +811,28 @@
                             "Description": "per-turn growth rate. Read bare it resolves effective, so attached modifiers compose onto it without any formula looking for them."
                         }
                     }
+                },
+                "institution_geography": {
+                    "DisplayName": "Geography",
+                    "Values": {
+                        "neighbors": {
+                            "DisplayName": "Neighbors",
+                            "Kind": "value",
+                            "Type": "list<ref(province)>",
+                            "Value": [
+                                "province_england"
+                            ],
+                            "calculated_value": [
+                                "province_england"
+                            ],
+                            "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
+                        }
+                    }
                 }
             }
         },
         "province_england": {
             "Name": "england",
-            "Neighbors": [
-                "province_france"
-            ],
             "owner": {
                 "Kind": "value",
                 "Type": "ref(actor)",
@@ -839,6 +863,23 @@
                                 "director"
                             ],
                             "Description": "per-turn growth rate. Read bare it resolves effective, so attached modifiers compose onto it without any formula looking for them."
+                        }
+                    }
+                },
+                "institution_geography": {
+                    "DisplayName": "Geography",
+                    "Values": {
+                        "neighbors": {
+                            "DisplayName": "Neighbors",
+                            "Kind": "value",
+                            "Type": "list<ref(province)>",
+                            "Value": [
+                                "province_france"
+                            ],
+                            "calculated_value": [
+                                "province_france"
+                            ],
+                            "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
                         }
                     }
                 }
