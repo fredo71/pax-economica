@@ -89,7 +89,7 @@ A province's outline and id are fixed. Everything else about it (owner, name, va
 
 ```
 Turn                    0
-Institution             the institution declarations (read by nothing yet)
+Institution             the institution templates (read by nothing yet; planned: the schema every institution follows)
 Actor.<tag>             Name, Colour, Institution, Entity
 Entity.<id>             Name, Type, Location (a value of type ref(province)). The id is unique within its actor
 Provinces.<id>          Name, owner (an actor tag), Modifier, Institution
@@ -101,7 +101,8 @@ Values.<name>           DisplayName, Type, Formula, calculated_value, Unit, Desc
 - **`Formula`** is evaluated every tick, plain numbers included (`"0.5"`). A write will replace this text, not `calculated_value` (see Choices).
 - **`calculated_value`** is what the last tick produced: a JSON number for a `float` or `int`, `true`/`false` for a `bool`, a province id as a string for a `ref(province)`, or a JSON array of those for a `list<...>`. It must fit the value's `Type`, checked as the document is read; a stored province must also exist, checked by the game state once every province is read (`CheckStoredProvinces`).
 - **`DisplayName`** and **`Unit`** are for the page (`"GDP"`, `" M$"`).
-- **Read but dropped on load:** `Kind` (left over, no longer used), the top-level `Institution` block, `Modifier`, `Modifiable_by` and `Writable_by`. A loaded game state doesn't keep them, so they're gone after the first tick.
+- **The top-level `Institution` block holds one template per institution** (`institution_economy_province`, `institution_geography`), each listing the values an instance may carry, with their `Type` and a `calculated_value`. Planned (see Planned: the formula language): it becomes the schema, checked at load.
+- **Read but dropped on load:** `Kind` (left over, no longer used), the top-level `Institution` block (until templates are built), `Modifier`, `Modifiable_by` and `Writable_by`. A loaded game state doesn't keep them, so they're gone after the first tick.
 
 ### Checking what arrives
 
@@ -207,6 +208,15 @@ Decided, being built. The language itself is defined in docs/engineSpec.md §2: 
 
 Steps chain, so a formula can go up, down, and up again: `@Province.institution_military.manpower`. A step that finds nothing is refused by the type check when the game is created, so during a tick every step finds something. The one exception still to design is a ref to something destroyed in play (an army killed in battle): it was valid when checked, and no earlier step could catch it.
 
+**Institution templates are the schema.** A ref names a different holder each turn, so the type check cannot look at the holder itself to know what `p.institution_geography.neighbors` is. The templates answer instead, keeping everything as fixed as a direct path:
+
+- **One template per institution**, in the document's top-level `Institution` block, used on any holder (actor, province, world). It declares every value an instance may carry, each with its `Type` and a `calculated_value`.
+- **An instance needs its template.** An institution with no template, or a value its template does not declare, is refused at load, so a misspelt name can never be read.
+- **An instance carries any of the template's values, not necessarily all.** Adding a value to the game means adding it to one template; no instance has to change.
+- **Every value an instance carries keeps its `Type`**, which helps both the AI reading the document and the interpreter, and must equal the template's: a mismatch is refused at load.
+- **Reading a value a holder does not carry** — the value, or its whole institution, is absent — gives the template's `calculated_value`. The answer is the scenario's choice, fixed at load; the engine never invents one. This replaces the spec's "type default" (§3) and its late binding (§6), which let a holder lack a value with nothing declaring what it would have been.
+- **Stepping through a ref reads the template**, never the holder, for the type.
+
 **Built in slices.** The chain is in place: tokens (`TokenReader`), the tree (`SyntaxTreeBuilder`, covering the whole syntax) and the walk (`FormulaEvaluator`), with the type check (`FormulaTypeChecker`) run when a game is created. A slice adds one group of the language across everything it needs at once: the data that holds its values, its type rule and its evaluation. Each slice starts from a real formula in `europe.json` that the game cannot run yet, and is done when the game runs it.
 
 1. **(done) Bools.** Comparisons (chained), `and`, `or`, `not`, `True`, `False` and `a if c else b`. A bool only does logic: it never takes part in arithmetic or ordering, and `==` needs the same type on both sides (§2). The first formula: Andorra's (`ad_06`) growth, `0.5 if gdp < 25 else 0.25`. Its gdp starts at 23 and grows 0.5% a turn, so its gdp crosses 25 at turn 17 and its growth reads 0.25 from turn 18; the other 384 provinces stay at `0.5` to compare against. This slice also brings the type check (below), with two types: number and bool.
@@ -214,8 +224,9 @@ Steps chain, so a formula can go up, down, and up again: `@Province.institution_
    - **(done) Part 1, values that hold a province.** A value stores the `Result` its formula gave (a number, a bool or a province), `ref(province)` is a type, `provinces.be_wlx` names a province, and `==` compares two provinces. An entity's `Location` is a value. The first formula: the Belgian army's location, `provinces.be_wlx if prev.base == provinces.be_vwv else provinces.be_vwv`, so it moves between Flemish and Walloon every turn.
    - **Part 2, lists.** In three steps:
      - **(done) 2a, lists as data.** `list<...>` is a type and `ListResult` a result, read from and written to a JSON array. The first list is `europe.json`'s borders: each province's `institution_geography.neighbors`, an ordinary `list<ref(province)>` value with the formula `prev.base`, so it carries over unchanged. Borders are the scenario's data, not part of a province: the engine has no notion of them.
-     - **2c, list operations.** `xs[i]` (negative counts from the end; clamped and logged past either end), `len`, `in`/`not in`, `[a, b]`. Every type gets a default (`0`, `False`, `[]`, and `nowhere` for a province: an id naming no province, every field of which reads as its type's default). Indexing an empty list gives the element type's default and logs.
-     - **2b, stepping through a ref** (`prev.base.institution_geography.neighbors`). A value reached through a ref must exist in every province with the same `Type`, checked at load, since the type check cannot know which province the ref will hold. Then the Belgian army walks, taking the second neighbour each turn, or staying put on an island.
+     - **2c, list operations.** `xs[i]` (negative counts from the end; clamped and logged past either end), `len`, `in`/`not in`, `[a, b]`. Every type gets a default (`0`, `False`, `[]`, and `nowhere` for a province: an id naming no province, which carries no institution, so every value read on it gives its template's figure). Indexing an empty list gives the element type's default and logs: the one case no template can answer.
+     - **Institution templates** (above): the top-level `Institution` block becomes the schema, instances are checked against it, and a value a holder does not carry reads as its template's figure. The world's `technology` gets its template.
+     - **2b, stepping through a ref** (`prev.base.institution_geography.neighbors`), its type read from the template. Then the Belgian army walks, taking the second neighbour each turn, or staying put on an island.
    - `choice` comes after, with the random machinery (a seed and the hash in §2).
 3. **Comprehensions, reducers and `key=lambda`.**
 4. **`@Kind`**, and the rest of §2's function set.

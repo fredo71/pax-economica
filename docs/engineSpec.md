@@ -57,7 +57,7 @@ shape           flatten
 
 There is no pathfinding, and no built-in adjacency: the engine does not know which provinces border which. A scenario that wants borders declares them as an ordinary value (§6).
 
-**Where Python would raise, this language answers and logs.** Division by zero saturates, an index out of range is clamped, and a missing name gives its type's default (§3). It follows from §1: no expression may fail.
+**Where Python would raise, this language answers and logs.** Division by zero saturates, an index out of range is clamped, and a declared value a holder does not carry reads as its template's figure (§3, §7.3). A name no template declares is a load error. It follows from §1: no expression may fail.
 
 **Unlike Python, it is strictly typed.** Every value declares its type (§3), so every expression has one, and it is checked when the document is loaded, not when the expression runs: a mistake is reported once, with its position, as a load error (§15). Three rules follow:
 
@@ -105,7 +105,7 @@ a and b     True when both are True, else False
 a or b      True when either is True, else False
 ```
 
-**Here `and` and `or` always return a bool**, where Python returns one of the operands. `3 and 5` is a type error, not 5, and `bribe or 0` is not a default — a missing value already reads as its type default (§3), so the idiom has nothing to do.
+**Here `and` and `or` always return a bool**, where Python returns one of the operands. `3 and 5` is a type error, not 5, and `bribe or 0` is not a default — a value a holder does not carry already reads as its template's figure (§3), so the idiom has nothing to do.
 
 Precedence follows Python exactly, so an expression a model writes from habit parses the way it expects:
 
@@ -163,7 +163,7 @@ Steps chain, so an expression can go up, down and up again: `@Province.instituti
 
 **There is no `self`.** Values sit on every kind of holder — actor, province, world, institution, entity, modifier, contract — so "the holder this belongs to" has no single answer. `@Kind` names which one.
 
-**A step that finds nothing gives `None`.** `None` carries through the expression and becomes the value's type default at the end (§3), logged once, so a typo does not silently read 0 forever.
+**A step must name something declared.** A name no template declares is a load error, so a typo is caught before the game runs instead of silently reading 0 forever. A declared value that a holder does not carry reads as its template's figure (§7.3); through a ref, the type comes from the template, never from whichever holder the ref holds.
 
 `provinces`, `actors`, `entities` and `contracts` are the global sets of every holder of that kind. Qualified, `p.entities` is the set of entities located in province `p`, which is a different set from the root `entities`.
 
@@ -221,9 +221,9 @@ ENGINE
 hasattr(<holder>, "<name>")     True when <name> is a usable key on that holder, else False
 ```
 
-**It tests whether a key can be used, not what it holds.** Any key — a value, an institution, an entity, a modifier instance — and a value sitting at its type default still answers True, because it is there to be read. A name that resolves to nothing answers 0.
+**It tests whether a key can be used, not what it holds.** Any key — a value, an institution, an entity, a modifier instance — and a value sitting at its template's figure still answers True, because it is there to be read. A name that resolves to nothing answers 0.
 
-That distinction is the point. §3 makes a missing read return the type default, so a figure of 0 cannot tell you whether the value is absent or merely zero; `hasattr` is what separates them, and §6's aggregation rule is the same question asked over a set — "aggregations skip holders that lack the value entirely, because a zero and an absence are different facts."
+That distinction is the point. §3 makes a missing read return the template's figure, so that figure cannot tell you whether the value is absent or merely equal to it; `hasattr` is what separates them, and §6's aggregation rule is the same question asked over a set — "aggregations skip holders that lack the value entirely, because a zero and an absence are different facts."
 
 A path through an id that no longer resolves answers False, which is how a scenario tests whether something it points at still exists — and, with `destroyed_when` (§10.6), how anything expires when the thing it depended on is gone.
 
@@ -352,7 +352,7 @@ Defaults come from the type, not the declaration.
 | `list<T>`, `map<K,V>` | empty |
 | `string` | `""` |
 
-**Reading a value a holder does not have returns the type default and logs it.** Not an error, halts nothing. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer and no destruction has to invalidate anything.
+**Reading a value a holder does not carry returns its template's figure** (§7.3): the `calculated_value` the template declares, chosen by the scenario, never a default the engine invents. Not an error, halts nothing. Reading a value no template declares is a load error. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer and no destruction has to invalidate anything.
 
 Reducers **skip** elements of a `list<ref(…)>` that no longer resolve, rather than counting them as present zeroes. §6's aggregation rule gives the reason: a zero and an absence are different facts, and a dangling id is an absence.
 
@@ -672,7 +672,7 @@ National figures are never stored; they are summed over holders.
 
 That skip is where late binding lives. A scenario addition declaring `energy_output` on a new entity type is picked up by an existing national sum with no formula edited. `get` (§2) generalizes this further: it needs no set to already be assembled, only a tag.
 
-Note the asymmetry with §3: a *direct read* of a missing value returns the type default; an *aggregation* skips it. `hasattr(<holder>, "v")` tests presence where the difference matters.
+Note the asymmetry with §3: a *direct read* of a value a holder does not carry returns its template's figure; an *aggregation* skips it. `hasattr(<holder>, "v")` tests presence where the difference matters.
 
 ---
 
@@ -701,6 +701,14 @@ ENGINE
 ```
 
 `holder` names which kind the template produces: `entity`, `modifier`, `contract`, `institution`. Naming anything else is a load error. Provinces and actors have no templates — actors are authored individually.
+
+**Every institution is an instance of a template, and the template is its schema.** One template per institution, used on any holder that carries it. It declares every value an instance may carry, each with its `Type` and a `calculated_value`:
+
+- An institution with no template, or a value its template does not declare, is a load error.
+- An instance carries any of the template's values, not necessarily all. Adding a value means adding it to one template; no instance has to change.
+- Every value an instance carries restates its `Type`, for the reader's sake, and it must equal the template's.
+- A value the instance does not carry — or a whole institution the holder does not carry — reads as the template's `calculated_value`.
+- Through a ref the type check cannot know which holder it will reach, so it reads the template. Every read is then typed and answered at load, however the ref moves.
 
 **Every template kind may declare `arg`**, so one template varies between call sites: an entity's starting size, a modifier's magnitude, an institution created with a starting severity. A template that cannot be parameterised is only reusable by coincidence.
 
@@ -1408,6 +1416,8 @@ liveliness     director-side narration of quiet actors (§12.6)
 
 **Load errors.** The scenario does not run.
 
+- An institution with no template, a value its template does not declare, or a value whose `Type` differs from its template's
+- A formula naming a value no template declares
 - A formula referencing its own name other than via `prev.base` or `prev.effective`
 - A transaction targeting a formula
 - A reducer other than `count` over a set of holders
@@ -1435,7 +1445,7 @@ A permission naming a principal that *cannot* resolve on that holder kind — `o
 
 **Runtime logs.** Nothing stops.
 
-- A read of a value a holder does not have, returning the type default
+- A read of a value a holder does not carry, returning its template's figure
 - A transaction that could not be paid in full, which also fires a hook
 - An emission whose `target_value` does not exist on the resolved target
 
