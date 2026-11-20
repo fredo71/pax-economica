@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json;
 
 // the rules a game state's fields must obey, and the one place a broken rule is reported
@@ -8,8 +9,9 @@ public static class GameStateChecks
     const char ColourPrefix = '#';
 
     // throws JsonException when the rule is broken: that is how a [JsonConstructor] makes the
-    // deserializer refuse a bad document (LoadError: the document cannot be run)
-    public static void Require(bool ruleHolds, string problem)
+    // deserializer refuse a bad document (LoadError: the document cannot be run).
+    // DoesNotReturnIf tells the compiler that after Require(x != null, ...), x is not null
+    public static void Require([DoesNotReturnIf(false)] bool ruleHolds, string problem)
     {
         if (!ruleHolds) throw new JsonException(problem);
     }

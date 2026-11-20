@@ -59,10 +59,19 @@ public static class FormulaTypeChecker
         return problems;
     }
 
-    // null when the declared type is not supported yet
+    const string ListPrefix = "list<";
+    const string ListSuffix = ">";
+
+    // "list<ref(province)>" reads what is inside the brackets the same way. null when the declared type is not supported yet
     public static FormulaType? ReadDeclaredType(string declaredType)
     {
-        return DeclaredTypes.GetValueOrDefault(declaredType);
+        bool isList = declaredType.StartsWith(ListPrefix) && declaredType.EndsWith(ListSuffix);
+        if (!isList) return DeclaredTypes.GetValueOrDefault(declaredType);
+
+        string elementType = declaredType[ListPrefix.Length..^ListSuffix.Length];
+        FormulaType? element = ReadDeclaredType(elementType);
+        if (element == null) return null;
+        return new ListType(element);
     }
 
     static FormulaType? FindNodeType(SyntaxNode node, GameState gameState, Value value, List<string> problems)
@@ -125,7 +134,7 @@ public static class FormulaTypeChecker
     }
 
     // each operator compares the two operands on either side of it. ordering needs numbers;
-    // equality needs two things of exactly the same type; in waits for lists
+    // equality needs two things of exactly the same type, and not lists yet (ListResult); in waits for the list operations
     static FormulaType? FindComparisonType(ComparisonNode comparison, GameState gameState, Value value, List<string> problems)
     {
         List<FormulaType?> operandTypes = [];
@@ -152,9 +161,14 @@ public static class FormulaTypeChecker
             else if (isEquality)
             {
                 bool bothKnown = left != null && right != null;
+                bool isListEquality = left is ListType;
                 if (bothKnown && left != right)
                 {
                     AddProblem(problems, value, rightOperand, $"{symbol} compares {Describe(left)} with {Describe(right)}");
+                }
+                else if (isListEquality)
+                {
+                    AddProblem(problems, value, rightOperand, $"{symbol} between two lists is not supported yet");
                 }
             }
             else
@@ -201,6 +215,7 @@ public static class FormulaTypeChecker
         if (type is NumberType) return "a number";
         if (type is BooleanType) return "a bool";
         if (type is ProvinceType) return "a province";
+        if (type is ListType list) return $"a list, each item {Describe(list.Element)}";
         return "something unknown";
     }
 

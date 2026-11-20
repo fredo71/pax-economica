@@ -9,3 +9,6 @@ public record BooleanResult(bool IsTrue) : Result;
 public record TextResult(string Text) : Result;
 
 public record ProvinceResult(string ProvinceId) : Result;
+
+// a record compares Items by reference, not by content: two lists holding the same results are not ==
+public record ListResult(IReadOnlyList<Result> Items) : Result;

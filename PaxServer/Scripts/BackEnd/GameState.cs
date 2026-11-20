@@ -47,6 +47,7 @@ public class GameState
         foreach ((string provinceId, Province province) in Provinces)
         {
             AssignPaths($"{ProvincesPathRoot}.{provinceId}", province.Institutions);
+            province.Neighbors.Path = $"{ProvincesPathRoot}.{provinceId}.{Province.NeighborsName}";
         }
 
         AssignPaths(WorldPathRoot, World.Institutions);
@@ -117,10 +118,25 @@ public class GameState
     {
         foreach (Value value in GetValues())
         {
-            if (value.CalculatedValue is not ProvinceResult province) continue;
-            bool provinceExists = Provinces.ContainsKey(province.ProvinceId);
-            Require(provinceExists, $"{value.Path} holds {province.ProvinceId}, which is not a province");
+            CheckStoredProvince(value.CalculatedValue, value.Path);
         }
+    }
+
+    // a list is checked item by item, so a province inside a list (neighbors) is checked like one on its own
+    void CheckStoredProvince(Result stored, string path)
+    {
+        if (stored is ListResult list)
+        {
+            foreach (Result item in list.Items)
+            {
+                CheckStoredProvince(item, path);
+            }
+            return;
+        }
+
+        if (stored is not ProvinceResult province) return;
+        bool provinceExists = Provinces.ContainsKey(province.ProvinceId);
+        Require(provinceExists, $"{path} holds {province.ProvinceId}, which is not a province");
     }
 
     // camelCase names, matched without regard to case: the same settings ASP.NET uses to send it to the page
@@ -138,8 +154,8 @@ public class GameState
         Turn++;
     }
 
-    // every value of every actor (its institutions, then its entities), then of every province, then of the world,
-    // each in order of its key so the order never varies
+    // every value of every actor (its institutions, then its entities), then of every province (its institutions,
+    // then its neighbors), then of the world, each in order of its key so the order never varies
     public List<Value> GetValues()
     {
         List<Value> values = [];
@@ -156,7 +172,9 @@ public class GameState
 
         foreach (string provinceId in Provinces.Keys.Order(StringComparer.Ordinal))
         {
-            AddValues(Provinces[provinceId].Institutions, values);
+            Province province = Provinces[provinceId];
+            AddValues(province.Institutions, values);
+            values.Add(province.Neighbors);
         }
 
         AddValues(World.Institutions, values);
@@ -219,23 +237,33 @@ public class Province
 {
     public string Name { get; }
     public string Owner { get; }                                            // a key into Actors
+    public Value Neighbors { get; }                                         // its result lists the provinces this one borders (§6)
     [JsonPropertyName("Institution")]
     public Dictionary<string, Institution> Institutions { get; }           // keyed by institution name
 
+    // the name a formula uses for it, and the last step of its path
+    public const string NeighborsName = "neighbors";
+    const string NeighborsType = "list<ref(province)>";
+
     [JsonConstructor]
-    public Province(string name, string owner, Dictionary<string, Institution>? institutions = null)
+    public Province(string name, string owner, Value? neighbors, Dictionary<string, Institution>? institutions = null)
     {
         Require(IsNonEmpty(name), "a province has no name");
         Require(IsActorTag(owner), $"owner of province {name} must be {ActorTagLength} lowercase letters, not \"{owner}\"");
+        Require(neighbors != null, $"province {name} has no neighbors");
+        Require(neighbors.Type == NeighborsType, $"neighbors of province {name} must be of type {NeighborsType}, not \"{neighbors.Type}\"");
         Name = name;
         Owner = owner;
+        Neighbors = neighbors;
         Institutions = institutions ?? [];
     }
 
-    // steps start at an institution name ("institution_economy_province.gdp"). null when any step is missing
+    // steps are "neighbors", or start at an institution name ("institution_economy_province.gdp"). null when any step is missing
     public Value? FindValue(string[] steps)
     {
         if (steps.Length == 0) return null;
+        bool isNeighbors = steps.Length == 1 && steps[0] == NeighborsName;
+        if (isNeighbors) return Neighbors;
         Institution? institution = Institutions.GetValueOrDefault(steps[0]);
         return institution?.FindValue(steps[1..]);
     }
@@ -253,10 +281,11 @@ public class Entity
     const string LocationType = "ref(province)";
 
     [JsonConstructor]
-    public Entity(string name, string type, Value location)
+    public Entity(string name, string type, Value? location)
     {
         Require(IsNonEmpty(name), "an entity has no name");
         Require(IsNonEmpty(type), $"entity {name} has no type");
+        Require(location != null, $"entity {name} has no location");
         Require(location.Type == LocationType, $"location of entity {name} must be of type {LocationType}, not \"{location.Type}\"");
         Name = name;
         Type = type;

@@ -1,8 +1,8 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-// a calculated_value is written as a plain number, true/false or a string, so the document stays readable for the
-// AI and the page. the token alone cannot say what a string means: StoredResults does that, from the value's Type
+// a calculated_value is written as a plain number, true/false, a string or a list of those, so the document stays
+// readable for the AI and the page. the token alone cannot say what a string means: StoredResults does that, from the value's Type
 public class ResultJsonConverter : JsonConverter<Result>
 {
     // throws JsonException on any other kind of token, which refuses the document (as GameStateChecks.Require does)
@@ -12,7 +12,22 @@ public class ResultJsonConverter : JsonConverter<Result>
         if (reader.TokenType == JsonTokenType.True) return new BooleanResult(true);
         if (reader.TokenType == JsonTokenType.False) return new BooleanResult(false);
         if (reader.TokenType == JsonTokenType.String) return new TextResult(reader.GetString()!);
-        throw new JsonException($"a calculated_value must be a number, true, false or a string, not {reader.TokenType}");
+        if (reader.TokenType == JsonTokenType.StartArray) return ReadList(ref reader, options);
+        throw new JsonException($"a calculated_value must be a number, true, false, a string or a list, not {reader.TokenType}");
+    }
+
+    // each item is read by Read itself. stops on the closing ], which is where a converter must leave the reader
+    ListResult ReadList(ref Utf8JsonReader reader, JsonSerializerOptions options)
+    {
+        List<Result> items = [];
+        reader.Read();
+        while (reader.TokenType != JsonTokenType.EndArray)
+        {
+            Result item = Read(ref reader, typeof(Result), options);
+            items.Add(item);
+            reader.Read();
+        }
+        return new ListResult(items);
     }
 
     public override void Write(Utf8JsonWriter writer, Result result, JsonSerializerOptions options)
@@ -21,6 +36,17 @@ public class ResultJsonConverter : JsonConverter<Result>
         else if (result is BooleanResult boolean) writer.WriteBooleanValue(boolean.IsTrue);
         else if (result is TextResult text) writer.WriteStringValue(text.Text);
         else if (result is ProvinceResult province) writer.WriteStringValue(province.ProvinceId);
+        else if (result is ListResult list) WriteList(writer, list, options);
         else throw new InvalidOperationException($"{result} has no way to be written yet");
+    }
+
+    void WriteList(Utf8JsonWriter writer, ListResult list, JsonSerializerOptions options)
+    {
+        writer.WriteStartArray();
+        foreach (Result item in list.Items)
+        {
+            Write(writer, item, options);
+        }
+        writer.WriteEndArray();
     }
 }

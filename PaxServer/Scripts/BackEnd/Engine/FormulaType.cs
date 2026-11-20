@@ -8,3 +8,6 @@ public record BooleanType : FormulaType;
 
 // ref(province): its result is a ProvinceResult
 public record ProvinceType : FormulaType;
+
+// list<...>: what it holds is part of the type, so an empty list still knows what it would hold
+public record ListType(FormulaType Element) : FormulaType;

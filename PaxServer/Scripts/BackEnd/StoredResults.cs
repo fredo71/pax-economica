@@ -1,29 +1,53 @@
 using static GameStateChecks;
 
 // gives a stored result the meaning its value's declared Type says it has. it never looks anything up:
-// whether a stored province exists is checked by GameState, which sees every province
+// whether a stored province exists is checked by GameState, which sees every province.
+// every function here throws JsonException when the result does not fit, which refuses the document
 public static class StoredResults
 {
-    // throws JsonException when the result does not fit the type, which refuses the document.
     // a type that is not supported yet is left alone, since the type check reports it with the formula
     public static Result ConvertToDeclaredType(Result stored, string declaredType, string displayName)
     {
         FormulaType? declared = FormulaTypeChecker.ReadDeclaredType(declaredType);
         if (declared == null) return stored;
+        return ConvertToType(stored, declared, displayName);
+    }
 
-        if (declared is ProvinceType && stored is TextResult provinceId) return new ProvinceResult(provinceId.Text);
-
-        bool fits = IsOfDeclaredType(stored, declared);
-        Require(fits, $"calculated value of {displayName} is {stored}, which does not fit type \"{declaredType}\"");
-        return stored;
+    static Result ConvertToType(Result stored, FormulaType declared, string displayName)
+    {
+        if (declared is NumberType)
+        {
+            Require(stored is NumberResult, $"calculated value of {displayName} holds {stored}, which is not a number");
+            return stored;
+        }
+        if (declared is BooleanType)
+        {
+            Require(stored is BooleanResult, $"calculated value of {displayName} holds {stored}, which is not true or false");
+            return stored;
+        }
+        if (declared is ProvinceType) return ConvertToProvince(stored, displayName);
+        if (declared is ListType list) return ConvertToList(stored, list.Element, displayName);
+        throw new InvalidOperationException($"{declared} is a declared type with no stored form yet");
     }
 
     // a ProvinceResult arrives here when a value is built in code rather than read
-    static bool IsOfDeclaredType(Result stored, FormulaType declared)
+    static Result ConvertToProvince(Result stored, string displayName)
     {
-        if (declared is NumberType) return stored is NumberResult;
-        if (declared is BooleanType) return stored is BooleanResult;
-        if (declared is ProvinceType) return stored is ProvinceResult;
-        throw new InvalidOperationException($"{declared} is a declared type with no stored form yet");
+        if (stored is TextResult provinceId) return new ProvinceResult(provinceId.Text);
+        Require(stored is ProvinceResult, $"calculated value of {displayName} holds {stored}, which is not a province id");
+        return stored;
+    }
+
+    // each item is converted with the element type, so a list of lists works the same way
+    static ListResult ConvertToList(Result stored, FormulaType element, string displayName)
+    {
+        Require(stored is ListResult, $"calculated value of {displayName} holds {stored}, which is not a list");
+        List<Result> convertedItems = [];
+        foreach (Result item in ((ListResult)stored).Items)
+        {
+            Result convertedItem = ConvertToType(item, element, displayName);
+            convertedItems.Add(convertedItem);
+        }
+        return new ListResult(convertedItems);
     }
 }
