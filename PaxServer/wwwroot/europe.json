@@ -38,6 +38,23 @@
                     "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
                 }
             }
+        },
+        "technology": {
+            "DisplayName": "Technology",
+            "Values": {
+                "tech": {
+                    "DisplayName": "Tech",
+                    "Kind": "value",
+                    "Type": "float",
+                    "Formula": "0.01",
+                    "calculated_value": 0.01,
+                    "Unit": "",
+                    "Writable_by": [
+                        "director"
+                    ],
+                    "Description": "global technology level, a multiplier on province growth. Referenced as world.technology.tech."
+                }
+            }
         }
     },
     "Actor": {

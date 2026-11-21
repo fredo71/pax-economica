@@ -8,16 +8,21 @@ using static GameStateChecks;
 public class GameState
 {
     public int Turn { get; private set; }
+    // the schema every institution follows (engineSpec.md §7.3): one per institution, used on any holder.
+    // never ticked: a template only says what an instance may carry, and what it reads as when absent
+    [JsonPropertyName("Institution")]
+    public Dictionary<string, Institution> Templates { get; }              // keyed by institution name
     [JsonPropertyName("Actor")]
     public Dictionary<string, Actor> Actors { get; }                        // keyed by actor tag
     public Dictionary<string, Province> Provinces { get; }                  // keyed by province id
     public World World { get; }
 
     [JsonConstructor]
-    public GameState(int turn, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world)
+    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world)
     {
         Require(IsNotNegative(turn), $"turn cannot be negative, not {turn}");
         Turn = turn;
+        Templates = templates ?? [];
         Actors = actors;
         Provinces = provinces;
         World = world;
@@ -25,6 +30,7 @@ public class GameState
         Require(!Provinces.ContainsKey(NowhereId), $"no province may be called {NowhereId}: that id stands for no province at all");
         CheckProvinceOwners();
         AssignPaths();
+        CheckInstitutionsFollowTemplates();
         CheckStoredProvinces();
     }
 
@@ -36,6 +42,8 @@ public class GameState
     const string ActorsPathRoot = "actors";
     const string ProvincesPathRoot = "provinces";
     const string WorldPathRoot = "world";
+    // only for naming a template's values in messages: FindValue has no such root, so a formula cannot read a template
+    const string TemplatesPathRoot = "templates";
 
     // a value is built before its holder, so only the game state, which sees the whole tree, can tell it where it sits
     void AssignPaths()
@@ -55,6 +63,7 @@ public class GameState
         }
 
         AssignPaths(WorldPathRoot, World.Institutions);
+        AssignPaths(TemplatesPathRoot, Templates);
     }
 
     static void AssignPaths(string holderPath, Dictionary<string, Institution> institutions)
@@ -68,7 +77,9 @@ public class GameState
         }
     }
 
-    // "provinces.ad_06.institution_economy_province.gdp". null when any step is missing
+    // "provinces.ad_06.institution_economy_province.gdp". a holder that does not carry a value its template declares
+    // gives the template's value, so it reads as the template's figure (engineSpec.md §3, §7.3).
+    // null when the holder does not exist, or no template declares the value
     public Value? FindValue(string path)
     {
         string[] steps = path.Split('.');
@@ -78,16 +89,30 @@ public class GameState
         switch (root)
         {
             case WorldPathRoot:
-                return World.FindValue(steps[1..]);
+                Value? carriedByWorld = World.FindValue(steps[1..]);
+                return carriedByWorld ?? FindTemplateValue(steps[1..]);
             case ActorsPathRoot:
                 Actor? actor = Actors.GetValueOrDefault(steps[1]);
-                return actor?.FindValue(steps[2..]);
+                if (actor == null) return null;
+                Value? carriedByActor = actor.FindValue(steps[2..]);
+                return carriedByActor ?? FindTemplateValue(steps[2..]);
             case ProvincesPathRoot:
                 Province? province = Provinces.GetValueOrDefault(steps[1]);
-                return province?.FindValue(steps[2..]);
+                if (province == null) return null;
+                Value? carriedByProvince = province.FindValue(steps[2..]);
+                return carriedByProvince ?? FindTemplateValue(steps[2..]);
             default:
                 return null;
         }
+    }
+
+    // steps are an institution and a value ("institution_geography.neighbors"). null when no template declares them
+    Value? FindTemplateValue(string[] steps)
+    {
+        bool isInstitutionAndValue = steps.Length == 2;
+        if (!isInstitutionAndValue) return null;
+        Institution? template = Templates.GetValueOrDefault(steps[0]);
+        return template?.Values.GetValueOrDefault(steps[1]);
     }
 
     // "provinces.be_wlx" gives "be_wlx", and "provinces.nowhere" gives nowhere. null when the path does not stop
@@ -119,12 +144,53 @@ public class GameState
         }
     }
 
-    // after AssignPaths, so the problem can name the value
+    // engineSpec.md §7.3: every institution has a template, and every value it carries is declared there with the
+    // same Type. an instance need not carry them all. after AssignPaths, so a problem can name the value
+    void CheckInstitutionsFollowTemplates()
+    {
+        foreach ((string actorTag, Actor actor) in Actors)
+        {
+            CheckInstitutionsFollowTemplates($"{ActorsPathRoot}.{actorTag}", actor.Institutions);
+        }
+
+        foreach ((string provinceId, Province province) in Provinces)
+        {
+            CheckInstitutionsFollowTemplates($"{ProvincesPathRoot}.{provinceId}", province.Institutions);
+        }
+
+        CheckInstitutionsFollowTemplates(WorldPathRoot, World.Institutions);
+    }
+
+    void CheckInstitutionsFollowTemplates(string holderPath, Dictionary<string, Institution> institutions)
+    {
+        foreach ((string institutionName, Institution institution) in institutions)
+        {
+            Institution? template = Templates.GetValueOrDefault(institutionName);
+            Require(template != null, $"{holderPath}.{institutionName} has no template in the document's top-level Institution block");
+            foreach ((string valueName, Value value) in institution.Values)
+            {
+                Value? declared = template.Values.GetValueOrDefault(valueName);
+                Require(declared != null, $"{value.Path} is not declared by the template {institutionName}");
+                Require(value.Type == declared.Type, $"{value.Path} is of type \"{value.Type}\", but the template {institutionName} declares \"{declared.Type}\"");
+            }
+        }
+    }
+
+    // after AssignPaths, so the problem can name the value. a template's figures are checked too, since a holder
+    // that does not carry a value reads them
     void CheckStoredProvinces()
     {
         foreach (Value value in GetValues())
         {
             CheckStoredProvince(value.CalculatedValue, value.Path);
+        }
+
+        foreach (Institution template in Templates.Values)
+        {
+            foreach (Value declared in template.Values.Values)
+            {
+                CheckStoredProvince(declared.CalculatedValue, declared.Path);
+            }
         }
     }
 
