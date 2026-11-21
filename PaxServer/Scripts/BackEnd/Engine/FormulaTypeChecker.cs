@@ -116,6 +116,7 @@ public static class FormulaTypeChecker
         if (node is ListNode) return AddProblem(problems, scope.Value, node, "a list is written with its type: list[float]([1, 2]), or list[float]() when empty");
         if (node is ComprehensionNode) return AddProblem(problems, scope.Value, node, "a comprehension is written inside list[T](...) or a reducer: list[float](x for x in xs), sum(x for x in xs)");
         if (node is LambdaNode) return AddProblem(problems, scope.Value, node, "a lambda is only written as the key= of min or max");
+        if (node is NearestHolderNode nearest) return FindNearestHolderType(nearest, scope, problems);
         return AddProblem(problems, scope.Value, node, "this is not supported yet");
     }
 
@@ -313,8 +314,22 @@ public static class FormulaTypeChecker
         if (ownerTarget != null) return FindOwnerType(ownerTarget, scope, problems);
         RefStep? step = FormulaNames.FindRefStep(node);
         if (step != null) return FindRefStepType(step, path, node, scope, problems);
+        bool startsWithNearestHolder = node is MemberNode { Target: NearestHolderNode };
+        if (startsWithNearestHolder && FindNodeType(((MemberNode)node).Target, scope, problems) == null) return null;
         if (path == null) return AddProblem(problems, scope.Value, node, "only names joined by dots can be read, or a province followed by an institution and a value: p.institution_x.value");
         return AddProblem(problems, scope.Value, node, $"names nothing (looked for {path})");
+    }
+
+    // @Province, @Actor: the holder the value sits on. @World and @Institution are refused, since a fixed name
+    // already reaches what they would (world.…, or a sibling's name)
+    static FormulaType? FindNearestHolderType(NearestHolderNode nearest, TypeScope scope, List<string> problems)
+    {
+        bool isSupportedKind = nearest.HolderKind is FormulaNames.ProvinceKind or FormulaNames.ActorKind;
+        if (!isSupportedKind) return AddProblem(problems, scope.Value, nearest, $"@{nearest.HolderKind} is not supported: only @Province and @Actor are (for the world, write world.technology.tech; for a value next to this one, its own name)");
+        Result? holder = FormulaNames.FindNearestHolder(nearest.HolderKind, scope.Value);
+        FormulaType holderType = nearest.HolderKind == FormulaNames.ProvinceKind ? new ProvinceType() : new ActorType();
+        if (holder == null) return AddProblem(problems, scope.Value, nearest, $"@{nearest.HolderKind}: {scope.Value.Path} does not sit on {Describe(holderType)}");
+        return holderType;
     }
 
     // p.owner: only a province has one so far, and it is always an actor
@@ -337,16 +352,17 @@ public static class FormulaTypeChecker
     // before the step is no province, the chain was more likely a mistyped path, so that is what is reported
     static FormulaType? FindRefStepType(RefStep step, string? path, SyntaxNode node, TypeScope scope, List<string> problems)
     {
-        List<string> provinceProblems = [];
-        FormulaType? provinceType = FindNodeType(step.Province, scope, provinceProblems);
-        bool isProvince = provinceType is ProvinceType;
-        if (!isProvince)
+        List<string> holderProblems = [];
+        FormulaType? holderType = FindNodeType(step.Holder, scope, holderProblems);
+        bool isHolder = holderType is ProvinceType or ActorType;
+        if (!isHolder)
         {
             if (path != null) return AddProblem(problems, scope.Value, node, $"names nothing (looked for {path})");
-            problems.AddRange(provinceProblems);
-            if (provinceType == null) return null;
-            return AddProblem(problems, scope.Value, step.Province, $"only a province can be stepped into, found {Describe(provinceType)}");
+            problems.AddRange(holderProblems);
+            if (holderType == null) return null;
+            return AddProblem(problems, scope.Value, step.Holder, $"only a province or an actor can be stepped into, found {Describe(holderType)}");
         }
+        problems.AddRange(holderProblems);
 
         string[] templateSteps = [step.InstitutionName, step.ValueName];
         Value? declared = scope.GameState.FindTemplateValue(templateSteps);

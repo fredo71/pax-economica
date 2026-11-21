@@ -27,6 +27,7 @@ public static class FormulaEvaluator
         if (node is ConditionalNode conditional) return EvaluateConditional(conditional, scope);
         if (node is CallNode call) return EvaluateCall(call, scope);
         if (node is IndexNode index) return EvaluateIndex(index, scope);
+        if (node is NearestHolderNode nearest) return FindNearestHolder(nearest, scope);
         throw DescribeTypeCheckBug(node, scope.Value, "this is not supported yet");
     }
 
@@ -290,11 +291,20 @@ public static class FormulaEvaluator
     // or on its template when it does not carry it (nowhere never does)
     static Result StepThroughRef(RefStep step, EvaluationScope scope)
     {
-        Result province = EvaluateNode(step.Province, scope);
-        string provinceId = ReadAsProvince(province);
-        Value? reached = scope.GameState.FindProvinceValue(provinceId, step.InstitutionName, step.ValueName);
-        if (reached == null) throw DescribeTypeCheckBug(step.Province, scope.Value, $"{provinceId} has no {step.InstitutionName}.{step.ValueName}, nor its template");
+        Result holder = EvaluateNode(step.Holder, scope);
+        Value? reached;
+        if (holder is ActorResult actor) reached = scope.GameState.FindActorValue(actor.ActorTag, step.InstitutionName, step.ValueName);
+        else reached = scope.GameState.FindProvinceValue(ReadAsProvince(holder), step.InstitutionName, step.ValueName);
+        if (reached == null) throw DescribeTypeCheckBug(step.Holder, scope.Value, $"{holder} has no {step.InstitutionName}.{step.ValueName}, nor its template");
         return reached.CalculatedValue;
+    }
+
+    // @Province, @Actor: the holder the value sits on
+    static Result FindNearestHolder(NearestHolderNode nearest, EvaluationScope scope)
+    {
+        Result? holder = FormulaNames.FindNearestHolder(nearest.HolderKind, scope.Value);
+        if (holder == null) throw DescribeTypeCheckBug(nearest, scope.Value, $"{scope.Value.Path} does not sit on a {nearest.HolderKind}");
+        return holder;
     }
 
     static Result EvaluateUnary(UnaryNode unary, EvaluationScope scope)

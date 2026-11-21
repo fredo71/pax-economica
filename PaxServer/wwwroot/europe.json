@@ -76,43 +76,140 @@
                     "Description": "how many provinces Belgium owns, read from the turn before."
                 }
             }
+        },
+        "institution_nation": {
+            "DisplayName": "Nation",
+            "Values": {
+                "gdp": {
+                    "DisplayName": "GDP",
+                    "Type": "float",
+                    "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                    "calculated_value": 0,
+                    "Unit": " M$",
+                    "Description": "the gdp of every province this nation owns, read from the turn before."
+                }
+            }
         }
     },
     "Actor": {
         "alb": {
             "Name": "Albania",
             "Colour": "#e15ba4",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 1419,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "and": {
             "Name": "Andorra",
             "Colour": "#67b5d5",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 23,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "arm": {
             "Name": "Armenia",
             "Colour": "#c09235",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 1482,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "aut": {
             "Name": "Austria",
             "Colour": "#cf266c",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 4198,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "aze": {
             "Name": "Azerbaijan",
             "Colour": "#67d5a3",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 4318,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "bel": {
             "Name": "Belgium",
             "Colour": "#cf8a26",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 1531,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {
                 "army_1": {
                     "Name": "Belgian Army",
@@ -130,295 +227,981 @@
         "bgr": {
             "Name": "Bulgaria",
             "Colour": "#96cf26",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 5641,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "bih": {
             "Name": "Bosnia and Herzegovina",
             "Colour": "#beca72",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 2592,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "blr": {
             "Name": "Belarus",
             "Colour": "#c5e15b",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 10354,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "che": {
             "Name": "Switzerland",
             "Colour": "#435eb1",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 2071,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "cyp": {
             "Name": "Cyprus",
             "Colour": "#437ab1",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 465,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "cze": {
             "Name": "Czech Republic",
             "Colour": "#ba5be1",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 3933,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "deu": {
             "Name": "Germany",
             "Colour": "#67d587",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 17859,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "dnk": {
             "Name": "Denmark",
             "Colour": "#e15b81",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 2130,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "esp": {
             "Name": "Spain",
             "Colour": "#62c035",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 24999,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "est": {
             "Name": "Estonia",
             "Colour": "#99d567",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 2284,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "fin": {
             "Name": "Finland",
             "Colour": "#35a9c0",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 16606,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "fra": {
             "Name": "France",
             "Colour": "#b426cf",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 27384,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "fro": {
             "Name": "Faroe Islands",
             "Colour": "#9372ca",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 66,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "gbr": {
             "Name": "United Kingdom",
             "Colour": "#72caa9",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 12164,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "geo": {
             "Name": "Georgia",
             "Colour": "#d567d0",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 3482,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "ggy": {
             "Name": "Guernsey",
             "Colour": "#ca7e72",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 4,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "gib": {
             "Name": "Gibraltar",
             "Colour": "#8867d5",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 0,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "grc": {
             "Name": "Greece",
             "Colour": "#b15f43",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 6578,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "hrv": {
             "Name": "Croatia",
             "Colour": "#cf5e26",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 2751,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "hun": {
             "Name": "Hungary",
             "Colour": "#26cf34",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 4657,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "imn": {
             "Name": "Isle of Man",
             "Colour": "#e1995b",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 29,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "irl": {
             "Name": "Ireland",
             "Colour": "#b14396",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 3466,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "isl": {
             "Name": "Iceland",
             "Colour": "#43b196",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 5098,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "ita": {
             "Name": "Italy",
             "Colour": "#5be178",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 15071,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "jey": {
             "Name": "Jersey",
             "Colour": "#7293ca",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 6,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "kos": {
             "Name": "Kosovo",
             "Colour": "#b1b143",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 546,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "lie": {
             "Name": "Liechtenstein",
             "Colour": "#d5bf67",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 7,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "ltu": {
             "Name": "Lithuania",
             "Colour": "#43b144",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 3239,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "lux": {
             "Name": "Luxembourg",
             "Colour": "#3585c0",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 130,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "lva": {
             "Name": "Latvia",
             "Colour": "#5b60e1",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 3220,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "mco": {
             "Name": "Monaco",
             "Colour": "#7dca72",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 1,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "mda": {
             "Name": "Moldova",
             "Colour": "#5fb143",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 1659,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "mkd": {
             "Name": "Macedonia",
             "Colour": "#26c0cf",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 1270,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "mlt": {
             "Name": "Malta",
             "Colour": "#72cabf",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 16,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "mne": {
             "Name": "Montenegro",
             "Colour": "#35c06f",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 687,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "nld": {
             "Name": "Netherlands",
             "Colour": "#b535c0",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 1852,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "nor": {
             "Name": "Norway",
             "Colour": "#a3e15b",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 15934,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "pol": {
             "Name": "Poland",
             "Colour": "#2642cf",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 15646,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "prt": {
             "Name": "Portugal",
             "Colour": "#7b43b1",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 4404,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "rou": {
             "Name": "Romania",
             "Colour": "#c03540",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 11817,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "rus": {
             "Name": "Russia",
             "Colour": "#b14343",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 197141,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "smr": {
             "Name": "San Marino",
             "Colour": "#d5677e",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 3,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "srb": {
             "Name": "Republic of Serbia",
             "Colour": "#8926cf",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 3883,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "svk": {
             "Name": "Slovakia",
             "Colour": "#cabf72",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 2421,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "svn": {
             "Name": "Slovenia",
             "Colour": "#6c67d5",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 1017,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "swe": {
             "Name": "Sweden",
             "Colour": "#c035a8",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 22224,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "tur": {
             "Name": "Turkey",
             "Colour": "#4c35c0",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 39060,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "ukr": {
             "Name": "Ukraine",
             "Colour": "#5be1dc",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 29927,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         },
         "vat": {
             "Name": "Vatican",
             "Colour": "#ca72a9",
-            "Institution": {},
+            "Institution": {
+                "institution_nation": {
+                    "DisplayName": "Nation",
+                    "Values": {
+                        "gdp": {
+                            "DisplayName": "GDP",
+                            "Type": "float",
+                            "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+                            "calculated_value": 0,
+                            "Unit": " M$",
+                            "Description": "the gdp of every province this nation owns, read from the turn before."
+                        }
+                    }
+                }
+            },
             "Entity": {}
         }
     },

@@ -127,6 +127,19 @@ public class GameState
         return Provinces[provinceId].Owner;
     }
 
+    // what an actor carries, or else its template's value. nobody carries nothing, so it always reads the
+    // template's. null when the actor does not exist, or no template declares the value
+    public Value? FindActorValue(string actorTag, string institutionName, string valueName)
+    {
+        string[] steps = [institutionName, valueName];
+        bool isNobody = actorTag == NobodyTag;
+        if (isNobody) return FindTemplateValue(steps);
+        Actor? actor = Actors.GetValueOrDefault(actorTag);
+        if (actor == null) return null;
+        Value? carriedByActor = actor.FindValue(steps);
+        return carriedByActor ?? FindTemplateValue(steps);
+    }
+
     // what a province carries, or else its template's value. nowhere carries nothing, so it always reads the
     // template's. null when the province does not exist, or no template declares the value
     public Value? FindProvinceValue(string provinceId, string institutionName, string valueName)

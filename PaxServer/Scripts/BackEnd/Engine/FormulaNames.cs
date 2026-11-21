@@ -57,6 +57,23 @@ public static class FormulaNames
         return call.Function is IndexNode { Target: NameNode { Name: ListTypeName } };
     }
 
+    // @Kind: the nearest holder of that kind containing the value, read from the value's own path
+    public const string ProvinceKind = "Province";
+    public const string ActorKind = "Actor";
+
+    // @Province on provinces.be_vwv.institution_x.v gives be_vwv; @Actor on actors.bel... (an entity filed under an actor
+    // included) gives bel. null when the value sits on no holder of that kind, or the kind is not supported yet
+    public static Result? FindNearestHolder(string holderKind, Value value)
+    {
+        string[] steps = value.Path.Split('.');
+        string root = steps[0];
+        bool isOnProvince = holderKind == ProvinceKind && root == GameState.ProvincesPathRoot;
+        if (isOnProvince) return new ProvinceResult(steps[1]);
+        bool isOnActor = holderKind == ActorKind && root == GameState.ActorsPathRoot;
+        if (isOnActor) return new ActorResult(steps[1]);
+        return null;
+    }
+
     // a province's owner, the engine's own field (engineSpec.md §6), read in one step
     const string OwnerField = "owner";
 
@@ -76,7 +93,7 @@ public static class FormulaNames
         return isProvince || isActor || isValue ? owner.Target : null;
     }
 
-    // prev.base.institution_geography.neighbors: something that gives a province, then an institution and a value
+    // prev.base.institution_geography.neighbors: something that gives a province or an actor, then an institution and a value
     // to read on it. null when the node has not that shape. only tried once the whole chain failed as a path
     public static RefStep? FindRefStep(SyntaxNode node)
     {
@@ -116,5 +133,5 @@ public static class FormulaNames
     }
 }
 
-// Province is the part that gives a province; InstitutionName and ValueName are read on it
-public record RefStep(SyntaxNode Province, string InstitutionName, string ValueName);
+// Holder is the part that gives a province or an actor; InstitutionName and ValueName are read on it
+public record RefStep(SyntaxNode Holder, string InstitutionName, string ValueName);
