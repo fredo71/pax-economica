@@ -99,9 +99,9 @@
                     "Location": {
                         "DisplayName": "Location",
                         "Type": "ref(province)",
-                        "Formula": "provinces.be_wlx if prev.base == provinces.be_vwv else provinces.be_vwv",
+                        "Formula": "prev.base.institution_geography.neighbors[1] if len(prev.base.institution_geography.neighbors) > 0 else prev.base",
                         "calculated_value": "be_vwv",
-                        "Description": "patrols between Flemish and Walloon, one step each turn."
+                        "Description": "walks to its province's second neighbour each turn (the only one, where there is one), and stays put where there is none."
                     }
                 }
             }

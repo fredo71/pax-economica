@@ -97,17 +97,29 @@ public class GameState
                 Value? carriedByActor = actor.FindValue(steps[2..]);
                 return carriedByActor ?? FindTemplateValue(steps[2..]);
             case ProvincesPathRoot:
-                Province? province = Provinces.GetValueOrDefault(steps[1]);
-                if (province == null) return null;
-                Value? carriedByProvince = province.FindValue(steps[2..]);
-                return carriedByProvince ?? FindTemplateValue(steps[2..]);
+                bool isProvinceValuePath = steps.Length == 4;
+                if (!isProvinceValuePath) return null;
+                return FindProvinceValue(steps[1], steps[2], steps[3]);
             default:
                 return null;
         }
     }
 
+    // what a province carries, or else its template's value. nowhere carries nothing, so it always reads the
+    // template's. null when the province does not exist, or no template declares the value
+    public Value? FindProvinceValue(string provinceId, string institutionName, string valueName)
+    {
+        string[] steps = [institutionName, valueName];
+        bool isNowhere = provinceId == NowhereId;
+        if (isNowhere) return FindTemplateValue(steps);
+        Province? province = Provinces.GetValueOrDefault(provinceId);
+        if (province == null) return null;
+        Value? carriedByProvince = province.FindValue(steps);
+        return carriedByProvince ?? FindTemplateValue(steps);
+    }
+
     // steps are an institution and a value ("institution_geography.neighbors"). null when no template declares them
-    Value? FindTemplateValue(string[] steps)
+    public Value? FindTemplateValue(string[] steps)
     {
         bool isInstitutionAndValue = steps.Length == 2;
         if (!isInstitutionAndValue) return null;

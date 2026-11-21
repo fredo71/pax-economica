@@ -93,16 +93,33 @@ public static class FormulaEvaluator
         throw new InvalidOperationException($"{type} has no default yet");
     }
 
-    // a name, or names joined by dots: growth, prev.base, world.technology.tech, or a province: provinces.be_wlx
+    // a name, or names joined by dots: growth, prev.base, world.technology.tech, or a province: provinces.be_wlx.
+    // tried as a path first, then as a step through a ref, in the same order as the type check
     static Result FindResult(SyntaxNode node, GameState previousGameState, Value value)
     {
         string? path = FormulaNames.FindPath(node, value);
-        if (path == null) throw DescribeTypeCheckBug(node, value, "only names joined by dots are supported yet");
-        string? provinceId = previousGameState.FindProvinceId(path);
-        if (provinceId != null) return new ProvinceResult(provinceId);
-        Value? found = previousGameState.FindValue(path);
-        if (found == null) throw DescribeTypeCheckBug(node, value, $"names nothing (looked for {path})");
-        return found.CalculatedValue;
+        if (path != null)
+        {
+            string? provinceId = previousGameState.FindProvinceId(path);
+            if (provinceId != null) return new ProvinceResult(provinceId);
+            Value? found = previousGameState.FindValue(path);
+            if (found != null) return found.CalculatedValue;
+        }
+
+        RefStep? step = FormulaNames.FindRefStep(node);
+        if (step == null) throw DescribeTypeCheckBug(node, value, $"names nothing (looked for {path})");
+        return StepThroughRef(step, previousGameState, value);
+    }
+
+    // prev.base.institution_geography.neighbors: the province is only known now, and the value is read on it,
+    // or on its template when it does not carry it (nowhere never does)
+    static Result StepThroughRef(RefStep step, GameState previousGameState, Value value)
+    {
+        Result province = EvaluateNode(step.Province, previousGameState, value);
+        string provinceId = ReadAsProvince(province);
+        Value? reached = previousGameState.FindProvinceValue(provinceId, step.InstitutionName, step.ValueName);
+        if (reached == null) throw DescribeTypeCheckBug(step.Province, value, $"{provinceId} has no {step.InstitutionName}.{step.ValueName}, nor its template");
+        return reached.CalculatedValue;
     }
 
     static Result EvaluateUnary(UnaryNode unary, GameState previousGameState, Value value)
@@ -201,6 +218,12 @@ public static class FormulaEvaluator
     {
         if (result is BooleanResult boolean) return boolean.IsTrue;
         throw new InvalidOperationException($"expected a bool, got {result}: the type check let this through");
+    }
+
+    static string ReadAsProvince(Result result)
+    {
+        if (result is ProvinceResult province) return province.ProvinceId;
+        throw new InvalidOperationException($"expected a province, got {result}: the type check let this through");
     }
 
     static ListResult ReadAsList(Result result)

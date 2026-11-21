@@ -166,18 +166,52 @@ public static class FormulaTypeChecker
         return list.Element;
     }
 
-    // a name's type is the declared Type of the value it points at, or a province when it stops at one (provinces.be_wlx)
+    // a name's type is the declared Type of the value it points at, or a province when it stops at one (provinces.be_wlx).
+    // a chain that is not a path may still step through a ref (FindRefStepType)
     static FormulaType? FindNameType(SyntaxNode node, GameState gameState, Value value, List<string> problems)
     {
         string? path = FormulaNames.FindPath(node, value);
-        if (path == null) return AddProblem(problems, value, node, "only names joined by dots are supported yet");
-        string? provinceId = gameState.FindProvinceId(path);
-        if (provinceId != null) return new ProvinceType();
-        Value? named = gameState.FindValue(path);
-        if (named == null) return AddProblem(problems, value, node, $"names nothing (looked for {path})");
+        if (path != null)
+        {
+            string? provinceId = gameState.FindProvinceId(path);
+            if (provinceId != null) return new ProvinceType();
+            Value? named = gameState.FindValue(path);
+            if (named != null) return ReadNamedType(named, path, node, value, problems);
+        }
+
+        RefStep? step = FormulaNames.FindRefStep(node);
+        if (step != null) return FindRefStepType(step, path, node, gameState, value, problems);
+        if (path == null) return AddProblem(problems, value, node, "only names joined by dots can be read, or a province followed by an institution and a value: p.institution_x.value");
+        return AddProblem(problems, value, node, $"names nothing (looked for {path})");
+    }
+
+    static FormulaType? ReadNamedType(Value named, string path, SyntaxNode node, Value value, List<string> problems)
+    {
         FormulaType? namedType = ReadDeclaredType(named.Type);
         if (namedType == null) return AddProblem(problems, value, node, $"{path} is declared \"{named.Type}\", which is not supported yet");
         return namedType;
+    }
+
+    // the province cannot be known at load, so the type is the template's (engineSpec.md §7.3). when the part
+    // before the step is no province, the chain was more likely a mistyped path, so that is what is reported
+    static FormulaType? FindRefStepType(RefStep step, string? path, SyntaxNode node, GameState gameState, Value value, List<string> problems)
+    {
+        List<string> provinceProblems = [];
+        FormulaType? provinceType = FindNodeType(step.Province, gameState, value, provinceProblems);
+        bool isProvince = provinceType is ProvinceType;
+        if (!isProvince)
+        {
+            if (path != null) return AddProblem(problems, value, node, $"names nothing (looked for {path})");
+            problems.AddRange(provinceProblems);
+            if (provinceType == null) return null;
+            return AddProblem(problems, value, step.Province, $"only a province can be stepped into, found {Describe(provinceType)}");
+        }
+
+        string[] templateSteps = [step.InstitutionName, step.ValueName];
+        Value? declared = gameState.FindTemplateValue(templateSteps);
+        string stepName = $"{step.InstitutionName}.{step.ValueName}";
+        if (declared == null) return AddProblem(problems, value, node, $"no template declares {stepName}");
+        return ReadNamedType(declared, stepName, node, value, problems);
     }
 
     static FormulaType? FindUnaryType(UnaryNode unary, GameState gameState, Value value, List<string> problems)

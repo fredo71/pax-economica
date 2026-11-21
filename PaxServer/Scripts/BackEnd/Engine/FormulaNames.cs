@@ -15,6 +15,14 @@ public static class FormulaNames
         return call.Function is IndexNode { Target: NameNode { Name: ListTypeName } };
     }
 
+    // prev.base.institution_geography.neighbors: something that gives a province, then an institution and a value
+    // to read on it. null when the node has not that shape. only tried once the whole chain failed as a path
+    public static RefStep? FindRefStep(SyntaxNode node)
+    {
+        if (node is not MemberNode { Target: MemberNode institutionStep } valueStep) return null;
+        return new RefStep(institutionStep.Target, institutionStep.MemberName, valueStep.MemberName);
+    }
+
     // value is the one the formula belongs to. null when the node is not a plain name or names joined by dots
     public static string? FindPath(SyntaxNode node, Value value)
     {
@@ -46,3 +54,6 @@ public static class FormulaNames
         return $"{institutionPath}.{name}";
     }
 }
+
+// Province is the part that gives a province; InstitutionName and ValueName are read on it
+public record RefStep(SyntaxNode Province, string InstitutionName, string ValueName);
