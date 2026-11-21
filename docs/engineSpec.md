@@ -362,7 +362,8 @@ Defaults come from the type, not the declaration.
 | `int`, `float` | 0 |
 | `bool` | `False` |
 | `enum(<name>)` | first option declared for that enum |
-| `ref(province)` | `nowhere`: an id naming no province, which carries no institution, so every value read on it gives its template's figure. Other refs are still to be settled |
+| `ref(province)` | `nowhere`: an id naming no province, which carries no institution, so every value read on it gives its template's figure. |
+| `ref(actor)` | `nobody`: a tag naming no actor, and the owner of `nowhere`. Other refs are still to be settled |
 | `list[T]`, `map<K,V>` | empty |
 | `string` | `""` |
 

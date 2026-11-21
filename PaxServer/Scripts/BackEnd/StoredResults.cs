@@ -26,6 +26,7 @@ public static class StoredResults
             return stored;
         }
         if (declared is ProvinceType) return ConvertToProvince(stored, displayName);
+        if (declared is ActorType) return ConvertToActor(stored, displayName);
         if (declared is ListType list) return ConvertToList(stored, list.Element, displayName);
         throw new InvalidOperationException($"{declared} is a declared type with no stored form yet");
     }
@@ -35,6 +36,14 @@ public static class StoredResults
     {
         if (stored is TextResult provinceId) return new ProvinceResult(provinceId.Text);
         Require(stored is ProvinceResult, $"calculated value of {displayName} holds {stored}, which is not a province id");
+        return stored;
+    }
+
+    // an ActorResult arrives here when a value is built in code rather than read
+    static Result ConvertToActor(Result stored, string displayName)
+    {
+        if (stored is TextResult actorTag) return new ActorResult(actorTag.Text);
+        Require(stored is ActorResult, $"calculated value of {displayName} holds {stored}, which is not an actor tag");
         return stored;
     }
 

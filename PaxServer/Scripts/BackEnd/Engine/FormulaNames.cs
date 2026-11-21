@@ -39,6 +39,25 @@ public static class FormulaNames
         return call.Function is IndexNode { Target: NameNode { Name: ListTypeName } };
     }
 
+    // a province's owner, the engine's own field (engineSpec.md §6), read in one step
+    const string OwnerField = "owner";
+
+    // p.owner, prev.base.owner, provinces.be_vwv.owner: gives the part before .owner. it is the owner when that part is
+    // complete on its own (not a member at all, or a chain that is a path); when it is p.institution_x, the node is
+    // p.institution_x.owner, a step through a ref (FindRefStep). decided by the writing alone, so the evaluator
+    // makes the same choice as the type check without knowing types. null when the node is no owner
+    public static SyntaxNode? FindOwnerTarget(SyntaxNode node, GameState gameState, Value value)
+    {
+        if (node is not MemberNode { MemberName: OwnerField } owner) return null;
+        if (owner.Target is not MemberNode) return owner.Target;
+        string? targetPath = FindPath(owner.Target, value);
+        if (targetPath == null) return null;
+        bool isProvince = gameState.FindProvinceId(targetPath) != null;
+        bool isActor = gameState.FindActorTag(targetPath) != null;
+        bool isValue = gameState.FindValue(targetPath) != null;
+        return isProvince || isActor || isValue ? owner.Target : null;
+    }
+
     // prev.base.institution_geography.neighbors: something that gives a province, then an institution and a value
     // to read on it. null when the node has not that shape. only tried once the whole chain failed as a path
     public static RefStep? FindRefStep(SyntaxNode node)

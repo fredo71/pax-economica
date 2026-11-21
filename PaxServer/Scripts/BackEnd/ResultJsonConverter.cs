@@ -36,6 +36,7 @@ public class ResultJsonConverter : JsonConverter<Result>
         else if (result is BooleanResult boolean) writer.WriteBooleanValue(boolean.IsTrue);
         else if (result is TextResult text) writer.WriteStringValue(text.Text);
         else if (result is ProvinceResult province) writer.WriteStringValue(province.ProvinceId);
+        else if (result is ActorResult actor) writer.WriteStringValue(actor.ActorTag);
         else if (result is ListResult list) WriteList(writer, list.Items, options);
         else if (result is JsonArrayResult array) WriteList(writer, array.Items, options);
         else throw new InvalidOperationException($"{result} has no way to be written yet");

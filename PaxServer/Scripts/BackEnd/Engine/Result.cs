@@ -10,6 +10,8 @@ public record TextResult(string Text) : Result;
 
 public record ProvinceResult(string ProvinceId) : Result;
 
+public record ActorResult(string ActorTag) : Result;
+
 // an array as the document wrote it: what its items mean is said by the value's declared type, which turns it
 // into a ListResult when the value is built
 public record JsonArrayResult(IReadOnlyList<Result> Items) : Result;

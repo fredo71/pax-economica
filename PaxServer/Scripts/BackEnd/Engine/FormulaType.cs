@@ -11,3 +11,6 @@ public record ProvinceType : FormulaType;
 
 // list[...]: what it holds is part of the type, so an empty list still knows what it would hold
 public record ListType(FormulaType Element) : FormulaType;
+
+// ref(actor): its result is an ActorResult
+public record ActorType : FormulaType;

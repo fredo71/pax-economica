@@ -196,6 +196,7 @@ public static class FormulaEvaluator
         if (type is NumberType) return new NumberResult(DefaultFigure);
         if (type is BooleanType) return new BooleanResult(false);
         if (type is ProvinceType) return new ProvinceResult(GameState.NowhereId);
+        if (type is ActorType) return new ActorResult(GameState.NobodyTag);
         if (type is ListType list) return new ListResult(list.Element, []);
         throw new InvalidOperationException($"{type} has no default yet");
     }
@@ -207,16 +208,22 @@ public static class FormulaEvaluator
         if (node is NameNode local && scope.Locals.TryGetValue(local.Name, out Result? localResult)) return localResult;
         bool isProvincesRoot = node is NameNode { Name: GameState.ProvincesPathRoot };
         if (isProvincesRoot) return ListProvinces(scope.GameState);
+        bool isActorsRoot = node is NameNode { Name: GameState.ActorsPathRoot };
+        if (isActorsRoot) return ListActors(scope.GameState);
 
         string? path = FormulaNames.FindPath(node, scope.Value);
         if (path != null)
         {
             string? provinceId = scope.GameState.FindProvinceId(path);
             if (provinceId != null) return new ProvinceResult(provinceId);
+            string? actorTag = scope.GameState.FindActorTag(path);
+            if (actorTag != null) return new ActorResult(actorTag);
             Value? found = scope.GameState.FindValue(path);
             if (found != null) return found.CalculatedValue;
         }
 
+        SyntaxNode? ownerTarget = FormulaNames.FindOwnerTarget(node, scope.GameState, scope.Value);
+        if (ownerTarget != null) return FindOwner(ownerTarget, scope);
         RefStep? step = FormulaNames.FindRefStep(node);
         if (step == null) throw DescribeTypeCheckBug(node, scope.Value, $"names nothing (looked for {path})");
         return StepThroughRef(step, scope);
@@ -231,6 +238,23 @@ public static class FormulaEvaluator
             provinces.Add(new ProvinceResult(provinceId));
         }
         return new ListResult(new ProvinceType(), provinces);
+    }
+
+    // the root actors: every actor, sorted by tag
+    static ListResult ListActors(GameState gameState)
+    {
+        List<Result> actors = [];
+        foreach (string actorTag in gameState.ListActorTags())
+        {
+            actors.Add(new ActorResult(actorTag));
+        }
+        return new ListResult(new ActorType(), actors);
+    }
+
+    static Result FindOwner(SyntaxNode target, EvaluationScope scope)
+    {
+        string provinceId = ReadAsProvince(EvaluateNode(target, scope));
+        return new ActorResult(scope.GameState.FindProvinceOwner(provinceId));
     }
 
     // prev.base.institution_geography.neighbors: the province is only known now, and the value is read on it,

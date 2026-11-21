@@ -66,6 +66,14 @@
                     "calculated_value": 0,
                     "Unit": " M$",
                     "Description": "every province's gdp added up, read from the turn before."
+                },
+                "belgian_provinces": {
+                    "DisplayName": "Belgian provinces",
+                    "Type": "float",
+                    "Formula": "len(p for p in provinces if p.owner == actors.bel)",
+                    "calculated_value": 0,
+                    "Unit": "",
+                    "Description": "how many provinces Belgium owns, read from the turn before."
                 }
             }
         }
@@ -19969,6 +19977,14 @@
                         "calculated_value": 538765,
                         "Unit": " M$",
                         "Description": "every province's gdp added up, read from the turn before."
+                    },
+                    "belgian_provinces": {
+                        "DisplayName": "Belgian provinces",
+                        "Type": "float",
+                        "Formula": "len(p for p in provinces if p.owner == actors.bel)",
+                        "calculated_value": 2,
+                        "Unit": "",
+                        "Description": "how many provinces Belgium owns, read from the turn before."
                     }
                 }
             }

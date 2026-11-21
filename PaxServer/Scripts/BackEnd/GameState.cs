@@ -31,12 +31,16 @@ public class GameState
         CheckProvinceOwners();
         AssignPaths();
         CheckInstitutionsFollowTemplates();
-        CheckStoredProvinces();
+        CheckStoredRefs();
     }
 
     // the default province (engineSpec.md §3): an id naming no province, where something that is nowhere stands.
     // it carries nothing, and the map has no outline for it
     public const string NowhereId = "nowhere";
+
+    // the default actor: a tag naming no actor, and the owner of nowhere. it cannot be a real actor's tag,
+    // which is always three letters
+    public const string NobodyTag = "nobody";
 
     // the first part of every path, as a formula writes it ("world.technology.tech")
     public const string ActorsPathRoot = "actors";
@@ -103,6 +107,24 @@ public class GameState
             default:
                 return null;
         }
+    }
+
+    // "actors.bel" gives "bel". null when the path does not stop at an actor that exists
+    public string? FindActorTag(string path)
+    {
+        string[] steps = path.Split('.');
+        bool isActorPath = steps.Length == 2 && steps[0] == ActorsPathRoot;
+        if (!isActorPath) return null;
+        string actorTag = steps[1];
+        return Actors.ContainsKey(actorTag) ? actorTag : null;
+    }
+
+    // the engine's own field on a province (engineSpec.md §6). nowhere is owned by nobody
+    public string FindProvinceOwner(string provinceId)
+    {
+        bool isNowhere = provinceId == NowhereId;
+        if (isNowhere) return NobodyTag;
+        return Provinces[provinceId].Owner;
     }
 
     // what a province carries, or else its template's value. nowhere carries nothing, so it always reads the
@@ -190,37 +212,45 @@ public class GameState
 
     // after AssignPaths, so the problem can name the value. a template's figures are checked too, since a holder
     // that does not carry a value reads them
-    void CheckStoredProvinces()
+    void CheckStoredRefs()
     {
         foreach (Value value in GetValues())
         {
-            CheckStoredProvince(value.CalculatedValue, value.Path);
+            CheckStoredRef(value.CalculatedValue, value.Path);
         }
 
         foreach (Institution template in Templates.Values)
         {
             foreach (Value declared in template.Values.Values)
             {
-                CheckStoredProvince(declared.CalculatedValue, declared.Path);
+                CheckStoredRef(declared.CalculatedValue, declared.Path);
             }
         }
     }
 
-    // a list is checked item by item, so a province inside a list is checked like one on its own
-    void CheckStoredProvince(Result stored, string path)
+    // a stored province or actor must exist. a list is checked item by item, so a ref inside a list is checked like
+    // one on its own
+    void CheckStoredRef(Result stored, string path)
     {
         if (stored is ListResult list)
         {
             foreach (Result item in list.Items)
             {
-                CheckStoredProvince(item, path);
+                CheckStoredRef(item, path);
             }
             return;
         }
 
-        if (stored is not ProvinceResult province) return;
-        bool provinceExists = province.ProvinceId == NowhereId || Provinces.ContainsKey(province.ProvinceId);
-        Require(provinceExists, $"{path} holds {province.ProvinceId}, which is not a province");
+        if (stored is ProvinceResult province)
+        {
+            bool provinceExists = province.ProvinceId == NowhereId || Provinces.ContainsKey(province.ProvinceId);
+            Require(provinceExists, $"{path} holds {province.ProvinceId}, which is not a province");
+        }
+        if (stored is ActorResult actor)
+        {
+            bool actorExists = actor.ActorTag == NobodyTag || Actors.ContainsKey(actor.ActorTag);
+            Require(actorExists, $"{path} holds {actor.ActorTag}, which is not an actor");
+        }
     }
 
     // camelCase names, matched without regard to case: the same settings ASP.NET uses to send it to the page
@@ -242,6 +272,12 @@ public class GameState
     public List<string> ListProvinceIds()
     {
         return Provinces.Keys.Order(StringComparer.Ordinal).ToList();
+    }
+
+    // sorted, for the same reason as ListProvinceIds
+    public List<string> ListActorTags()
+    {
+        return Actors.Keys.Order(StringComparer.Ordinal).ToList();
     }
 
     // every value of every actor (its institutions, then its entities), then of every province, then of the world,

@@ -9,6 +9,7 @@ public static class FormulaTypeChecker
         ["int"] = new NumberType(),
         ["bool"] = new BooleanType(),
         ["ref(province)"] = new ProvinceType(),
+        ["ref(actor)"] = new ActorType(),
     };
 
     static readonly Dictionary<TokenKind, string> OperatorSymbols = new()
@@ -255,20 +256,35 @@ public static class FormulaTypeChecker
         if (node is NameNode local && scope.Locals.TryGetValue(local.Name, out FormulaType? localType)) return localType;
         bool isProvincesRoot = node is NameNode { Name: GameState.ProvincesPathRoot };
         if (isProvincesRoot) return new ListType(new ProvinceType());
+        bool isActorsRoot = node is NameNode { Name: GameState.ActorsPathRoot };
+        if (isActorsRoot) return new ListType(new ActorType());
 
         string? path = FormulaNames.FindPath(node, scope.Value);
         if (path != null)
         {
             string? provinceId = scope.GameState.FindProvinceId(path);
             if (provinceId != null) return new ProvinceType();
+            string? actorTag = scope.GameState.FindActorTag(path);
+            if (actorTag != null) return new ActorType();
             Value? named = scope.GameState.FindValue(path);
             if (named != null) return ReadNamedType(named, path, node, scope, problems);
         }
 
+        SyntaxNode? ownerTarget = FormulaNames.FindOwnerTarget(node, scope.GameState, scope.Value);
+        if (ownerTarget != null) return FindOwnerType(ownerTarget, scope, problems);
         RefStep? step = FormulaNames.FindRefStep(node);
         if (step != null) return FindRefStepType(step, path, node, scope, problems);
         if (path == null) return AddProblem(problems, scope.Value, node, "only names joined by dots can be read, or a province followed by an institution and a value: p.institution_x.value");
         return AddProblem(problems, scope.Value, node, $"names nothing (looked for {path})");
+    }
+
+    // p.owner: only a province has one so far, and it is always an actor
+    static FormulaType? FindOwnerType(SyntaxNode target, TypeScope scope, List<string> problems)
+    {
+        FormulaType? targetType = FindNodeType(target, scope, problems);
+        if (targetType == null) return null;
+        if (targetType is not ProvinceType) return AddProblem(problems, scope.Value, target, $"only a province has an owner, found {Describe(targetType)}");
+        return new ActorType();
     }
 
     static FormulaType? ReadNamedType(Value named, string path, SyntaxNode node, TypeScope scope, List<string> problems)
@@ -434,6 +450,7 @@ public static class FormulaTypeChecker
         if (type is NumberType) return "a number";
         if (type is BooleanType) return "a bool";
         if (type is ProvinceType) return "a province";
+        if (type is ActorType) return "an actor";
         if (type is ListType list) return $"a list, each item {Describe(list.Element)}";
         return "something unknown";
     }
