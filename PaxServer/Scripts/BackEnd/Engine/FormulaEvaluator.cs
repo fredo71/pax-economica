@@ -12,37 +12,38 @@ public static class FormulaEvaluator
     {
         SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula);
         if (tree == null) throw new InvalidOperationException($"{value.Path}: \"{value.Formula}\" cannot be read, yet it passed the type check");
-        return EvaluateNode(tree, previousGameState, value);
+        EvaluationScope scope = new(previousGameState, value, new Dictionary<string, Result>());
+        return EvaluateNode(tree, scope);
     }
 
-    static Result EvaluateNode(SyntaxNode node, GameState previousGameState, Value value)
+    static Result EvaluateNode(SyntaxNode node, EvaluationScope scope)
     {
         if (node is NumberNode number) return new NumberResult(Saturate(number.Figure));
         if (node is BooleanNode boolean) return new BooleanResult(boolean.IsTrue);
-        if (node is NameNode or MemberNode) return FindResult(node, previousGameState, value);
-        if (node is UnaryNode unary) return EvaluateUnary(unary, previousGameState, value);
-        if (node is BinaryNode binary) return EvaluateBinary(binary, previousGameState, value);
-        if (node is ComparisonNode comparison) return EvaluateComparison(comparison, previousGameState, value);
-        if (node is ConditionalNode conditional) return EvaluateConditional(conditional, previousGameState, value);
-        if (node is CallNode call) return EvaluateCall(call, previousGameState, value);
-        if (node is IndexNode index) return EvaluateIndex(index, previousGameState, value);
-        throw DescribeTypeCheckBug(node, value, "this is not supported yet");
+        if (node is NameNode or MemberNode) return FindResult(node, scope);
+        if (node is UnaryNode unary) return EvaluateUnary(unary, scope);
+        if (node is BinaryNode binary) return EvaluateBinary(binary, scope);
+        if (node is ComparisonNode comparison) return EvaluateComparison(comparison, scope);
+        if (node is ConditionalNode conditional) return EvaluateConditional(conditional, scope);
+        if (node is CallNode call) return EvaluateCall(call, scope);
+        if (node is IndexNode index) return EvaluateIndex(index, scope);
+        throw DescribeTypeCheckBug(node, scope.Value, "this is not supported yet");
     }
 
-    static Result EvaluateCall(CallNode call, GameState previousGameState, Value value)
+    static Result EvaluateCall(CallNode call, EvaluationScope scope)
     {
-        if (FormulaNames.IsTypedListCall(call)) return EvaluateTypedList(call, previousGameState, value);
+        if (FormulaNames.IsTypedListCall(call)) return EvaluateTypedList(call, scope);
         bool isLength = call.Function is NameNode { Name: FormulaNames.LengthFunction };
-        if (!isLength) throw DescribeTypeCheckBug(call, value, "only list[T](...) and len(...) can be called yet");
-        Result argument = EvaluateNode(call.Arguments[0], previousGameState, value);
+        if (!isLength) throw DescribeTypeCheckBug(call, scope.Value, "only list[T](...) and len(...) can be called yet");
+        Result argument = EvaluateNode(call.Arguments[0], scope);
         return new NumberResult(ReadAsList(argument).Items.Count);
     }
 
     // list[T]() or list[T]([a, b]): the list carries T, so it knows its default even when empty
-    static Result EvaluateTypedList(CallNode call, GameState previousGameState, Value value)
+    static Result EvaluateTypedList(CallNode call, EvaluationScope scope)
     {
         FormulaType? element = FormulaTypeChecker.ReadWrittenType(((IndexNode)call.Function).Index);
-        if (element == null) throw DescribeTypeCheckBug(call, value, "the type in list[...] is not a type");
+        if (element == null) throw DescribeTypeCheckBug(call, scope.Value, "the type in list[...] is not a type");
 
         List<Result> items = [];
         bool hasWrittenList = call.Arguments.Count == 1;
@@ -50,24 +51,24 @@ public static class FormulaEvaluator
         {
             foreach (SyntaxNode item in ((ListNode)call.Arguments[0]).Items)
             {
-                items.Add(EvaluateNode(item, previousGameState, value));
+                items.Add(EvaluateNode(item, scope));
             }
         }
         return new ListResult(element, items);
     }
 
     // §2: an empty list gives its element type's default, and logs; past either end, the nearest item, and logs
-    static Result EvaluateIndex(IndexNode index, GameState previousGameState, Value value)
+    static Result EvaluateIndex(IndexNode index, EvaluationScope scope)
     {
-        ListResult list = ReadAsList(EvaluateNode(index.Target, previousGameState, value));
-        double position = ReadAsNumber(EvaluateNode(index.Index, previousGameState, value));
+        ListResult list = ReadAsList(EvaluateNode(index.Target, scope));
+        double position = ReadAsNumber(EvaluateNode(index.Index, scope));
         bool isEmpty = list.Items.Count == 0;
         if (isEmpty)
         {
-            PrintNotice(index, value, "indexes an empty list, so it gives the default");
+            PrintNotice(index, scope.Value, "indexes an empty list, so it gives the default");
             return FindDefault(list.Element);
         }
-        int itemIndex = FindItemIndex(position, list.Items.Count, index, value);
+        int itemIndex = FindItemIndex(position, list.Items.Count, index, scope.Value);
         return list.Items[itemIndex];
     }
 
@@ -95,65 +96,65 @@ public static class FormulaEvaluator
 
     // a name, or names joined by dots: growth, prev.base, world.technology.tech, or a province: provinces.be_wlx.
     // tried as a path first, then as a step through a ref, in the same order as the type check
-    static Result FindResult(SyntaxNode node, GameState previousGameState, Value value)
+    static Result FindResult(SyntaxNode node, EvaluationScope scope)
     {
-        string? path = FormulaNames.FindPath(node, value);
+        string? path = FormulaNames.FindPath(node, scope.Value);
         if (path != null)
         {
-            string? provinceId = previousGameState.FindProvinceId(path);
+            string? provinceId = scope.GameState.FindProvinceId(path);
             if (provinceId != null) return new ProvinceResult(provinceId);
-            Value? found = previousGameState.FindValue(path);
+            Value? found = scope.GameState.FindValue(path);
             if (found != null) return found.CalculatedValue;
         }
 
         RefStep? step = FormulaNames.FindRefStep(node);
-        if (step == null) throw DescribeTypeCheckBug(node, value, $"names nothing (looked for {path})");
-        return StepThroughRef(step, previousGameState, value);
+        if (step == null) throw DescribeTypeCheckBug(node, scope.Value, $"names nothing (looked for {path})");
+        return StepThroughRef(step, scope);
     }
 
     // prev.base.institution_geography.neighbors: the province is only known now, and the value is read on it,
     // or on its template when it does not carry it (nowhere never does)
-    static Result StepThroughRef(RefStep step, GameState previousGameState, Value value)
+    static Result StepThroughRef(RefStep step, EvaluationScope scope)
     {
-        Result province = EvaluateNode(step.Province, previousGameState, value);
+        Result province = EvaluateNode(step.Province, scope);
         string provinceId = ReadAsProvince(province);
-        Value? reached = previousGameState.FindProvinceValue(provinceId, step.InstitutionName, step.ValueName);
-        if (reached == null) throw DescribeTypeCheckBug(step.Province, value, $"{provinceId} has no {step.InstitutionName}.{step.ValueName}, nor its template");
+        Value? reached = scope.GameState.FindProvinceValue(provinceId, step.InstitutionName, step.ValueName);
+        if (reached == null) throw DescribeTypeCheckBug(step.Province, scope.Value, $"{provinceId} has no {step.InstitutionName}.{step.ValueName}, nor its template");
         return reached.CalculatedValue;
     }
 
-    static Result EvaluateUnary(UnaryNode unary, GameState previousGameState, Value value)
+    static Result EvaluateUnary(UnaryNode unary, EvaluationScope scope)
     {
-        Result operand = EvaluateNode(unary.Operand, previousGameState, value);
+        Result operand = EvaluateNode(unary.Operand, scope);
         bool isNot = unary.Operator == TokenKind.Not;
         if (isNot) return new BooleanResult(!ReadAsBoolean(operand));
         return new NumberResult(-ReadAsNumber(operand));
     }
 
-    static Result EvaluateBinary(BinaryNode binary, GameState previousGameState, Value value)
+    static Result EvaluateBinary(BinaryNode binary, EvaluationScope scope)
     {
         bool isLogical = binary.Operator is TokenKind.And or TokenKind.Or;
-        if (isLogical) return EvaluateLogical(binary, previousGameState, value);
-        return EvaluateArithmetic(binary, previousGameState, value);
+        if (isLogical) return EvaluateLogical(binary, scope);
+        return EvaluateArithmetic(binary, scope);
     }
 
     // the right side is only evaluated when the left side does not already decide, as in Python
-    static Result EvaluateLogical(BinaryNode binary, GameState previousGameState, Value value)
+    static Result EvaluateLogical(BinaryNode binary, EvaluationScope scope)
     {
-        Result left = EvaluateNode(binary.Left, previousGameState, value);
+        Result left = EvaluateNode(binary.Left, scope);
         bool leftIsTrue = ReadAsBoolean(left);
         bool isAnd = binary.Operator == TokenKind.And;
         bool leftDecides = isAnd ? !leftIsTrue : leftIsTrue;
         if (leftDecides) return new BooleanResult(leftIsTrue);
 
-        Result right = EvaluateNode(binary.Right, previousGameState, value);
+        Result right = EvaluateNode(binary.Right, scope);
         return new BooleanResult(ReadAsBoolean(right));
     }
 
-    static Result EvaluateArithmetic(BinaryNode binary, GameState previousGameState, Value value)
+    static Result EvaluateArithmetic(BinaryNode binary, EvaluationScope scope)
     {
-        Result left = EvaluateNode(binary.Left, previousGameState, value);
-        Result right = EvaluateNode(binary.Right, previousGameState, value);
+        Result left = EvaluateNode(binary.Left, scope);
+        Result right = EvaluateNode(binary.Right, scope);
         double leftFigure = ReadAsNumber(left);
         double rightFigure = ReadAsNumber(right);
 
@@ -161,16 +162,16 @@ public static class FormulaEvaluator
         if (binary.Operator == TokenKind.Minus) return new NumberResult(Saturate(leftFigure - rightFigure));
         if (binary.Operator == TokenKind.Multiply) return new NumberResult(Saturate(leftFigure * rightFigure));
         if (binary.Operator == TokenKind.Divide) return new NumberResult(Divide(leftFigure, rightFigure));
-        throw DescribeTypeCheckBug(binary, value, "this is not supported yet");
+        throw DescribeTypeCheckBug(binary, scope.Value, "this is not supported yet");
     }
 
     // a chain stops at the first pair that is false, as in Python: the operands after it are never evaluated
-    static Result EvaluateComparison(ComparisonNode comparison, GameState previousGameState, Value value)
+    static Result EvaluateComparison(ComparisonNode comparison, EvaluationScope scope)
     {
-        Result left = EvaluateNode(comparison.Operands[0], previousGameState, value);
+        Result left = EvaluateNode(comparison.Operands[0], scope);
         for (int index = 0; index < comparison.Operators.Count; index++)
         {
-            Result right = EvaluateNode(comparison.Operands[index + 1], previousGameState, value);
+            Result right = EvaluateNode(comparison.Operands[index + 1], scope);
             ComparisonOperator comparisonOperator = comparison.Operators[index];
             bool pairIsTrue = IsComparisonTrue(comparisonOperator, left, right);
             if (!pairIsTrue) return new BooleanResult(false);
@@ -198,12 +199,12 @@ public static class FormulaEvaluator
     }
 
     // only the chosen branch is evaluated
-    static Result EvaluateConditional(ConditionalNode conditional, GameState previousGameState, Value value)
+    static Result EvaluateConditional(ConditionalNode conditional, EvaluationScope scope)
     {
-        Result condition = EvaluateNode(conditional.Condition, previousGameState, value);
+        Result condition = EvaluateNode(conditional.Condition, scope);
         bool conditionIsTrue = ReadAsBoolean(condition);
         SyntaxNode chosen = conditionIsTrue ? conditional.WhenTrue : conditional.WhenFalse;
-        return EvaluateNode(chosen, previousGameState, value);
+        return EvaluateNode(chosen, scope);
     }
 
     // a bool is never a number (§2)

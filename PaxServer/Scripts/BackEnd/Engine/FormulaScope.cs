@@ -1,0 +1,21 @@
+// what a formula is type-checked in: the game it reads, the value it belongs to (where its names start from),
+// and the local names a comprehension or a lambda brings, each with its type
+public record TypeScope(GameState GameState, Value Value, IReadOnlyDictionary<string, FormulaType> Locals)
+{
+    public TypeScope WithLocal(string name, FormulaType type)
+    {
+        Dictionary<string, FormulaType> locals = new(Locals) { [name] = type };
+        return this with { Locals = locals };
+    }
+}
+
+// what a formula is evaluated in: the previous game state it reads, the value it belongs to, and the local names,
+// each with the result it holds at this point of the walk
+public record EvaluationScope(GameState GameState, Value Value, IReadOnlyDictionary<string, Result> Locals)
+{
+    public EvaluationScope WithLocal(string name, Result result)
+    {
+        Dictionary<string, Result> locals = new(Locals) { [name] = result };
+        return this with { Locals = locals };
+    }
+}
