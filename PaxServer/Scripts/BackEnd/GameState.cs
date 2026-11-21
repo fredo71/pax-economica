@@ -42,6 +42,12 @@ public class GameState
     // which is always three letters
     public const string NobodyTag = "nobody";
 
+    // the default entity: an id naming no entity. owned by nobody, standing nowhere, carrying nothing. a real entity's
+    // id always holds a dot (bel.army_1), so it cannot be one
+    public const string NothingId = "nothing";
+
+    public const string EntitiesPathRoot = "entities";
+
     // the first part of every path, as a formula writes it ("world.technology.tech")
     public const string ActorsPathRoot = "actors";
     public const string ProvincesPathRoot = "provinces";
@@ -58,6 +64,7 @@ public class GameState
             foreach ((string entityId, Entity entity) in actor.Entities)
             {
                 entity.Location.Path = $"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}.{Entity.LocationName}";
+                AssignPaths($"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}", entity.Institutions);
             }
         }
 
@@ -96,6 +103,8 @@ public class GameState
                 Value? carriedByWorld = World.FindValue(steps[1..]);
                 return carriedByWorld ?? FindTemplateValue(steps[1..]);
             case ActorsPathRoot:
+                bool isEntityPath = steps.Length >= 5 && steps[2] == Actor.EntitiesStep;
+                if (isEntityPath) return FindEntityValue($"{steps[1]}.{steps[3]}", steps[4..]);
                 Actor? actor = Actors.GetValueOrDefault(steps[1]);
                 if (actor == null) return null;
                 Value? carriedByActor = actor.FindValue(steps[2..]);
@@ -125,6 +134,53 @@ public class GameState
         bool isNowhere = provinceId == NowhereId;
         if (isNowhere) return NobodyTag;
         return Provinces[provinceId].Owner;
+    }
+
+    // steps are "location", or an institution and a value. what the entity carries, or else its template's value;
+    // the empty entity carries nothing. null when the entity does not exist, or no template declares the value
+    public Value? FindEntityValue(string entityId, string[] steps)
+    {
+        Entity? entity = FindEntity(entityId);
+        bool isNothing = entityId == NothingId;
+        if (entity == null && !isNothing) return null;
+        Value? carriedByEntity = entity?.FindValue(steps);
+        return carriedByEntity ?? FindTemplateValue(steps);
+    }
+
+    // "bel.army_1": the owner's tag, then the entity's id within it. null when there is no such entity
+    public Entity? FindEntity(string entityId)
+    {
+        string[] parts = entityId.Split('.');
+        bool isTagAndId = parts.Length == 2;
+        if (!isTagAndId) return null;
+        Actor? owner = Actors.GetValueOrDefault(parts[0]);
+        return owner?.Entities.GetValueOrDefault(parts[1]);
+    }
+
+    // "actors.bel.entities.army_1" gives "bel.army_1". null when the path does not stop at an entity that exists
+    public string? FindEntityId(string path)
+    {
+        string[] steps = path.Split('.');
+        bool isEntityPath = steps.Length == 4 && steps[0] == ActorsPathRoot && steps[2] == Actor.EntitiesStep;
+        if (!isEntityPath) return null;
+        string entityId = $"{steps[1]}.{steps[3]}";
+        return FindEntity(entityId) == null ? null : entityId;
+    }
+
+    // the engine's own fields on an entity (engineSpec.md §10.2): the actor it is filed under, and where it stands.
+    // the empty entity is owned by nobody and stands nowhere
+    public string FindEntityOwner(string entityId)
+    {
+        bool isNothing = entityId == NothingId;
+        if (isNothing) return NobodyTag;
+        return entityId.Split('.')[0];
+    }
+
+    public Result FindEntityLocation(string entityId)
+    {
+        Entity? entity = FindEntity(entityId);
+        if (entity == null) return new ProvinceResult(NowhereId);
+        return entity.Location.CalculatedValue;
     }
 
     // what an actor carries, or else its template's value. nobody carries nothing, so it always reads the
@@ -198,6 +254,10 @@ public class GameState
         foreach ((string actorTag, Actor actor) in Actors)
         {
             CheckInstitutionsFollowTemplates($"{ActorsPathRoot}.{actorTag}", actor.Institutions);
+            foreach ((string entityId, Entity entity) in actor.Entities)
+            {
+                CheckInstitutionsFollowTemplates($"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}", entity.Institutions);
+            }
         }
 
         foreach ((string provinceId, Province province) in Provinces)
@@ -264,6 +324,11 @@ public class GameState
             bool actorExists = actor.ActorTag == NobodyTag || Actors.ContainsKey(actor.ActorTag);
             Require(actorExists, $"{path} holds {actor.ActorTag}, which is not an actor");
         }
+        if (stored is EntityResult entity)
+        {
+            bool entityExists = entity.EntityId == NothingId || FindEntity(entity.EntityId) != null;
+            Require(entityExists, $"{path} holds {entity.EntityId}, which is not an entity");
+        }
     }
 
     // camelCase names, matched without regard to case: the same settings ASP.NET uses to send it to the page
@@ -293,6 +358,20 @@ public class GameState
         return Actors.Keys.Order(StringComparer.Ordinal).ToList();
     }
 
+    // every entity's id ("bel.army_1"), sorted for the same reason as ListProvinceIds
+    public List<string> ListEntityIds()
+    {
+        List<string> entityIds = [];
+        foreach ((string actorTag, Actor actor) in Actors)
+        {
+            foreach (string idWithinOwner in actor.Entities.Keys)
+            {
+                entityIds.Add($"{actorTag}.{idWithinOwner}");
+            }
+        }
+        return entityIds.Order(StringComparer.Ordinal).ToList();
+    }
+
     // every value of every actor (its institutions, then its entities), then of every province, then of the world,
     // each in order of its key so the order never varies
     public List<Value> GetValues()
@@ -305,7 +384,9 @@ public class GameState
             AddValues(actor.Institutions, values);
             foreach (string entityId in actor.Entities.Keys.Order(StringComparer.Ordinal))
             {
-                values.Add(actor.Entities[entityId].Location);
+                Entity entity = actor.Entities[entityId];
+                values.Add(entity.Location);
+                AddValues(entity.Institutions, values);
             }
         }
 
@@ -402,13 +483,15 @@ public class Entity
     public string Name { get; }                                             // "Belgian Army"
     public string Type { get; }                                             // "entity_army", not checked: templates do not exist yet
     public Value Location { get; }                                          // its result is a key into Provinces (§10.2)
+    [JsonPropertyName("Institution")]
+    public Dictionary<string, Institution> Institutions { get; }           // keyed by institution name, like any holder's
 
     // the name a formula uses for it, and the last step of its path
     public const string LocationName = "location";
     const string LocationType = "ref(province)";
 
     [JsonConstructor]
-    public Entity(string name, string type, Value? location)
+    public Entity(string name, string type, Value? location, Dictionary<string, Institution>? institutions = null)
     {
         Require(IsNonEmpty(name), "an entity has no name");
         Require(IsNonEmpty(type), $"entity {name} has no type");
@@ -417,13 +500,17 @@ public class Entity
         Name = name;
         Type = type;
         Location = location;
+        Institutions = institutions ?? [];
     }
 
-    // the one remaining step is "location". null when it is anything else
+    // steps are "location", or an institution and a value ("institution_army.strength"). null when any step is missing
     public Value? FindValue(string[] steps)
     {
         bool isLocation = steps.Length == 1 && steps[0] == LocationName;
-        return isLocation ? Location : null;
+        if (isLocation) return Location;
+        if (steps.Length == 0) return null;
+        Institution? institution = Institutions.GetValueOrDefault(steps[0]);
+        return institution?.FindValue(steps[1..]);
     }
 }
 

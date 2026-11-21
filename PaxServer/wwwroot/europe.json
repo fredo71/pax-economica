@@ -89,6 +89,27 @@
                     "Description": "the gdp of every province this nation owns, read from the turn before."
                 }
             }
+        },
+        "institution_army": {
+            "DisplayName": "Army",
+            "Values": {
+                "strength": {
+                    "DisplayName": "Strength",
+                    "Type": "int",
+                    "Formula": "prev.base",
+                    "calculated_value": 0,
+                    "Unit": " men",
+                    "Description": "how many soldiers it holds; unchanged until battles exist."
+                },
+                "wealth_here": {
+                    "DisplayName": "Wealth here",
+                    "Type": "float",
+                    "Formula": "@Entity.location.institution_economy_province.gdp",
+                    "calculated_value": 0,
+                    "Unit": " M$",
+                    "Description": "the gdp of the province it stands on, read from the turn before."
+                }
+            }
         }
     },
     "Actor": {
@@ -220,6 +241,29 @@
                         "Formula": "max(prev.base.institution_geography.neighbors, key=lambda p: p.institution_economy_province.gdp) if len(prev.base.institution_geography.neighbors) > 0 else prev.base",
                         "calculated_value": "be_vwv",
                         "Description": "walks each turn to its province's richest neighbour, and stays put where there is none."
+                    },
+                    "Institution": {
+                        "institution_army": {
+                            "DisplayName": "Army",
+                            "Values": {
+                                "strength": {
+                                    "DisplayName": "Strength",
+                                    "Type": "int",
+                                    "Formula": "prev.base",
+                                    "calculated_value": 10000,
+                                    "Unit": " men",
+                                    "Description": "how many soldiers it holds; unchanged until battles exist."
+                                },
+                                "wealth_here": {
+                                    "DisplayName": "Wealth here",
+                                    "Type": "float",
+                                    "Formula": "@Entity.location.institution_economy_province.gdp",
+                                    "calculated_value": 683,
+                                    "Unit": " M$",
+                                    "Description": "the gdp of the province it stands on, read from the turn before."
+                                }
+                            }
+                        }
                     }
                 }
             }

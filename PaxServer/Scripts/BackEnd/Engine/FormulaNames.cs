@@ -41,7 +41,7 @@ public static class FormulaNames
     // a name a comprehension or a lambda may not give its item, since it would hide what the name already means
     static readonly HashSet<string> ReservedNames =
     [
-        GameState.ProvincesPathRoot, GameState.ActorsPathRoot, GameState.WorldPathRoot, PreviousName, ListTypeName,
+        GameState.ProvincesPathRoot, GameState.ActorsPathRoot, GameState.EntitiesPathRoot, GameState.WorldPathRoot, PreviousName, ListTypeName,
         LengthFunction, SumFunction, AverageFunction, MinimumFunction, MaximumFunction, AnyFunction, AllFunction,
         AbsoluteFunction, SignFunction, RoundFunction, IntegerFunction, ClampFunction,
     ];
@@ -60,9 +60,11 @@ public static class FormulaNames
     // @Kind: the nearest holder of that kind containing the value, read from the value's own path
     public const string ProvinceKind = "Province";
     public const string ActorKind = "Actor";
+    public const string EntityKind = "Entity";
 
     // @Province on provinces.be_vwv.institution_x.v gives be_vwv; @Actor on actors.bel... (an entity filed under an actor
-    // included) gives bel. null when the value sits on no holder of that kind, or the kind is not supported yet
+    // included) gives bel; @Entity on actors.bel.entities.army_1... gives bel.army_1. null when the value sits on no
+    // holder of that kind, or the kind is not supported yet
     public static Result? FindNearestHolder(string holderKind, Value value)
     {
         string[] steps = value.Path.Split('.');
@@ -71,29 +73,34 @@ public static class FormulaNames
         if (isOnProvince) return new ProvinceResult(steps[1]);
         bool isOnActor = holderKind == ActorKind && root == GameState.ActorsPathRoot;
         if (isOnActor) return new ActorResult(steps[1]);
+        bool isOnEntity = holderKind == EntityKind && root == GameState.ActorsPathRoot && steps.Length > 3 && steps[2] == Actor.EntitiesStep;
+        if (isOnEntity) return new EntityResult($"{steps[1]}.{steps[3]}");
         return null;
     }
 
-    // a province's owner, the engine's own field (engineSpec.md §6), read in one step
-    const string OwnerField = "owner";
+    // the engine's own fields, read in one step: a province's or an entity's owner, an entity's location (§6, §10.2)
+    public const string OwnerField = "owner";
+    public const string LocationField = "location";
 
-    // p.owner, prev.base.owner, provinces.be_vwv.owner: gives the part before .owner. it is the owner when that part is
-    // complete on its own (not a member at all, or a chain that is a path); when it is p.institution_x, the node is
-    // p.institution_x.owner, a step through a ref (FindRefStep). decided by the writing alone, so the evaluator
-    // makes the same choice as the type check without knowing types. null when the node is no owner
-    public static SyntaxNode? FindOwnerTarget(SyntaxNode node, GameState gameState, Value value)
+    // p.owner, e.location, prev.base.owner, provinces.be_vwv.owner: the part before the field, and the field. it is a
+    // field when that part is complete on its own (not a member at all, or a chain that is a path); when it is
+    // p.institution_x, the node is p.institution_x.owner, a step through a ref (FindRefStep). decided by the writing
+    // alone, so the evaluator makes the same choice as the type check without knowing types. null when it is no field
+    public static FieldStep? FindFieldStep(SyntaxNode node, GameState gameState, Value value)
     {
-        if (node is not MemberNode { MemberName: OwnerField } owner) return null;
-        if (owner.Target is not MemberNode) return owner.Target;
-        string? targetPath = FindPath(owner.Target, value);
+        if (node is not MemberNode { MemberName: OwnerField or LocationField } field) return null;
+        FieldStep step = new(field.Target, field.MemberName);
+        if (field.Target is not MemberNode) return step;
+        string? targetPath = FindPath(field.Target, value);
         if (targetPath == null) return null;
         bool isProvince = gameState.FindProvinceId(targetPath) != null;
         bool isActor = gameState.FindActorTag(targetPath) != null;
+        bool isEntity = gameState.FindEntityId(targetPath) != null;
         bool isValue = gameState.FindValue(targetPath) != null;
-        return isProvince || isActor || isValue ? owner.Target : null;
+        return isProvince || isActor || isEntity || isValue ? step : null;
     }
 
-    // prev.base.institution_geography.neighbors: something that gives a province or an actor, then an institution and a value
+    // prev.base.institution_geography.neighbors: something that gives a province, an actor or an entity, then an institution and a value
     // to read on it. null when the node has not that shape. only tried once the whole chain failed as a path
     public static RefStep? FindRefStep(SyntaxNode node)
     {
@@ -133,5 +140,8 @@ public static class FormulaNames
     }
 }
 
-// Holder is the part that gives a province or an actor; InstitutionName and ValueName are read on it
+// Holder is the part that gives a province, an actor or an entity; InstitutionName and ValueName are read on it
 public record RefStep(SyntaxNode Holder, string InstitutionName, string ValueName);
+
+// Holder is the part that gives a province or an entity; FieldName is owner or location
+public record FieldStep(SyntaxNode Holder, string FieldName);

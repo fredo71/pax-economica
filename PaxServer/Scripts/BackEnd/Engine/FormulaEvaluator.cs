@@ -227,6 +227,7 @@ public static class FormulaEvaluator
         if (type is BooleanType) return new BooleanResult(false);
         if (type is ProvinceType) return new ProvinceResult(GameState.NowhereId);
         if (type is ActorType) return new ActorResult(GameState.NobodyTag);
+        if (type is EntityType) return new EntityResult(GameState.NothingId);
         if (type is ListType list) return new ListResult(list.Element, []);
         throw new InvalidOperationException($"{type} has no default yet");
     }
@@ -240,6 +241,8 @@ public static class FormulaEvaluator
         if (isProvincesRoot) return ListProvinces(scope.GameState);
         bool isActorsRoot = node is NameNode { Name: GameState.ActorsPathRoot };
         if (isActorsRoot) return ListActors(scope.GameState);
+        bool isEntitiesRoot = node is NameNode { Name: GameState.EntitiesPathRoot };
+        if (isEntitiesRoot) return ListEntities(scope.GameState);
 
         string? path = FormulaNames.FindPath(node, scope.Value);
         if (path != null)
@@ -248,12 +251,14 @@ public static class FormulaEvaluator
             if (provinceId != null) return new ProvinceResult(provinceId);
             string? actorTag = scope.GameState.FindActorTag(path);
             if (actorTag != null) return new ActorResult(actorTag);
+            string? entityId = scope.GameState.FindEntityId(path);
+            if (entityId != null) return new EntityResult(entityId);
             Value? found = scope.GameState.FindValue(path);
             if (found != null) return found.CalculatedValue;
         }
 
-        SyntaxNode? ownerTarget = FormulaNames.FindOwnerTarget(node, scope.GameState, scope.Value);
-        if (ownerTarget != null) return FindOwner(ownerTarget, scope);
+        FieldStep? field = FormulaNames.FindFieldStep(node, scope.GameState, scope.Value);
+        if (field != null) return ReadField(field, scope);
         RefStep? step = FormulaNames.FindRefStep(node);
         if (step == null) throw DescribeTypeCheckBug(node, scope.Value, $"names nothing (looked for {path})");
         return StepThroughRef(step, scope);
@@ -281,9 +286,24 @@ public static class FormulaEvaluator
         return new ListResult(new ActorType(), actors);
     }
 
-    static Result FindOwner(SyntaxNode target, EvaluationScope scope)
+    // the root entities: every entity, sorted by id
+    static ListResult ListEntities(GameState gameState)
     {
-        string provinceId = ReadAsProvince(EvaluateNode(target, scope));
+        List<Result> entities = [];
+        foreach (string entityId in gameState.ListEntityIds())
+        {
+            entities.Add(new EntityResult(entityId));
+        }
+        return new ListResult(new EntityType(), entities);
+    }
+
+    // p.owner, e.owner, e.location: the engine's own fields
+    static Result ReadField(FieldStep field, EvaluationScope scope)
+    {
+        Result holder = EvaluateNode(field.Holder, scope);
+        if (holder is EntityResult entity && field.FieldName == FormulaNames.LocationField) return scope.GameState.FindEntityLocation(entity.EntityId);
+        if (holder is EntityResult owned) return new ActorResult(scope.GameState.FindEntityOwner(owned.EntityId));
+        string provinceId = ReadAsProvince(holder);
         return new ActorResult(scope.GameState.FindProvinceOwner(provinceId));
     }
 
@@ -294,6 +314,7 @@ public static class FormulaEvaluator
         Result holder = EvaluateNode(step.Holder, scope);
         Value? reached;
         if (holder is ActorResult actor) reached = scope.GameState.FindActorValue(actor.ActorTag, step.InstitutionName, step.ValueName);
+        else if (holder is EntityResult entity) reached = scope.GameState.FindEntityValue(entity.EntityId, [step.InstitutionName, step.ValueName]);
         else reached = scope.GameState.FindProvinceValue(ReadAsProvince(holder), step.InstitutionName, step.ValueName);
         if (reached == null) throw DescribeTypeCheckBug(step.Holder, scope.Value, $"{holder} has no {step.InstitutionName}.{step.ValueName}, nor its template");
         return reached.CalculatedValue;

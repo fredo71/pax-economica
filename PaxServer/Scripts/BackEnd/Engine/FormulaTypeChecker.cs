@@ -10,6 +10,7 @@ public static class FormulaTypeChecker
         ["bool"] = new BooleanType(),
         ["ref(province)"] = new ProvinceType(),
         ["ref(actor)"] = new ActorType(),
+        ["ref(entity)"] = new EntityType(),
     };
 
     static readonly Dictionary<TokenKind, string> OperatorSymbols = new()
@@ -298,6 +299,8 @@ public static class FormulaTypeChecker
         if (isProvincesRoot) return new ListType(new ProvinceType());
         bool isActorsRoot = node is NameNode { Name: GameState.ActorsPathRoot };
         if (isActorsRoot) return new ListType(new ActorType());
+        bool isEntitiesRoot = node is NameNode { Name: GameState.EntitiesPathRoot };
+        if (isEntitiesRoot) return new ListType(new EntityType());
 
         string? path = FormulaNames.FindPath(node, scope.Value);
         if (path != null)
@@ -306,12 +309,14 @@ public static class FormulaTypeChecker
             if (provinceId != null) return new ProvinceType();
             string? actorTag = scope.GameState.FindActorTag(path);
             if (actorTag != null) return new ActorType();
+            string? entityId = scope.GameState.FindEntityId(path);
+            if (entityId != null) return new EntityType();
             Value? named = scope.GameState.FindValue(path);
             if (named != null) return ReadNamedType(named, path, node, scope, problems);
         }
 
-        SyntaxNode? ownerTarget = FormulaNames.FindOwnerTarget(node, scope.GameState, scope.Value);
-        if (ownerTarget != null) return FindOwnerType(ownerTarget, scope, problems);
+        FieldStep? field = FormulaNames.FindFieldStep(node, scope.GameState, scope.Value);
+        if (field != null) return FindFieldType(field, scope, problems);
         RefStep? step = FormulaNames.FindRefStep(node);
         if (step != null) return FindRefStepType(step, path, node, scope, problems);
         bool startsWithNearestHolder = node is MemberNode { Target: NearestHolderNode };
@@ -320,25 +325,36 @@ public static class FormulaTypeChecker
         return AddProblem(problems, scope.Value, node, $"names nothing (looked for {path})");
     }
 
-    // @Province, @Actor: the holder the value sits on. @World and @Institution are refused, since a fixed name
-    // already reaches what they would (world.…, or a sibling's name)
+    // @Province, @Actor, @Entity: the holder the value sits on. @World and @Institution are refused, since a fixed
+    // name already reaches what they would (world.…, or a sibling's name)
     static FormulaType? FindNearestHolderType(NearestHolderNode nearest, TypeScope scope, List<string> problems)
     {
-        bool isSupportedKind = nearest.HolderKind is FormulaNames.ProvinceKind or FormulaNames.ActorKind;
-        if (!isSupportedKind) return AddProblem(problems, scope.Value, nearest, $"@{nearest.HolderKind} is not supported: only @Province and @Actor are (for the world, write world.technology.tech; for a value next to this one, its own name)");
+        FormulaType? holderType = FindHolderKindType(nearest.HolderKind);
+        if (holderType == null) return AddProblem(problems, scope.Value, nearest, $"@{nearest.HolderKind} is not supported: only @Province, @Actor and @Entity are (for the world, write world.technology.tech; for a value next to this one, its own name)");
         Result? holder = FormulaNames.FindNearestHolder(nearest.HolderKind, scope.Value);
-        FormulaType holderType = nearest.HolderKind == FormulaNames.ProvinceKind ? new ProvinceType() : new ActorType();
         if (holder == null) return AddProblem(problems, scope.Value, nearest, $"@{nearest.HolderKind}: {scope.Value.Path} does not sit on {Describe(holderType)}");
         return holderType;
     }
 
-    // p.owner: only a province has one so far, and it is always an actor
-    static FormulaType? FindOwnerType(SyntaxNode target, TypeScope scope, List<string> problems)
+    // null for a kind @ does not support
+    static FormulaType? FindHolderKindType(string holderKind)
     {
-        FormulaType? targetType = FindNodeType(target, scope, problems);
-        if (targetType == null) return null;
-        if (targetType is not ProvinceType) return AddProblem(problems, scope.Value, target, $"only a province has an owner, found {Describe(targetType)}");
-        return new ActorType();
+        if (holderKind == FormulaNames.ProvinceKind) return new ProvinceType();
+        if (holderKind == FormulaNames.ActorKind) return new ActorType();
+        if (holderKind == FormulaNames.EntityKind) return new EntityType();
+        return null;
+    }
+
+    // p.owner and e.owner are actors, e.location is a province: the engine's own fields (§6, §10.2)
+    static FormulaType? FindFieldType(FieldStep step, TypeScope scope, List<string> problems)
+    {
+        FormulaType? holderType = FindNodeType(step.Holder, scope, problems);
+        if (holderType == null) return null;
+        bool isOwner = step.FieldName == FormulaNames.OwnerField;
+        bool hasField = isOwner ? holderType is ProvinceType or EntityType : holderType is EntityType;
+        string holders = isOwner ? "a province or an entity" : "an entity";
+        if (!hasField) return AddProblem(problems, scope.Value, step.Holder, $"only {holders} has a {step.FieldName}, found {Describe(holderType)}");
+        return isOwner ? new ActorType() : new ProvinceType();
     }
 
     static FormulaType? ReadNamedType(Value named, string path, SyntaxNode node, TypeScope scope, List<string> problems)
@@ -354,19 +370,21 @@ public static class FormulaTypeChecker
     {
         List<string> holderProblems = [];
         FormulaType? holderType = FindNodeType(step.Holder, scope, holderProblems);
-        bool isHolder = holderType is ProvinceType or ActorType;
+        bool isHolder = holderType is ProvinceType or ActorType or EntityType;
         if (!isHolder)
         {
             if (path != null) return AddProblem(problems, scope.Value, node, $"names nothing (looked for {path})");
             problems.AddRange(holderProblems);
             if (holderType == null) return null;
-            return AddProblem(problems, scope.Value, step.Holder, $"only a province or an actor can be stepped into, found {Describe(holderType)}");
+            return AddProblem(problems, scope.Value, step.Holder, $"only a province, an actor or an entity can be stepped into, found {Describe(holderType)}");
         }
         problems.AddRange(holderProblems);
 
         string[] templateSteps = [step.InstitutionName, step.ValueName];
         Value? declared = scope.GameState.FindTemplateValue(templateSteps);
         string stepName = $"{step.InstitutionName}.{step.ValueName}";
+        bool namesMissingEntity = step.InstitutionName == Actor.EntitiesStep && path != null;
+        if (declared == null && namesMissingEntity) return AddProblem(problems, scope.Value, node, $"names nothing (looked for {path})");
         if (declared == null) return AddProblem(problems, scope.Value, node, $"no template declares {stepName}");
         return ReadNamedType(declared, stepName, node, scope, problems);
     }
@@ -541,6 +559,7 @@ public static class FormulaTypeChecker
         if (type is BooleanType) return "a bool";
         if (type is ProvinceType) return "a province";
         if (type is ActorType) return "an actor";
+        if (type is EntityType) return "an entity";
         if (type is ListType list) return $"a list, each item {Describe(list.Element)}";
         return "something unknown";
     }

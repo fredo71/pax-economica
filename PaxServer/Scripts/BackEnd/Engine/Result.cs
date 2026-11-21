@@ -12,6 +12,9 @@ public record ProvinceResult(string ProvinceId) : Result;
 
 public record ActorResult(string ActorTag) : Result;
 
+// EntityId is the owner's tag, then the id within it: bel.army_1
+public record EntityResult(string EntityId) : Result;
+
 // an array as the document wrote it: what its items mean is said by the value's declared type, which turns it
 // into a ListResult when the value is built
 public record JsonArrayResult(IReadOnlyList<Result> Items) : Result;

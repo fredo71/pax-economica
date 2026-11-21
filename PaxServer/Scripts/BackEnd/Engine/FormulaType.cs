@@ -17,3 +17,6 @@ public record ListType(FormulaType Element) : FormulaType;
 
 // ref(actor): its result is an ActorResult
 public record ActorType : FormulaType;
+
+// ref(entity): its result is an EntityResult
+public record EntityType : FormulaType;
