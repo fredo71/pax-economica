@@ -5,8 +5,8 @@ public static class FormulaTypeChecker
 {
     static readonly Dictionary<string, FormulaType> DeclaredTypes = new()
     {
-        ["float"] = new NumberType(),
-        ["int"] = new NumberType(),
+        ["float"] = new FloatType(),
+        ["int"] = new IntegerType(),
         ["bool"] = new BooleanType(),
         ["ref(province)"] = new ProvinceType(),
         ["ref(actor)"] = new ActorType(),
@@ -54,7 +54,7 @@ public static class FormulaTypeChecker
         TypeScope scope = new(gameState, value, new Dictionary<string, FormulaType>());
         FormulaType? found = FindNodeType(tree, scope, problems);
         bool bothKnown = declared != null && found != null;
-        if (bothKnown && found != declared)
+        if (bothKnown && !IsAssignable(found!, declared!))
         {
             AddProblem(problems, scope.Value, tree, $"it gives {Describe(found)}, but the value is declared \"{value.Type}\"");
         }
@@ -104,7 +104,7 @@ public static class FormulaTypeChecker
 
     static FormulaType? FindNodeType(SyntaxNode node, TypeScope scope, List<string> problems)
     {
-        if (node is NumberNode) return new NumberType();
+        if (node is NumberNode number) return number.IsWhole ? new IntegerType() : new FloatType();
         if (node is BooleanNode) return new BooleanType();
         if (node is NameNode or MemberNode) return FindNameType(node, scope, problems);
         if (node is UnaryNode unary) return FindUnaryType(unary, scope, problems);
@@ -129,7 +129,7 @@ public static class FormulaTypeChecker
         bool hasOneArgument = call.Arguments.Count == 1;
         if (!hasOneArgument) return AddProblem(problems, scope.Value, call, $"{function.Name} takes one list, or a comprehension");
         if (function.Name == FormulaNames.LengthFunction) return FindLengthType(call, scope, problems);
-        if (FormulaNames.NumberReducers.Contains(function.Name)) return FindReducerType(call, function.Name, new NumberType(), scope, problems);
+        if (FormulaNames.NumberReducers.Contains(function.Name)) return FindNumberReducerType(call, function.Name, scope, problems);
         if (FormulaNames.BooleanReducers.Contains(function.Name)) return FindReducerType(call, function.Name, new BooleanType(), scope, problems);
         return AddProblem(problems, scope.Value, call, $"{function.Name} is not a function that is supported yet");
     }
@@ -175,7 +175,7 @@ public static class FormulaTypeChecker
         if (argument is ComprehensionNode comprehension)
         {
             FormulaType? built = FindComprehensionType(comprehension, scope, problems);
-            bool isWrongBuiltType = built != null && built != element;
+            bool isWrongBuiltType = built != null && !IsAssignable(built, element);
             if (isWrongBuiltType) AddProblem(problems, scope.Value, comprehension.Result, $"each item of this list must be {Describe(element)}, found {Describe(built)}");
             return new ListType(element);
         }
@@ -184,7 +184,7 @@ public static class FormulaTypeChecker
         foreach (SyntaxNode item in written.Items)
         {
             FormulaType? itemType = FindNodeType(item, scope, problems);
-            bool isWrongType = itemType != null && itemType != element;
+            bool isWrongType = itemType != null && !IsAssignable(itemType, element);
             if (isWrongType) AddProblem(problems, scope.Value, item, $"an item of this list must be {Describe(element)}, found {Describe(itemType)}");
         }
         return new ListType(element);
@@ -193,10 +193,21 @@ public static class FormulaTypeChecker
     static FormulaType? FindLengthType(CallNode call, TypeScope scope, List<string> problems)
     {
         FindItemType(call.Arguments[0], FormulaNames.LengthFunction, scope, problems);
-        return new NumberType();
+        return new IntegerType();
     }
 
-    // sum, avg, min, max take numbers and give a number; any, all take bools and give a bool
+    // sum, min and max keep the items' type, so ints add up to an int; avg always gives a float
+    static FormulaType? FindNumberReducerType(CallNode call, string reducer, TypeScope scope, List<string> problems)
+    {
+        FormulaType? itemType = FindItemType(call.Arguments[0], reducer, scope, problems);
+        bool isWrongType = itemType != null && !IsNumberType(itemType);
+        if (isWrongType) AddProblem(problems, scope.Value, call.Arguments[0], $"{reducer} needs a number for each item, found {Describe(itemType)}");
+        bool isAverage = reducer == FormulaNames.AverageFunction;
+        bool keepsInteger = itemType is IntegerType && !isAverage;
+        return keepsInteger ? new IntegerType() : new FloatType();
+    }
+
+    // any and all take bools and give a bool
     static FormulaType? FindReducerType(CallNode call, string reducer, FormulaType itemType, TypeScope scope, List<string> problems)
     {
         FormulaType? found = FindItemType(call.Arguments[0], reducer, scope, problems);
@@ -242,7 +253,7 @@ public static class FormulaTypeChecker
     {
         FormulaType? target = FindNodeType(index.Target, scope, problems);
         FormulaType? position = FindNodeType(index.Index, scope, problems);
-        CheckNumeric(position, "an index", index.Index, scope, problems);
+        CheckInteger(position, "an index", index.Index, scope, problems);
         if (target == null) return null;
         if (target is not ListType list) return AddProblem(problems, scope.Value, index.Target, $"only a list can be indexed, found {Describe(target)}");
         return list.Element;
@@ -326,7 +337,7 @@ public static class FormulaTypeChecker
             return new BooleanType();
         }
         CheckNumeric(operand, "the operand of -", unary.Operand, scope, problems);
-        return new NumberType();
+        return operand is IntegerType ? new IntegerType() : new FloatType();
     }
 
     static FormulaType? FindBinaryType(BinaryNode binary, TypeScope scope, List<string> problems)
@@ -342,11 +353,11 @@ public static class FormulaTypeChecker
             return new BooleanType();
         }
 
-        bool isNotEvaluatedYet = binary.Operator is TokenKind.FloorDivide or TokenKind.Remainder or TokenKind.Power;
-        if (isNotEvaluatedYet) return AddProblem(problems, scope.Value, binary, $"{symbol} is not supported yet");
         CheckNumeric(left, $"the left side of {symbol}", binary.Left, scope, problems);
         CheckNumeric(right, $"the right side of {symbol}", binary.Right, scope, problems);
-        return new NumberType();
+        bool alwaysGivesFloat = binary.Operator is TokenKind.Divide or TokenKind.Power;
+        if (alwaysGivesFloat) return new FloatType();
+        return CombineNumbers(left, right);
     }
 
     // each operator compares the two operands on either side of it. ordering needs numbers;
@@ -378,7 +389,7 @@ public static class FormulaTypeChecker
             {
                 bool bothKnown = left != null && right != null;
                 bool isListEquality = left is ListType;
-                if (bothKnown && left != right)
+                if (bothKnown && !IsComparable(left!, right!))
                 {
                     AddProblem(problems, scope.Value, rightOperand, $"{symbol} compares {Describe(left)} with {Describe(right)}");
                 }
@@ -411,11 +422,11 @@ public static class FormulaTypeChecker
             AddProblem(problems, scope.Value, rightOperand, $"{symbol} on a list of lists is not supported yet");
             return;
         }
-        bool isSameType = left == list.Element;
+        bool isSameType = IsAssignable(left!, list.Element);
         if (!isSameType) AddProblem(problems, scope.Value, rightOperand, $"{symbol} looks for {Describe(left)} in {Describe(right)}");
     }
 
-    // both branches must have the same type, which is then the conditional's own
+    // both branches must have the same type, which is then the conditional's own; an int and a float give a float
     static FormulaType? FindConditionalType(ConditionalNode conditional, TypeScope scope, List<string> problems)
     {
         FormulaType? condition = FindNodeType(conditional.Condition, scope, problems);
@@ -425,9 +436,36 @@ public static class FormulaTypeChecker
 
         bool bothKnown = whenTrue != null && whenFalse != null;
         if (!bothKnown) return null;
-        bool isSameType = whenTrue == whenFalse;
-        if (!isSameType) return AddProblem(problems, scope.Value, conditional, $"both branches must have the same type, found {Describe(whenTrue)} and {Describe(whenFalse)}");
-        return whenTrue;
+        if (whenTrue == whenFalse) return whenTrue;
+        bool bothNumbers = IsNumberType(whenTrue!) && IsNumberType(whenFalse!);
+        if (bothNumbers) return new FloatType();
+        return AddProblem(problems, scope.Value, conditional, $"both branches must have the same type, found {Describe(whenTrue)} and {Describe(whenFalse)}");
+    }
+
+    // an int counts wherever a float is expected (engineSpec.md §2), never the reverse; every other type must be exactly equal
+    static bool IsAssignable(FormulaType found, FormulaType expected)
+    {
+        bool isIntegerWidened = found is IntegerType && expected is FloatType;
+        return found == expected || isIntegerWidened;
+    }
+
+    // == between two things of the same type, or between two numbers, as 1 == 1.0 in Python
+    static bool IsComparable(FormulaType left, FormulaType right)
+    {
+        bool bothNumbers = IsNumberType(left) && IsNumberType(right);
+        return left == right || bothNumbers;
+    }
+
+    static bool IsNumberType(FormulaType type)
+    {
+        return type is IntegerType or FloatType;
+    }
+
+    // an int with an int stays an int; anything with a float is a float
+    static FormulaType CombineNumbers(FormulaType? left, FormulaType? right)
+    {
+        bool bothIntegers = left is IntegerType && right is IntegerType;
+        return bothIntegers ? new IntegerType() : new FloatType();
     }
 
     // an unknown type was already reported where it was found, so it is not reported again
@@ -441,13 +479,21 @@ public static class FormulaTypeChecker
     // so it is not reported again
     static void CheckNumeric(FormulaType? found, string role, SyntaxNode node, TypeScope scope, List<string> problems)
     {
-        bool isWrongType = found != null && found is not NumberType;
+        bool isWrongType = found != null && !IsNumberType(found);
         if (isWrongType) AddProblem(problems, scope.Value, node, $"{role} must be a number, found {Describe(found)}");
+    }
+
+    // an unknown type was already reported where it was found, so it is not reported again
+    static void CheckInteger(FormulaType? found, string role, SyntaxNode node, TypeScope scope, List<string> problems)
+    {
+        bool isWrongType = found != null && found is not IntegerType;
+        if (isWrongType) AddProblem(problems, scope.Value, node, $"{role} must be an int, found {Describe(found)}");
     }
 
     static string Describe(FormulaType? type)
     {
-        if (type is NumberType) return "a number";
+        if (type is IntegerType) return "an int";
+        if (type is FloatType) return "a float";
         if (type is BooleanType) return "a bool";
         if (type is ProvinceType) return "a province";
         if (type is ActorType) return "an actor";

@@ -297,7 +297,7 @@ public static class SyntaxTreeBuilder
     // TokenReader only makes a Number from digits and one decimal point, so the parse cannot fail
     static SyntaxNode? BuildLeaf(Token token) => token.Kind switch
     {
-        TokenKind.Number => new NumberNode(double.Parse(token.Text, CultureInfo.InvariantCulture), token.Position),
+        TokenKind.Number => new NumberNode(double.Parse(token.Text, CultureInfo.InvariantCulture), !token.Text.Contains('.'), token.Position),
         TokenKind.Text => new TextNode(token.Text, token.Position),
         TokenKind.True => new BooleanNode(true, token.Position),
         TokenKind.False => new BooleanNode(false, token.Position),

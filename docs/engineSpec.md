@@ -69,7 +69,9 @@ There is no built-in pathfinding, and no built-in adjacency: the engine does not
 
 ### Division, modulo and truncation
 
-All arithmetic evaluates in float. There is no integer arithmetic to mix with, so `/` is always real division and `int / int` does not truncate.
+**`int` and `float` are two types, with Python's rules.** A number written without a decimal point is an `int` (`3`), with one it is a `float` (`3.0`, `0.5`). `+ - * // %` of two ints give an int; `/` and `**` always give a float, so `int / int` does not truncate; anything mixed with a float gives a float. An int may go wherever a float is expected — stored in a `float` value, compared with `<` or `==` against a float, put in a `list[float]` — but never the reverse: a float stored in an `int` value is a type error, written `int(x)` or `round(x)` instead. `len` gives an int, and an index must be an int. `sum`, `min` and `max` of ints give an int, `avg` always a float. A stored `int` must hold a whole number. (Unlike Python, `2 ** 3` is a float: its type cannot depend on the exponent's sign, which is only known when it runs.)
+
+Both are carried as the same 64-bit figure while evaluating: every whole number up to `MAX_VALUE` is exact in it, so only the type check needs to tell them apart.
 
 ```
 ENGINE
@@ -83,6 +85,9 @@ x // y  =  0                       when |y| < DIV_EPSILON
 
 x % y   =  0                       when |y| < DIV_EPSILON
         =  remainder, sign following the DIVISOR, as in Python
+
+x ** y  =  x to the power y, saturated
+        =  0, and logs             when it has no real answer (a negative x to a fractional y)
 ```
 
 `DIV_EPSILON` and `MAX_VALUE` are engine constants (§15). The sign is preserved, so a negative numerator over zero returns negative. `0 / 0` is 0, because a saturating answer has no meaning when there is nothing to divide.
@@ -207,7 +212,7 @@ choice(list[ref(province)](p for p in @Entity.location.institution_geography.nei
 
 **A list is created with its type.** Python's own spelling: `list[float]([0.5, 1])`, `list[ref(province)]([provinces.be_wlx])`, and `list[float]()` for an empty one. A bare `[a, b]` is allowed only as the argument of `list[T](...)`, and a comprehension that builds a list is written the same way: `list[ref(province)](p for p in xs if ...)`. Every item must be exactly `T`. So every list knows what it holds, empty or not — read from the document it has its declared `Type`, written in a formula it has the `T` in brackets. A generator passed straight to a reducer, `sum(p.gdp for p in xs)`, builds no list and needs no type.
 
-**Lists can be indexed.** `xs[i]` counts from 0, and a negative `i` counts from the end, as in Python; a fractional `i` is truncated toward zero. An index past either end is clamped to the first or last element and logged; an empty list gives the default of its element type (§3) and logs.
+**Lists can be indexed.** `xs[i]` counts from 0, and a negative `i` counts from the end, as in Python; `i` must be an int. An index past either end is clamped to the first or last element and logged; an empty list gives the default of its element type (§3) and logs.
 
 **Every set comes out sorted by id**, so indexing, `choice` and `key=` ties give the same answer on every run. List concatenation (§3) composes modifier contributions in the order of the modifier instances' ids, for the same reason: position is observable, so every order must be fixed.
 

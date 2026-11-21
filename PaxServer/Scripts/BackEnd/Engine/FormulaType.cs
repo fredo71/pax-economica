@@ -1,8 +1,11 @@
 // what kind of result a formula, or one part of it, gives, worked out without evaluating it.
-// records compare by content, so once lists exist, two lists of the same element type will be equal
+// records compare by content, so two lists of the same element type are equal
 public abstract record FormulaType;
 
-public record NumberType : FormulaType;
+// a whole number (engineSpec.md §2): written without a decimal point, it may go wherever a float is expected, never the reverse
+public record IntegerType : FormulaType;
+
+public record FloatType : FormulaType;
 
 public record BooleanType : FormulaType;
 

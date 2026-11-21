@@ -186,14 +186,14 @@ public static class FormulaEvaluator
         double fromStart = truncated < 0 ? truncated + itemCount : truncated;
         double clamped = Math.Clamp(fromStart, 0, itemCount - 1);
         bool isOutOfRange = clamped != fromStart;
-        if (isOutOfRange) PrintNotice(index, value, $"index {position} is past the end of a list of {itemCount}, so it reads item {clamped}");
+        if (isOutOfRange) PrintNotice(index, value, FormattableString.Invariant($"index {position} is past the end of a list of {itemCount}, so it reads item {clamped}"));
         return (int)clamped;
     }
 
     // nowhere is an id naming no province (§3)
     static Result FindDefault(FormulaType type)
     {
-        if (type is NumberType) return new NumberResult(DefaultFigure);
+        if (type is IntegerType or FloatType) return new NumberResult(DefaultFigure);
         if (type is BooleanType) return new BooleanResult(false);
         if (type is ProvinceType) return new ProvinceResult(GameState.NowhereId);
         if (type is ActorType) return new ActorResult(GameState.NobodyTag);
@@ -307,6 +307,9 @@ public static class FormulaEvaluator
         if (binary.Operator == TokenKind.Minus) return new NumberResult(Saturate(leftFigure - rightFigure));
         if (binary.Operator == TokenKind.Multiply) return new NumberResult(Saturate(leftFigure * rightFigure));
         if (binary.Operator == TokenKind.Divide) return new NumberResult(Divide(leftFigure, rightFigure));
+        if (binary.Operator == TokenKind.FloorDivide) return new NumberResult(FloorDivide(leftFigure, rightFigure));
+        if (binary.Operator == TokenKind.Remainder) return new NumberResult(Remainder(leftFigure, rightFigure));
+        if (binary.Operator == TokenKind.Power) return new NumberResult(Power(leftFigure, rightFigure, binary, scope.Value));
         throw DescribeTypeCheckBug(binary, scope.Value, "this is not supported yet");
     }
 
@@ -386,6 +389,35 @@ public static class FormulaEvaluator
         if (divisorIsZero && dividendIsZero) return 0;
         if (divisorIsZero) return Math.Sign(dividend) * LargestFigure;
         return Saturate(dividend / divisor);
+    }
+
+    // §2: floors, as in Python, so -7 // 2 is -4; anything over nothing is 0. two ints give a whole figure,
+    // so the result is still an int
+    static double FloorDivide(double dividend, double divisor)
+    {
+        bool divisorIsZero = Math.Abs(divisor) < NearZero;
+        if (divisorIsZero) return 0;
+        return Saturate(Math.Floor(dividend / divisor));
+    }
+
+    // §2: the sign follows the divisor, as in Python (-7 % 3 is 2), so a == (a // b) * b + a % b holds.
+    // modulo by nothing is 0, the limit as the divisor shrinks
+    static double Remainder(double dividend, double divisor)
+    {
+        bool divisorIsZero = Math.Abs(divisor) < NearZero;
+        if (divisorIsZero) return 0;
+        double quotient = Math.Floor(dividend / divisor);
+        return Saturate(dividend - divisor * quotient);
+    }
+
+    // a negative base to a fractional power has no real answer (Python gives a complex number): it gives 0 and logs
+    static double Power(double baseFigure, double exponent, BinaryNode power, Value value)
+    {
+        double raised = Math.Pow(baseFigure, exponent);
+        bool hasNoRealAnswer = double.IsNaN(raised);
+        if (!hasNoRealAnswer) return Saturate(raised);
+        PrintNotice(power, value, FormattableString.Invariant($"{baseFigure} ** {exponent} has no real answer, so it gives {DefaultFigure}"));
+        return DefaultFigure;
     }
 
     // capping every step keeps figures finite, which the CalculatedValue setter requires

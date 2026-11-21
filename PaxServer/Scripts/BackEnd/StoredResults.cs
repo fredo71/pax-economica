@@ -15,9 +15,15 @@ public static class StoredResults
 
     static Result ConvertToType(Result stored, FormulaType declared, string displayName)
     {
-        if (declared is NumberType)
+        if (declared is FloatType)
         {
             Require(stored is NumberResult, $"calculated value of {displayName} holds {stored}, which is not a number");
+            return stored;
+        }
+        if (declared is IntegerType)
+        {
+            bool isWhole = stored is NumberResult number && Math.Floor(number.Figure) == number.Figure;
+            Require(isWhole, $"calculated value of {displayName} holds {stored}, which is not a whole number");
             return stored;
         }
         if (declared is BooleanType)

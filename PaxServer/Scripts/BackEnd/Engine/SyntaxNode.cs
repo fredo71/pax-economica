@@ -2,7 +2,8 @@
 // addition cannot exist without both sides. Position is where its text starts, for error messages
 public abstract record SyntaxNode(int Position);
 
-public record NumberNode(double Figure, int Position) : SyntaxNode(Position);
+// IsWhole: written without a decimal point, so it is an int (3), not a float (3.0)
+public record NumberNode(double Figure, bool IsWhole, int Position) : SyntaxNode(Position);
 
 public record TextNode(string Text, int Position) : SyntaxNode(Position);
 
