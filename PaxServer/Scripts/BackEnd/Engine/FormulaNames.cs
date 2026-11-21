@@ -4,10 +4,31 @@ public static class FormulaNames
 {
     const string PreviousBase = "prev.base";
     const string PreviousEffective = "prev.effective";
+    const string PreviousName = "prev";
     const string ListTypeName = "list";
 
-    // a built-in function, looked up before any value of the same name
+    // built-in functions, looked up before any value of the same name. a reducer turns a list into one answer
     public const string LengthFunction = "len";
+    public const string SumFunction = "sum";
+    public const string AverageFunction = "avg";
+    public const string MinimumFunction = "min";
+    public const string MaximumFunction = "max";
+    public const string AnyFunction = "any";
+    public const string AllFunction = "all";
+    public static readonly HashSet<string> NumberReducers = [SumFunction, AverageFunction, MinimumFunction, MaximumFunction];
+    public static readonly HashSet<string> BooleanReducers = [AnyFunction, AllFunction];
+
+    // a name a comprehension or a lambda may not give its item, since it would hide what the name already means
+    static readonly HashSet<string> ReservedNames =
+    [
+        GameState.ProvincesPathRoot, GameState.ActorsPathRoot, GameState.WorldPathRoot, PreviousName, ListTypeName,
+        LengthFunction, SumFunction, AverageFunction, MinimumFunction, MaximumFunction, AnyFunction, AllFunction,
+    ];
+
+    public static bool IsReservedName(string name)
+    {
+        return ReservedNames.Contains(name);
+    }
 
     // list[float](...): a call on list[...], so a list's type is written where the list is made (engineSpec.md §2)
     public static bool IsTypedListCall(CallNode call)

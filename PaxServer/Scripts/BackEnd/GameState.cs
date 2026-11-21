@@ -39,9 +39,9 @@ public class GameState
     public const string NowhereId = "nowhere";
 
     // the first part of every path, as a formula writes it ("world.technology.tech")
-    const string ActorsPathRoot = "actors";
-    const string ProvincesPathRoot = "provinces";
-    const string WorldPathRoot = "world";
+    public const string ActorsPathRoot = "actors";
+    public const string ProvincesPathRoot = "provinces";
+    public const string WorldPathRoot = "world";
     // only for naming a template's values in messages: FindValue has no such root, so a formula cannot read a template
     const string TemplatesPathRoot = "templates";
 
@@ -236,6 +236,12 @@ public class GameState
     public void AdvanceTurn()
     {
         Turn++;
+    }
+
+    // sorted, so the root `provinces` walks in the same order on every run (engineSpec.md §2: every set comes out sorted by id)
+    public List<string> ListProvinceIds()
+    {
+        return Provinces.Keys.Order(StringComparer.Ordinal).ToList();
     }
 
     // every value of every actor (its institutions, then its entities), then of every province, then of the world,

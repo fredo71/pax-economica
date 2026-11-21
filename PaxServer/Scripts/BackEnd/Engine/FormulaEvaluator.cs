@@ -33,28 +33,98 @@ public static class FormulaEvaluator
     static Result EvaluateCall(CallNode call, EvaluationScope scope)
     {
         if (FormulaNames.IsTypedListCall(call)) return EvaluateTypedList(call, scope);
-        bool isLength = call.Function is NameNode { Name: FormulaNames.LengthFunction };
-        if (!isLength) throw DescribeTypeCheckBug(call, scope.Value, "only list[T](...) and len(...) can be called yet");
-        Result argument = EvaluateNode(call.Arguments[0], scope);
-        return new NumberResult(ReadAsList(argument).Items.Count);
+        if (call.Function is not NameNode function) throw DescribeTypeCheckBug(call, scope.Value, "only list[T](...) and the built-in functions can be called yet");
+
+        List<Result> items = ReadItems(call.Arguments[0], scope);
+        if (function.Name == FormulaNames.LengthFunction) return new NumberResult(items.Count);
+        if (FormulaNames.NumberReducers.Contains(function.Name)) return new NumberResult(ReduceNumbers(function.Name, items));
+        if (FormulaNames.BooleanReducers.Contains(function.Name)) return new BooleanResult(ReduceBooleans(function.Name, items));
+        throw DescribeTypeCheckBug(call, scope.Value, $"{function.Name} is not a function that is supported yet");
     }
 
-    // list[T]() or list[T]([a, b]): the list carries T, so it knows its default even when empty
+    // list[T](), list[T]([a, b]) or list[T](e for x in xs): the list carries T, so it knows its default even when empty
     static Result EvaluateTypedList(CallNode call, EvaluationScope scope)
     {
         FormulaType? element = FormulaTypeChecker.ReadWrittenType(((IndexNode)call.Function).Index);
         if (element == null) throw DescribeTypeCheckBug(call, scope.Value, "the type in list[...] is not a type");
+        bool isEmpty = call.Arguments.Count == 0;
+        if (isEmpty) return new ListResult(element, []);
 
+        SyntaxNode argument = call.Arguments[0];
+        if (argument is ComprehensionNode comprehension) return new ListResult(element, EvaluateComprehension(comprehension, scope));
         List<Result> items = [];
-        bool hasWrittenList = call.Arguments.Count == 1;
-        if (hasWrittenList)
+        foreach (SyntaxNode item in ((ListNode)argument).Items)
         {
-            foreach (SyntaxNode item in ((ListNode)call.Arguments[0]).Items)
-            {
-                items.Add(EvaluateNode(item, scope));
-            }
+            items.Add(EvaluateNode(item, scope));
         }
         return new ListResult(element, items);
+    }
+
+    // the items a list or a comprehension gives, for len and the reducers
+    static List<Result> ReadItems(SyntaxNode argument, EvaluationScope scope)
+    {
+        if (argument is ComprehensionNode comprehension) return EvaluateComprehension(comprehension, scope);
+        Result list = EvaluateNode(argument, scope);
+        return [.. ReadAsList(list).Items];
+    }
+
+    // e for x in xs if c: each item of xs in turn is the local name x, kept when c holds, and turned into e
+    static List<Result> EvaluateComprehension(ComprehensionNode comprehension, EvaluationScope scope)
+    {
+        string itemName = comprehension.VariableNames[0];
+        ListResult source = ReadAsList(EvaluateNode(comprehension.Source, scope));
+        List<Result> built = [];
+        foreach (Result item in source.Items)
+        {
+            EvaluationScope inside = scope.WithLocal(itemName, item);
+            bool isKept = comprehension.Filter == null || ReadAsBoolean(EvaluateNode(comprehension.Filter, inside));
+            if (!isKept) continue;
+            built.Add(EvaluateNode(comprehension.Result, inside));
+        }
+        return built;
+    }
+
+    // §2: every reducer is defined on the empty list, so a formula written for conditions that never occur gives 0
+    static double ReduceNumbers(string reducer, List<Result> items)
+    {
+        List<double> figures = [];
+        foreach (Result item in items)
+        {
+            figures.Add(ReadAsNumber(item));
+        }
+        bool isEmpty = figures.Count == 0;
+        if (isEmpty) return DefaultFigure;
+
+        if (reducer == FormulaNames.MinimumFunction) return figures.Min();
+        if (reducer == FormulaNames.MaximumFunction) return figures.Max();
+        double total = AddUp(figures);
+        if (reducer == FormulaNames.SumFunction) return total;
+        if (reducer == FormulaNames.AverageFunction) return Divide(total, figures.Count);
+        throw new InvalidOperationException($"{reducer} is a number reducer with no evaluation yet");
+    }
+
+    // saturated at every step, as every other sum is, so the total stays finite
+    static double AddUp(List<double> figures)
+    {
+        double total = 0;
+        foreach (double figure in figures)
+        {
+            total = Saturate(total + figure);
+        }
+        return total;
+    }
+
+    // any of nothing is False and all of nothing is True, as in Python
+    static bool ReduceBooleans(string reducer, List<Result> items)
+    {
+        List<bool> truths = [];
+        foreach (Result item in items)
+        {
+            truths.Add(ReadAsBoolean(item));
+        }
+        if (reducer == FormulaNames.AnyFunction) return truths.Contains(true);
+        if (reducer == FormulaNames.AllFunction) return !truths.Contains(false);
+        throw new InvalidOperationException($"{reducer} is a bool reducer with no evaluation yet");
     }
 
     // §2: an empty list gives its element type's default, and logs; past either end, the nearest item, and logs
@@ -98,6 +168,10 @@ public static class FormulaEvaluator
     // tried as a path first, then as a step through a ref, in the same order as the type check
     static Result FindResult(SyntaxNode node, EvaluationScope scope)
     {
+        if (node is NameNode local && scope.Locals.TryGetValue(local.Name, out Result? localResult)) return localResult;
+        bool isProvincesRoot = node is NameNode { Name: GameState.ProvincesPathRoot };
+        if (isProvincesRoot) return ListProvinces(scope.GameState);
+
         string? path = FormulaNames.FindPath(node, scope.Value);
         if (path != null)
         {
@@ -110,6 +184,17 @@ public static class FormulaEvaluator
         RefStep? step = FormulaNames.FindRefStep(node);
         if (step == null) throw DescribeTypeCheckBug(node, scope.Value, $"names nothing (looked for {path})");
         return StepThroughRef(step, scope);
+    }
+
+    // the root provinces: every province, sorted by id
+    static ListResult ListProvinces(GameState gameState)
+    {
+        List<Result> provinces = [];
+        foreach (string provinceId in gameState.ListProvinceIds())
+        {
+            provinces.Add(new ProvinceResult(provinceId));
+        }
+        return new ListResult(new ProvinceType(), provinces);
     }
 
     // prev.base.institution_geography.neighbors: the province is only known now, and the value is read on it,

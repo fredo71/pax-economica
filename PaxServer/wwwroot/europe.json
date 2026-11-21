@@ -55,6 +55,19 @@
                     "Description": "global technology level, a multiplier on province growth. Referenced as world.technology.tech."
                 }
             }
+        },
+        "statistics": {
+            "DisplayName": "Statistics",
+            "Values": {
+                "total_gdp": {
+                    "DisplayName": "Total GDP",
+                    "Type": "float",
+                    "Formula": "sum(p.institution_economy_province.gdp for p in provinces)",
+                    "calculated_value": 0,
+                    "Unit": " M$",
+                    "Description": "every province's gdp added up, read from the turn before."
+                }
+            }
         }
     },
     "Actor": {
@@ -19943,6 +19956,19 @@
                             "director"
                         ],
                         "Description": "global technology level, a multiplier on province growth. Referenced as world.technology.tech."
+                    }
+                }
+            },
+            "statistics": {
+                "DisplayName": "Statistics",
+                "Values": {
+                    "total_gdp": {
+                        "DisplayName": "Total GDP",
+                        "Type": "float",
+                        "Formula": "sum(p.institution_economy_province.gdp for p in provinces)",
+                        "calculated_value": 538765,
+                        "Unit": " M$",
+                        "Description": "every province's gdp added up, read from the turn before."
                     }
                 }
             }

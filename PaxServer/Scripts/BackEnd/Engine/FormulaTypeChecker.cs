@@ -113,6 +113,7 @@ public static class FormulaTypeChecker
         if (node is CallNode call) return FindCallType(call, scope, problems);
         if (node is IndexNode index) return FindIndexType(index, scope, problems);
         if (node is ListNode) return AddProblem(problems, scope.Value, node, "a list is written with its type: list[float]([1, 2]), or list[float]() when empty");
+        if (node is ComprehensionNode) return AddProblem(problems, scope.Value, node, "a comprehension is written inside list[T](...) or a reducer: list[float](x for x in xs), sum(x for x in xs)");
         return AddProblem(problems, scope.Value, node, "this is not supported yet");
     }
 
@@ -121,12 +122,17 @@ public static class FormulaTypeChecker
         bool hasNamedArguments = call.NamedArguments.Count > 0;
         if (hasNamedArguments) return AddProblem(problems, scope.Value, call, "named arguments are not supported yet");
         if (FormulaNames.IsTypedListCall(call)) return FindTypedListType(call, scope, problems);
-        bool isLength = call.Function is NameNode { Name: FormulaNames.LengthFunction };
-        if (isLength) return FindLengthType(call, scope, problems);
-        return AddProblem(problems, scope.Value, call, "only list[T](...) and len(...) can be called yet");
+        if (call.Function is not NameNode function) return AddProblem(problems, scope.Value, call, "only list[T](...) and the built-in functions can be called yet");
+
+        bool hasOneArgument = call.Arguments.Count == 1;
+        if (!hasOneArgument) return AddProblem(problems, scope.Value, call, $"{function.Name} takes one list, or a comprehension");
+        if (function.Name == FormulaNames.LengthFunction) return FindLengthType(call, scope, problems);
+        if (FormulaNames.NumberReducers.Contains(function.Name)) return FindReducerType(call, function.Name, new NumberType(), scope, problems);
+        if (FormulaNames.BooleanReducers.Contains(function.Name)) return FindReducerType(call, function.Name, new BooleanType(), scope, problems);
+        return AddProblem(problems, scope.Value, call, $"{function.Name} is not a function that is supported yet");
     }
 
-    // list[T]() or list[T]([a, b]): every item must be exactly T
+    // list[T](), list[T]([a, b]) or list[T](e for x in xs): every item must be exactly T
     static FormulaType? FindTypedListType(CallNode call, TypeScope scope, List<string> problems)
     {
         SyntaxNode typePart = ((IndexNode)call.Function).Index;
@@ -135,9 +141,19 @@ public static class FormulaTypeChecker
         bool isEmpty = call.Arguments.Count == 0;
         if (isEmpty) return new ListType(element);
 
-        bool isOneWrittenList = call.Arguments.Count == 1 && call.Arguments[0] is ListNode;
-        if (!isOneWrittenList) return AddProblem(problems, scope.Value, call, "list[T](...) takes nothing, or one list written [a, b]");
-        foreach (SyntaxNode item in ((ListNode)call.Arguments[0]).Items)
+        bool hasOneArgument = call.Arguments.Count == 1;
+        if (!hasOneArgument) return AddProblem(problems, scope.Value, call, "list[T](...) takes nothing, one list written [a, b], or a comprehension");
+        SyntaxNode argument = call.Arguments[0];
+        if (argument is ComprehensionNode comprehension)
+        {
+            FormulaType? built = FindComprehensionType(comprehension, scope, problems);
+            bool isWrongBuiltType = built != null && built != element;
+            if (isWrongBuiltType) AddProblem(problems, scope.Value, comprehension.Result, $"each item of this list must be {Describe(element)}, found {Describe(built)}");
+            return new ListType(element);
+        }
+
+        if (argument is not ListNode written) return AddProblem(problems, scope.Value, call, "list[T](...) takes nothing, one list written [a, b], or a comprehension");
+        foreach (SyntaxNode item in written.Items)
         {
             FormulaType? itemType = FindNodeType(item, scope, problems);
             bool isWrongType = itemType != null && itemType != element;
@@ -148,12 +164,49 @@ public static class FormulaTypeChecker
 
     static FormulaType? FindLengthType(CallNode call, TypeScope scope, List<string> problems)
     {
-        bool hasOneArgument = call.Arguments.Count == 1;
-        if (!hasOneArgument) return AddProblem(problems, scope.Value, call, "len takes one list");
-        FormulaType? argument = FindNodeType(call.Arguments[0], scope, problems);
-        bool isWrongType = argument != null && argument is not ListType;
-        if (isWrongType) AddProblem(problems, scope.Value, call.Arguments[0], $"len needs a list, found {Describe(argument)}");
+        FindItemType(call.Arguments[0], FormulaNames.LengthFunction, scope, problems);
         return new NumberType();
+    }
+
+    // sum, avg, min, max take numbers and give a number; any, all take bools and give a bool
+    static FormulaType? FindReducerType(CallNode call, string reducer, FormulaType itemType, TypeScope scope, List<string> problems)
+    {
+        FormulaType? found = FindItemType(call.Arguments[0], reducer, scope, problems);
+        bool isWrongType = found != null && found != itemType;
+        if (isWrongType) AddProblem(problems, scope.Value, call.Arguments[0], $"{reducer} needs {Describe(itemType)} for each item, found {Describe(found)}");
+        return itemType;
+    }
+
+    // the type of each item a list or a comprehension gives. sum([x for x in xs]) and sum(x for x in xs) read the
+    // same, since the tree cannot tell the brackets apart and both are valid Python
+    static FormulaType? FindItemType(SyntaxNode argument, string function, TypeScope scope, List<string> problems)
+    {
+        if (argument is ComprehensionNode comprehension) return FindComprehensionType(comprehension, scope, problems);
+        FormulaType? argumentType = FindNodeType(argument, scope, problems);
+        if (argumentType == null) return null;
+        if (argumentType is ListType list) return list.Element;
+        return AddProblem(problems, scope.Value, argument, $"{function} needs a list, found {Describe(argumentType)}");
+    }
+
+    // e for x in xs if c: x is a local name inside, holding each item of xs in turn. gives the type of e
+    static FormulaType? FindComprehensionType(ComprehensionNode comprehension, TypeScope scope, List<string> problems)
+    {
+        bool hasOneName = comprehension.VariableNames.Count == 1;
+        if (!hasOneName) return AddProblem(problems, scope.Value, comprehension, "for a, b in ... needs dictionaries, which are not supported yet");
+        string itemName = comprehension.VariableNames[0];
+        if (FormulaNames.IsReservedName(itemName)) return AddProblem(problems, scope.Value, comprehension, $"{itemName} already means something, so it cannot name each item");
+
+        FormulaType? source = FindNodeType(comprehension.Source, scope, problems);
+        if (source == null) return null;
+        if (source is not ListType list) return AddProblem(problems, scope.Value, comprehension.Source, $"for ... in needs a list, found {Describe(source)}");
+
+        TypeScope inside = scope.WithLocal(itemName, list.Element);
+        if (comprehension.Filter != null)
+        {
+            FormulaType? filter = FindNodeType(comprehension.Filter, inside, problems);
+            CheckBoolean(filter, "the condition after if", comprehension.Filter, inside, problems);
+        }
+        return FindNodeType(comprehension.Result, inside, problems);
     }
 
     // xs[i] gives what the list holds
@@ -167,10 +220,15 @@ public static class FormulaTypeChecker
         return list.Element;
     }
 
-    // a name's type is the declared Type of the value it points at, or a province when it stops at one (provinces.be_wlx).
-    // a chain that is not a path may still step through a ref (FindRefStepType)
+    // a local name (an item of a comprehension) comes first, then the root provinces, then the declared Type of the
+    // value a name points at, or a province when it stops at one (provinces.be_wlx). a chain that is not a path may
+    // still step through a ref (FindRefStepType)
     static FormulaType? FindNameType(SyntaxNode node, TypeScope scope, List<string> problems)
     {
+        if (node is NameNode local && scope.Locals.TryGetValue(local.Name, out FormulaType? localType)) return localType;
+        bool isProvincesRoot = node is NameNode { Name: GameState.ProvincesPathRoot };
+        if (isProvincesRoot) return new ListType(new ProvinceType());
+
         string? path = FormulaNames.FindPath(node, scope.Value);
         if (path != null)
         {
