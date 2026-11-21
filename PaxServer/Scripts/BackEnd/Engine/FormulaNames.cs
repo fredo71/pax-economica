@@ -18,6 +18,23 @@ public static class FormulaNames
     public static readonly HashSet<string> NumberReducers = [SumFunction, AverageFunction, MinimumFunction, MaximumFunction];
     public static readonly HashSet<string> BooleanReducers = [AnyFunction, AllFunction];
 
+    // functions of numbers (§2 selection). min and max are here too when given two numbers or more: min(a, b)
+    public const string AbsoluteFunction = "abs";
+    public const string SignFunction = "sign";
+    public const string RoundFunction = "round";
+    public const string IntegerFunction = "int";
+    public const string ClampFunction = "clamp";
+    public static readonly HashSet<string> NumberFunctions = [AbsoluteFunction, SignFunction, RoundFunction, IntegerFunction, ClampFunction];
+
+    // min(a, b) compares numbers; min(xs) reduces a list
+    public static bool IsNumberFunctionCall(CallNode call)
+    {
+        if (call.Function is not NameNode function) return false;
+        bool isMinimumOrMaximum = function.Name is MinimumFunction or MaximumFunction;
+        bool comparesNumbers = isMinimumOrMaximum && call.Arguments.Count >= 2;
+        return comparesNumbers || NumberFunctions.Contains(function.Name);
+    }
+
     // the one named argument: max(xs, key=lambda p: ...) chooses an item of xs
     public const string KeyArgument = "key";
 
@@ -26,6 +43,7 @@ public static class FormulaNames
     [
         GameState.ProvincesPathRoot, GameState.ActorsPathRoot, GameState.WorldPathRoot, PreviousName, ListTypeName,
         LengthFunction, SumFunction, AverageFunction, MinimumFunction, MaximumFunction, AnyFunction, AllFunction,
+        AbsoluteFunction, SignFunction, RoundFunction, IntegerFunction, ClampFunction,
     ];
 
     public static bool IsReservedName(string name)

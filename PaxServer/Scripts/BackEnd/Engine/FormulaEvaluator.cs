@@ -33,6 +33,7 @@ public static class FormulaEvaluator
     static Result EvaluateCall(CallNode call, EvaluationScope scope)
     {
         if (FormulaNames.IsTypedListCall(call)) return EvaluateTypedList(call, scope);
+        if (FormulaNames.IsNumberFunctionCall(call)) return EvaluateNumberFunction(call, ((NameNode)call.Function).Name, scope);
         if (call.Function is not NameNode function) throw DescribeTypeCheckBug(call, scope.Value, "only list[T](...) and the built-in functions can be called yet");
         bool hasKey = call.NamedArguments.ContainsKey(FormulaNames.KeyArgument);
         if (hasKey) return EvaluateChooser(call, function.Name, scope);
@@ -42,6 +43,34 @@ public static class FormulaEvaluator
         if (FormulaNames.NumberReducers.Contains(function.Name)) return new NumberResult(ReduceNumbers(function.Name, items));
         if (FormulaNames.BooleanReducers.Contains(function.Name)) return new BooleanResult(ReduceBooleans(function.Name, items));
         throw DescribeTypeCheckBug(call, scope.Value, $"{function.Name} is not a function that is supported yet");
+    }
+
+    // §2: int(x) drops the fraction toward zero and round(x) rounds half to even, both as in Python. clamp with its
+    // bounds reversed gives low rather than failing, as uniform does (§2 Chance)
+    static Result EvaluateNumberFunction(CallNode call, string function, EvaluationScope scope)
+    {
+        List<double> figures = [];
+        foreach (SyntaxNode argument in call.Arguments)
+        {
+            figures.Add(ReadAsNumber(EvaluateNode(argument, scope)));
+        }
+
+        double first = figures[0];
+        if (function == FormulaNames.AbsoluteFunction) return new NumberResult(Math.Abs(first));
+        if (function == FormulaNames.SignFunction) return new NumberResult(Math.Sign(first));
+        if (function == FormulaNames.RoundFunction) return new NumberResult(Math.Round(first, MidpointRounding.ToEven));
+        if (function == FormulaNames.IntegerFunction) return new NumberResult(Math.Truncate(first));
+        if (function == FormulaNames.MinimumFunction) return new NumberResult(figures.Min());
+        if (function == FormulaNames.MaximumFunction) return new NumberResult(figures.Max());
+        if (function == FormulaNames.ClampFunction) return new NumberResult(Clamp(first, figures[1], figures[2]));
+        throw DescribeTypeCheckBug(call, scope.Value, $"{function} is a number function with no evaluation yet");
+    }
+
+    static double Clamp(double figure, double low, double high)
+    {
+        bool isReversed = low > high;
+        if (isReversed) return low;
+        return Math.Clamp(figure, low, high);
     }
 
     // max(xs, key=lambda p: e): the item whose e is highest (min: lowest). a tie keeps the earliest item, which in a list

@@ -124,6 +124,7 @@ public static class FormulaTypeChecker
         bool hasNamedArguments = call.NamedArguments.Count > 0;
         if (hasNamedArguments) return FindChooserType(call, scope, problems);
         if (FormulaNames.IsTypedListCall(call)) return FindTypedListType(call, scope, problems);
+        if (FormulaNames.IsNumberFunctionCall(call)) return FindNumberFunctionType(call, ((NameNode)call.Function).Name, scope, problems);
         if (call.Function is not NameNode function) return AddProblem(problems, scope.Value, call, "only list[T](...) and the built-in functions can be called yet");
 
         bool hasOneArgument = call.Arguments.Count == 1;
@@ -196,6 +197,32 @@ public static class FormulaTypeChecker
         return new IntegerType();
     }
 
+    // abs, sign, round, int, clamp, and min / max of two numbers or more (§2 selection). round, int and sign give an int;
+    // abs, clamp, min and max give an int when every argument is one, and a float otherwise
+    static FormulaType? FindNumberFunctionType(CallNode call, string function, TypeScope scope, List<string> problems)
+    {
+        bool isClamp = function == FormulaNames.ClampFunction;
+        bool comparesNumbers = function is FormulaNames.MinimumFunction or FormulaNames.MaximumFunction;
+        bool hasRightCount = isClamp ? call.Arguments.Count == 3 : comparesNumbers || call.Arguments.Count == 1;
+        string expected = isClamp ? "three numbers: clamp(x, low, high)" : "one number";
+        if (!hasRightCount) return AddProblem(problems, scope.Value, call, $"{function} takes {expected}");
+
+        bool allIntegers = true;
+        bool hasWrongArgument = false;
+        foreach (SyntaxNode argument in call.Arguments)
+        {
+            FormulaType? argumentType = FindNodeType(argument, scope, problems);
+            CheckNumeric(argumentType, $"an argument of {function}", argument, scope, problems);
+            if (argumentType is not IntegerType) allIntegers = false;
+            if (argumentType == null || !IsNumberType(argumentType)) hasWrongArgument = true;
+        }
+
+        if (hasWrongArgument) return null;
+        bool alwaysGivesInteger = function is FormulaNames.RoundFunction or FormulaNames.IntegerFunction or FormulaNames.SignFunction;
+        if (alwaysGivesInteger || allIntegers) return new IntegerType();
+        return new FloatType();
+    }
+
     // sum, min and max keep the items' type, so ints add up to an int; avg always gives a float
     static FormulaType? FindNumberReducerType(CallNode call, string reducer, TypeScope scope, List<string> problems)
     {
@@ -203,6 +230,7 @@ public static class FormulaTypeChecker
         bool isWrongType = itemType != null && !IsNumberType(itemType);
         if (isWrongType) AddProblem(problems, scope.Value, call.Arguments[0], $"{reducer} needs a number for each item, found {Describe(itemType)}");
         bool isAverage = reducer == FormulaNames.AverageFunction;
+        if (itemType == null || isWrongType) return null;
         bool keepsInteger = itemType is IntegerType && !isAverage;
         return keepsInteger ? new IntegerType() : new FloatType();
     }
