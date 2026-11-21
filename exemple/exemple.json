@@ -160,7 +160,7 @@
                 "neighbors": {
                     "DisplayName": "Neighbors",
                     "Kind": "value",
-                    "Type": "list<ref(province)>",
+                    "Type": "list[ref(province)]",
                     "Value": [],
                     "calculated_value": [],
                     "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -818,7 +818,7 @@
                         "neighbors": {
                             "DisplayName": "Neighbors",
                             "Kind": "value",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Value": [
                                 "province_england"
                             ],
@@ -872,7 +872,7 @@
                         "neighbors": {
                             "DisplayName": "Neighbors",
                             "Kind": "value",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Value": [
                                 "province_france"
                             ],

@@ -107,7 +107,7 @@ The engine never pauses mid-tick. It finishes, then reports. An answer arrives a
 | Class | Purpose | Spec |
 |---|---|---|
 | `Diagnostics` | collects notices during a run, with a cap so logging cannot exhaust memory | §15 |
-| `DeclaredType` | the type language: `int`, `float`, `bool`, `string`, `ref(kind)`, `enum(name)`, `list<T>`, `map<K,V>`. carries its own target, so nothing else declares shape | §3 |
+| `DeclaredType` | the type language: `int`, `float`, `bool`, `string`, `ref(kind)`, `enum(name)`, `list[T]`, `map<K,V>`. carries its own target, so nothing else declares shape | §3 |
 | `Value` | a runtime figure. every accessor answers for every kind — no read is undefined | §1 line 26 |
 | `Constants` | `DIV_EPSILON`, `MAX_VALUE`, `WORLD_SEED`, `wake_budget`, `liveliness`, read from the document's `Settings` | §15 lines 1366-1373 |
 | `Chance` | `random()` as a hash over `(seed, holder, path, tick, call site)` — never a stream, so a formula read twice in one phase gives the same figure | §2 line 124, §1 line 22 |

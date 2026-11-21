@@ -59,10 +59,10 @@ public static class FormulaTypeChecker
         return problems;
     }
 
-    const string ListPrefix = "list<";
-    const string ListSuffix = ">";
+    const string ListPrefix = "list[";
+    const string ListSuffix = "]";
 
-    // "list<ref(province)>" reads what is inside the brackets the same way. null when the declared type is not supported yet
+    // "list[ref(province)]", spelt as in Python and as formulas write it, reads what is inside the brackets the same way. null when the declared type is not supported yet
     public static FormulaType? ReadDeclaredType(string declaredType)
     {
         bool isList = declaredType.StartsWith(ListPrefix) && declaredType.EndsWith(ListSuffix);

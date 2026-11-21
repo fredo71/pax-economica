@@ -32,7 +32,7 @@
             "Values": {
                 "neighbors": {
                     "DisplayName": "Neighbors",
-                    "Type": "list<ref(province)>",
+                    "Type": "list[ref(province)]",
                     "Formula": "prev.base",
                     "calculated_value": [],
                     "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -421,7 +421,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_l",
@@ -470,7 +470,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "al_10",
@@ -519,7 +519,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "al_06",
@@ -569,7 +569,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "am_lo",
@@ -619,7 +619,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "am_gr",
@@ -670,7 +670,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_4",
@@ -722,7 +722,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_3",
@@ -774,7 +774,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_3",
@@ -825,7 +825,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_4",
@@ -879,7 +879,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "am_gr",
@@ -927,7 +927,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "az_imi",
@@ -975,7 +975,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "az_hac",
@@ -1026,7 +1026,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "am_gr",
@@ -1077,7 +1077,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "az_hac",
@@ -1126,7 +1126,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ba_x07",
@@ -1178,7 +1178,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ba_x02",
@@ -1230,7 +1230,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_wlx",
@@ -1279,7 +1279,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_vwv",
@@ -1334,7 +1334,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_04",
@@ -1384,7 +1384,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_02",
@@ -1435,7 +1435,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_04",
@@ -1489,7 +1489,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_04",
@@ -1540,7 +1540,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_15",
@@ -1592,7 +1592,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ba_x02",
@@ -1641,7 +1641,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_ho",
@@ -1694,7 +1694,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_br",
@@ -1748,7 +1748,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_br",
@@ -1799,7 +1799,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_ho",
@@ -1850,7 +1850,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_br",
@@ -1901,7 +1901,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_hr",
@@ -1954,7 +1954,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ch_gr",
@@ -2007,7 +2007,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_7",
@@ -2060,7 +2060,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -2105,7 +2105,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_3",
@@ -2159,7 +2159,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "cz_jc",
@@ -2211,7 +2211,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "cz_jc",
@@ -2261,7 +2261,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "cz_jc",
@@ -2311,7 +2311,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_mv",
@@ -2363,7 +2363,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_7",
@@ -2416,7 +2416,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_4",
@@ -2470,7 +2470,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_bw",
@@ -2522,7 +2522,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_bb",
@@ -2572,7 +2572,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_bb",
@@ -2627,7 +2627,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_wlx",
@@ -2679,7 +2679,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_wlx",
@@ -2731,7 +2731,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_mv",
@@ -2780,7 +2780,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "cz_mo",
@@ -2835,7 +2835,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_bb",
@@ -2885,7 +2885,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_by",
@@ -2936,7 +2936,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "dk_83"
@@ -2983,7 +2983,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_sh",
@@ -3031,7 +3031,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -3076,7 +3076,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ee_67",
@@ -3125,7 +3125,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ee_37",
@@ -3175,7 +3175,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -3220,7 +3220,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_cr",
@@ -3271,7 +3271,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_l",
@@ -3319,7 +3319,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_cc",
@@ -3372,7 +3372,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_le",
@@ -3423,7 +3423,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_co",
@@ -3473,7 +3473,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ba",
@@ -3525,7 +3525,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ba",
@@ -3577,7 +3577,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ab",
@@ -3629,7 +3629,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ab",
@@ -3680,7 +3680,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ab",
@@ -3730,7 +3730,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_l",
@@ -3781,7 +3781,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ab",
@@ -3831,7 +3831,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ad_06",
@@ -3885,7 +3885,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_bu",
@@ -3938,7 +3938,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_le",
@@ -3987,7 +3987,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_bu",
@@ -4036,7 +4036,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_le",
@@ -4085,7 +4085,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -4130,7 +4130,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_cc",
@@ -4182,7 +4182,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ba",
@@ -4232,7 +4232,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_bu",
@@ -4284,7 +4284,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_cu",
@@ -4337,7 +4337,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ba",
@@ -4390,7 +4390,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ab",
@@ -4440,7 +4440,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_bu",
@@ -4492,7 +4492,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_hu",
@@ -4542,7 +4542,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_04",
@@ -4593,7 +4593,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_08",
@@ -4642,7 +4642,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_02",
@@ -4693,7 +4693,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_13",
@@ -4743,7 +4743,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_03",
@@ -4795,7 +4795,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_14",
@@ -4847,7 +4847,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_03",
@@ -4897,7 +4897,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_02",
@@ -4948,7 +4948,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_03",
@@ -5000,7 +5000,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_04",
@@ -5051,7 +5051,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_02",
@@ -5102,7 +5102,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_11",
@@ -5150,7 +5150,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -5195,7 +5195,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ch_be",
@@ -5248,7 +5248,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_wlx",
@@ -5300,7 +5300,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_38",
@@ -5351,7 +5351,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ad_06",
@@ -5403,7 +5403,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_11",
@@ -5455,7 +5455,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_19",
@@ -5505,7 +5505,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_19",
@@ -5556,7 +5556,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_12",
@@ -5608,7 +5608,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_01",
@@ -5659,7 +5659,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_56"
@@ -5706,7 +5706,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -5751,7 +5751,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ad_06",
@@ -5804,7 +5804,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_12",
@@ -5855,7 +5855,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_01",
@@ -5906,7 +5906,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_01",
@@ -5956,7 +5956,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_bu",
@@ -6007,7 +6007,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_18",
@@ -6060,7 +6060,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_17",
@@ -6110,7 +6110,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_02",
@@ -6162,7 +6162,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_wlx",
@@ -6212,7 +6212,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_22",
@@ -6262,7 +6262,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_wlx",
@@ -6316,7 +6316,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_45",
@@ -6365,7 +6365,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_vwv",
@@ -6414,7 +6414,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_01",
@@ -6467,7 +6467,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ch_be",
@@ -6518,7 +6518,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ch_be",
@@ -6569,7 +6569,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_02",
@@ -6619,7 +6619,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_17",
@@ -6670,7 +6670,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_02",
@@ -6723,7 +6723,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_agb",
@@ -6771,7 +6771,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_abd",
@@ -6822,7 +6822,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_agb",
@@ -6874,7 +6874,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_ham",
@@ -6923,7 +6923,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_agb",
@@ -6971,7 +6971,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ie_mo"
@@ -7018,7 +7018,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_dev",
@@ -7068,7 +7068,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_abd",
@@ -7116,7 +7116,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_cma",
@@ -7167,7 +7167,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_ham",
@@ -7215,7 +7215,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_agb",
@@ -7264,7 +7264,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_cma",
@@ -7313,7 +7313,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_cma",
@@ -7364,7 +7364,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ge_ka",
@@ -7415,7 +7415,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "az_imi",
@@ -7468,7 +7468,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "am_lo",
@@ -7519,7 +7519,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -7564,7 +7564,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ca"
@@ -7611,7 +7611,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_16",
@@ -7661,7 +7661,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_23",
@@ -7712,7 +7712,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "al_06",
@@ -7763,7 +7763,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gr_b",
@@ -7812,7 +7812,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gr_c",
@@ -7861,7 +7861,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gr_h"
@@ -7908,7 +7908,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -7953,7 +7953,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -7998,7 +7998,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ba_x02",
@@ -8050,7 +8050,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ba_x02",
@@ -8101,7 +8101,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ba_x02",
@@ -8153,7 +8153,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hr_14",
@@ -8208,7 +8208,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hu_bk",
@@ -8260,7 +8260,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hu_bk",
@@ -8311,7 +8311,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hr_03",
@@ -8361,7 +8361,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_3",
@@ -8413,7 +8413,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ie_ky",
@@ -8462,7 +8462,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ie_ce"
@@ -8509,7 +8509,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ie_ce",
@@ -8557,7 +8557,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "gb_fer",
@@ -8606,7 +8606,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -8651,7 +8651,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "is_5",
@@ -8699,7 +8699,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "is_3",
@@ -8748,7 +8748,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "is_5",
@@ -8797,7 +8797,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "is_6",
@@ -8845,7 +8845,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "is_3",
@@ -8895,7 +8895,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_pg",
@@ -8944,7 +8944,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_bs",
@@ -8996,7 +8996,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ch_gr",
@@ -9048,7 +9048,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_4",
@@ -9099,7 +9099,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -9144,7 +9144,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_04",
@@ -9195,7 +9195,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_fg",
@@ -9243,7 +9243,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_cs",
@@ -9291,7 +9291,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_bo",
@@ -9341,7 +9341,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -9386,7 +9386,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_aq",
@@ -9437,7 +9437,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_aq",
@@ -9488,7 +9488,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_aq",
@@ -9538,7 +9538,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ch_be",
@@ -9590,7 +9590,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_6",
@@ -9642,7 +9642,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -9687,7 +9687,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_7",
@@ -9735,7 +9735,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "lt_ku",
@@ -9785,7 +9785,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "lt_kl",
@@ -9837,7 +9837,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "lt_kl",
@@ -9889,7 +9889,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_hr",
@@ -9941,7 +9941,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_wlx",
@@ -9990,7 +9990,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_vi",
@@ -10042,7 +10042,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "lt_kl",
@@ -10091,7 +10091,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ee_67",
@@ -10142,7 +10142,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ee_67",
@@ -10192,7 +10192,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fr_04"
@@ -10239,7 +10239,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "md_ga",
@@ -10291,7 +10291,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "md_fa",
@@ -10340,7 +10340,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "al_10",
@@ -10391,7 +10391,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "al_06",
@@ -10444,7 +10444,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [],
                             "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
@@ -10489,7 +10489,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_ni",
@@ -10537,7 +10537,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_ni",
@@ -10587,7 +10587,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "be_vwv",
@@ -10637,7 +10637,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_05",
@@ -10689,7 +10689,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_04",
@@ -10740,7 +10740,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_04",
@@ -10793,7 +10793,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_06",
@@ -10842,7 +10842,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_08",
@@ -10890,7 +10890,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_06",
@@ -10940,7 +10940,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_05",
@@ -10990,7 +10990,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_05",
@@ -11039,7 +11039,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_04",
@@ -11090,7 +11090,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_16",
@@ -11139,7 +11139,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_17",
@@ -11190,7 +11190,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_10",
@@ -11240,7 +11240,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_10",
@@ -11289,7 +11289,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "cz_mo",
@@ -11340,7 +11340,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "pl_ld",
@@ -11391,7 +11391,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_bb",
@@ -11442,7 +11442,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "pl_kp",
@@ -11493,7 +11493,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_br",
@@ -11546,7 +11546,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "pl_ld",
@@ -11599,7 +11599,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "pl_kp",
@@ -11651,7 +11651,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_br",
@@ -11704,7 +11704,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "pl_lu",
@@ -11755,7 +11755,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "pl_kp",
@@ -11806,7 +11806,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "cz_mo",
@@ -11858,7 +11858,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "lt_ku",
@@ -11910,7 +11910,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "pl_ds",
@@ -11963,7 +11963,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "de_bb",
@@ -12014,7 +12014,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ba",
@@ -12064,7 +12064,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_le",
@@ -12114,7 +12114,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_cc",
@@ -12164,7 +12164,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_ba",
@@ -12214,7 +12214,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "es_cc",
@@ -12264,7 +12264,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ro_bc",
@@ -12317,7 +12317,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hu_bk",
@@ -12368,7 +12368,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ro_ag",
@@ -12417,7 +12417,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hu_hb",
@@ -12469,7 +12469,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_02",
@@ -12518,7 +12518,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_15",
@@ -12569,7 +12569,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_15",
@@ -12620,7 +12620,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ro_ag",
@@ -12673,7 +12673,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "md_fa",
@@ -12726,7 +12726,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "md_fa",
@@ -12779,7 +12779,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ro_ag",
@@ -12830,7 +12830,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hu_bk",
@@ -12882,7 +12882,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_02",
@@ -12935,7 +12935,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hr_14",
@@ -12985,7 +12985,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ba_x02",
@@ -13040,7 +13040,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_15",
@@ -13092,7 +13092,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ba_x07",
@@ -13143,7 +13143,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_kir",
@@ -13194,7 +13194,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_kl",
@@ -13242,7 +13242,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ore",
@@ -13292,7 +13292,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_krs",
@@ -13343,7 +13343,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_ho",
@@ -13397,7 +13397,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ge_ka",
@@ -13447,7 +13447,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_me",
@@ -13498,7 +13498,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "az_imi",
@@ -13550,7 +13550,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_kos",
@@ -13600,7 +13600,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ge_ab",
@@ -13651,7 +13651,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ge_ab",
@@ -13701,7 +13701,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ge_ab",
@@ -13751,7 +13751,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "lt_kl",
@@ -13801,7 +13801,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ark",
@@ -13856,7 +13856,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ast",
@@ -13907,7 +13907,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_bry",
@@ -13958,7 +13958,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ark",
@@ -14008,7 +14008,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_iva",
@@ -14059,7 +14059,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_02",
@@ -14114,7 +14114,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_bel",
@@ -14166,7 +14166,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ee_37",
@@ -14218,7 +14218,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_krs",
@@ -14270,7 +14270,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_cu",
@@ -14320,7 +14320,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_cu",
@@ -14371,7 +14371,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_klu",
@@ -14424,7 +14424,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_10",
@@ -14473,7 +14473,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ark",
@@ -14521,7 +14521,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_len",
@@ -14571,7 +14571,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_cu",
@@ -14625,7 +14625,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ba",
@@ -14674,7 +14674,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_bry",
@@ -14725,7 +14725,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ba",
@@ -14775,7 +14775,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_mo",
@@ -14826,7 +14826,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_vi",
@@ -14881,7 +14881,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_kda",
@@ -14934,7 +14934,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_lip",
@@ -14988,7 +14988,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ore",
@@ -15038,7 +15038,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_pnz",
@@ -15090,7 +15090,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_ma",
@@ -15143,7 +15143,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ce",
@@ -15196,7 +15196,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ba",
@@ -15250,7 +15250,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_lip",
@@ -15301,7 +15301,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_klu",
@@ -15352,7 +15352,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_mow",
@@ -15404,7 +15404,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ba",
@@ -15454,7 +15454,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_cu",
@@ -15506,7 +15506,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ast",
@@ -15557,7 +15557,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_iva",
@@ -15608,7 +15608,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ark",
@@ -15662,7 +15662,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_bel",
@@ -15716,7 +15716,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_iva",
@@ -15768,7 +15768,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_18",
@@ -15818,7 +15818,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "fi_10",
@@ -15868,7 +15868,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "se_t",
@@ -15916,7 +15916,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "se_g",
@@ -15966,7 +15966,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "se_e",
@@ -16016,7 +16016,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "se_e",
@@ -16064,7 +16064,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "se_g"
@@ -16111,7 +16111,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_06",
@@ -16162,7 +16162,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_04",
@@ -16213,7 +16213,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "se_c",
@@ -16265,7 +16265,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_04",
@@ -16316,7 +16316,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "se_c",
@@ -16367,7 +16367,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "se_ac",
@@ -16416,7 +16416,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "no_04",
@@ -16470,7 +16470,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_3",
@@ -16521,7 +16521,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "cz_jc",
@@ -16574,7 +16574,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "at_3",
@@ -16626,7 +16626,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hu_bz",
@@ -16677,7 +16677,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_bo",
@@ -16725,7 +16725,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_33",
@@ -16774,7 +16774,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_26",
@@ -16826,7 +16826,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "am_gr",
@@ -16879,7 +16879,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_14",
@@ -16930,7 +16930,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_32",
@@ -16980,7 +16980,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_16",
@@ -17031,7 +17031,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_04",
@@ -17083,7 +17083,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_06",
@@ -17134,7 +17134,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_10",
@@ -17185,7 +17185,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_13",
@@ -17236,7 +17236,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_13",
@@ -17287,7 +17287,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_23",
@@ -17338,7 +17338,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_04",
@@ -17390,7 +17390,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_03",
@@ -17442,7 +17442,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_24",
@@ -17493,7 +17493,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_03",
@@ -17543,7 +17543,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_01",
@@ -17593,7 +17593,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_14",
@@ -17642,7 +17642,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_10",
@@ -17691,7 +17691,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "am_lo",
@@ -17742,7 +17742,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_06",
@@ -17793,7 +17793,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_01",
@@ -17846,7 +17846,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_03",
@@ -17900,7 +17900,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_03",
@@ -17951,7 +17951,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_21",
@@ -18003,7 +18003,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_03",
@@ -18054,7 +18054,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_01",
@@ -18105,7 +18105,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_13",
@@ -18155,7 +18155,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_03",
@@ -18206,7 +18206,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_37",
@@ -18255,7 +18255,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_24",
@@ -18308,7 +18308,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "bg_02",
@@ -18360,7 +18360,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_28",
@@ -18410,7 +18410,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_21",
@@ -18460,7 +18460,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_04",
@@ -18509,7 +18509,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_37",
@@ -18561,7 +18561,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "tr_06",
@@ -18612,7 +18612,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "md_fa",
@@ -18666,7 +18666,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_br",
@@ -18716,7 +18716,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_bel",
@@ -18767,7 +18767,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_14",
@@ -18820,7 +18820,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_ros",
@@ -18871,7 +18871,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_ho",
@@ -18922,7 +18922,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "hu_bz",
@@ -18975,7 +18975,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_12",
@@ -19024,7 +19024,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "md_fa",
@@ -19078,7 +19078,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_ho",
@@ -19130,7 +19130,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_05",
@@ -19182,7 +19182,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_65"
@@ -19229,7 +19229,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "pl_lu",
@@ -19282,7 +19282,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_12",
@@ -19332,7 +19332,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "md_fa",
@@ -19385,7 +19385,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_12",
@@ -19438,7 +19438,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_br",
@@ -19491,7 +19491,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_bel",
@@ -19543,7 +19543,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_26",
@@ -19593,7 +19593,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ru_bel",
@@ -19645,7 +19645,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_12",
@@ -19695,7 +19695,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_05",
@@ -19746,7 +19746,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "ua_05",
@@ -19796,7 +19796,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "by_ho",
@@ -19847,7 +19847,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "it_rm"
@@ -19894,7 +19894,7 @@
                     "Values": {
                         "neighbors": {
                             "DisplayName": "Neighbors",
-                            "Type": "list<ref(province)>",
+                            "Type": "list[ref(province)]",
                             "Formula": "prev.base",
                             "calculated_value": [
                                 "al_10",

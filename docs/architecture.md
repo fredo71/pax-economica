@@ -183,7 +183,7 @@ The only stage designed in detail here. Later stages get their section when reac
 | Layer | Type | Role |
 |---|---|---|
 | Core | `Diagnostics` | the three tiers, with a tick number per entry |
-| Core | `DeclaredType` | §3 type language: `int`, `float`, `bool`, `string`, `ref(kind)`, `enum(name)`, `list<T>`, `map<K,V>`. the type carries its own target, so nothing else declares shape |
+| Core | `DeclaredType` | §3 type language: `int`, `float`, `bool`, `string`, `ref(kind)`, `enum(name)`, `list[T]`, `map<K,V>`. the type carries its own target, so nothing else declares shape |
 | Core | `Value` | a runtime figure. every accessor answers for every kind (§1) |
 | Expressions | `Lexer`, `Parser`, `SyntaxNode` | §2 grammar, precedence climbing |
 | Expressions | `Evaluator` | walks a syntax tree against a context. reads, never writes |

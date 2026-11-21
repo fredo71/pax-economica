@@ -29,7 +29,9 @@ Order-independence is a property the implementation has to preserve, not merely 
 
 ## 2. Expressions
 
-**An expression is a Python expression**: Python's syntax, Python's meaning and Python's operator precedence. The AI writes these, and an expression a model writes from habit must mean what it expects. Two things have no Python equivalent and are the only syntax to learn: `@Kind` (Roots and sets, below) and `prev.base` / `prev.effective` (§4).
+**An expression is written in Python.** Every expression this language accepts is valid Python syntax, with Python's operator precedence, so a model writes it from habit. It does not always give Python's result: where Python would raise or is loose, the rules below differ (strict types, saturating division, clamped indexing, template figures). `prev.base` / `prev.effective` (§4) are valid Python with a meaning of their own. One exception remains: `@Kind` (Roots and sets, below) is not valid Python syntax, and its spelling is still to be settled.
+
+**Types are spelt the Python way**, the same in a value's declared `Type` and inside a formula: `list[ref(province)]`, never a second spelling for the same thing.
 
 One closed function set. Formulas, conditions, hooks and validity checks all draw on it, and nothing outside it exists.
 
@@ -177,13 +179,13 @@ ENGINE
 <expression> for <name> in <set> [if <condition>]
 ```
 
-Four things may fill the `<set>` position: a root, a qualified root (`p.entities`), a tag gather (`<holder>.get(tag)`), and a stored `list<T>` or `map<K,V>` (§3).
+Four things may fill the `<set>` position: a root, a qualified root (`p.entities`), a tag gather (`<holder>.get(tag)`), and a stored `list[T]` or `map<K,V>` (§3).
 
 `for` binds each element of the set to `<name>` for the rest of the comprehension; `if` keeps the elements where the condition holds; the leading expression turns each one into a result. A map is read the Python way: `.items()` gives key and figure, `.keys()` and `.values()` one side each.
 
 ```
 sum(p.gdp for p in provinces if p.owner == @Actor)
-len([e for e in @Entity.location.entities if e.owner != @Entity.owner])
+len(list[ref(entity)](e for e in @Entity.location.entities if e.owner != @Entity.owner))
 avg(e.morale for e in entities if e.type == "field_army")
 ```
 
@@ -196,14 +198,16 @@ sum(sum(e.cost for e in p.entities if e.owner == p.owner)
 
 `len` accepts a set of holders or a set of numbers. `sum`, `avg`, `min` and `max` require numbers; `sum(provinces)` is a load error, and so is `sum` over a map, which would have to guess between keys and values — pick a side, `sum(@Actor.trust.values())`. `len` over a map is unambiguous and legal. `any` and `all` take conditions, as in Python.
 
-**Choosing an element.** `max(xs, key=lambda p: <expression>)` returns the *element* with the highest figure, not the figure; `min` the lowest. Ties go to the lowest id. An empty set gives `None`.
+**Choosing an element.** `max(xs, key=lambda p: <expression>)` returns the *element* with the highest figure, not the figure; `min` the lowest. Ties go to the lowest id. An empty list gives the default of its element type (§3).
 
 ```
 max(@Entity.location.institution_geography.neighbors, key=lambda p: p.institution_economy_province.gdp)
-choice([p for p in @Entity.location.institution_geography.neighbors if p.owner == @Entity.owner])
+choice(list[ref(province)](p for p in @Entity.location.institution_geography.neighbors if p.owner == @Entity.owner))
 ```
 
-**Lists can be indexed.** `xs[i]` counts from 0, and a negative `i` counts from the end, as in Python. An index past either end is clamped to the first or last element and logged; an empty list gives `None`.
+**A list is created with its type.** Python's own spelling: `list[float]([0.5, 1])`, `list[ref(province)]([provinces.be_wlx])`, and `list[float]()` for an empty one. A bare `[a, b]` is allowed only as the argument of `list[T](...)`, and a comprehension that builds a list is written the same way: `list[ref(province)](p for p in xs if ...)`. Every item must be exactly `T`. So every list knows what it holds, empty or not — read from the document it has its declared `Type`, written in a formula it has the `T` in brackets. A generator passed straight to a reducer, `sum(p.gdp for p in xs)`, builds no list and needs no type.
+
+**Lists can be indexed.** `xs[i]` counts from 0, and a negative `i` counts from the end, as in Python; a fractional `i` is truncated toward zero. An index past either end is clamped to the first or last element and logged; an empty list gives the default of its element type (§3) and logs.
 
 **Every set comes out sorted by id**, so indexing, `choice` and `key=` ties give the same answer on every run. List concatenation (§3) composes modifier contributions in the order of the modifier instances' ids, for the same reason: position is observable, so every order must be fixed.
 
@@ -243,7 +247,7 @@ ENGINE
 <holder>.get(<tag>)
 ```
 
-`get` walks everything reachable from its target, however deep and through however many kinds of holder, and returns the figure of every value carrying that tag, as a `list<T>` where `T` is the tag's declared type (§7.5). Matching is by declared tag only, never by a value's own name — a value called `cost` that carries no `cost` tag is invisible to it, and a value called anything else that does carry the tag is found. This is what lets a new unit type join an existing sum by declaring one tag, with the formula that reads it — `sum(@Actor.get(cost))` — never edited and never aware the new type exists.
+`get` walks everything reachable from its target, however deep and through however many kinds of holder, and returns the figure of every value carrying that tag, as a `list[T]` where `T` is the tag's declared type (§7.5). Matching is by declared tag only, never by a value's own name — a value called `cost` that carries no `cost` tag is invisible to it, and a value called anything else that does carry the tag is found. This is what lets a new unit type join an existing sum by declaring one tag, with the formula that reads it — `sum(@Actor.get(cost))` — never edited and never aware the new type exists.
 
 **Three spellings, two meanings**, mirroring the reference suffixes of §4 so there is one rule to learn rather than two:
 
@@ -259,7 +263,7 @@ ENGINE
 
 **The walk emits in canonical order**, sorted by `(holder_id, value_path)`. Lists can be indexed, so this order is observable and is a correctness rule: the same tag on the same tick must yield the same list on every run, or indexing it gives a different answer, save files churn, and the document rendered to the AI differs for identical state.
 
-Because the result is an ordinary `list<T>`, it can be stored, passed and reduced like any other. A tag whose own type is a list gives `list<list<T>>` — awkward but legal, and `flatten` is exactly the tool for it.
+Because the result is an ordinary `list[T]`, it can be stored, passed and reduced like any other. A tag whose own type is a list gives `list[list[T]]` — awkward but legal, and `flatten` is exactly the tool for it.
 
 A single `get` call already returns a flat list; there is nothing nested yet to flatten. `flatten` earns its place once a set-valued expression is used *inside* a comprehension, which produces one set per bound element:
 
@@ -330,14 +334,14 @@ ENGINE
 
 int    float    bool    string
 ref(<kind>)              enum(<name>)
-list<T>                  map<K, V>
+list[T]                  map<K, V>
 ```
 
-**The type carries its own target.** `ref(actor)`, `enum(diplomatic_state)`, `list<ref(province)>`, `map<ref(actor), float>`. There is no separate `references` field, because a map has two positions that might be refs and one field cannot describe both — and because §11.1's parameters rest on a path implying the shape of what belongs at it, which a self-describing type can answer alone.
+**The type carries its own target.** `ref(actor)`, `enum(diplomatic_state)`, `list[ref(province)]`, `map<ref(actor), float>`. There is no separate `references` field, because a map has two positions that might be refs and one field cannot describe both — and because §11.1's parameters rest on a path implying the shape of what belongs at it, which a self-describing type can answer alone.
 
 `int` and `float` are both numeric; §2 covers how they interact, which is that they do not — every expression evaluates in float and the declared type coerces on store.
 
-`list<T>` and `map<K,V>` nest freely. A map's key may be any scalar type.
+`list[T]` and `map<K,V>` nest freely. A map's key may be any scalar type.
 
 ### Defaults
 
@@ -346,15 +350,15 @@ Defaults come from the type, not the declaration.
 | type | default |
 |---|---|
 | `int`, `float` | 0 |
-| `bool` | `False`, which counts as 0 in arithmetic |
+| `bool` | `False` |
 | `enum(<name>)` | first option declared for that enum |
-| `ref(<kind>)` | null |
-| `list<T>`, `map<K,V>` | empty |
+| `ref(province)` | `nowhere`: an id naming no province, which carries no institution, so every value read on it gives its template's figure. Other refs are still to be settled |
+| `list[T]`, `map<K,V>` | empty |
 | `string` | `""` |
 
 **Reading a value a holder does not carry returns its template's figure** (§7.3): the `calculated_value` the template declares, chosen by the scenario, never a default the engine invents. Not an error, halts nothing. Reading a value no template declares is a load error. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer and no destruction has to invalidate anything.
 
-Reducers **skip** elements of a `list<ref(…)>` that no longer resolve, rather than counting them as present zeroes. §6's aggregation rule gives the reason: a zero and an absence are different facts, and a dangling id is an absence.
+Reducers **skip** elements of a `list[ref(…)]` that no longer resolve, rather than counting them as present zeroes. §6's aggregation rule gives the reason: a zero and an absence are different facts, and a dangling id is an absence.
 
 This is a deliberate softening: the AI declares values during play and will mistype references, and an engine that errors on every one of them cannot let the AI author anything. The defence against a mechanic quietly half-working for forty ticks is the registry (§7.2), not a hard failure at read time.
 
@@ -588,7 +592,7 @@ Total and order-independent. It also produces the right semantics for contested 
 ```
 ENGINE
 
-list<T>          concatenation. Lists concatenate only with lists;
+list[T]          concatenation. Lists concatenate only with lists;
                  list + scalar is a load error.
 
 map<K,V>         merge. Writes to different keys commute like set union.
@@ -612,7 +616,7 @@ Everything that carries values is one of these. The engine knows no others.
 
 `owner` is never null. Unowned territory belongs to an actor named `empty`, which is prompted to take no action, so no aggregation anywhere needs null handling. **The loader creates `empty` rather than requiring a scenario to declare it**, since the alternative is a null `owner`, which this sentence says never happens and nothing downstream handles.
 
-**Adjacency is not part of a province.** A scenario that wants borders declares them like any other value, for instance a `list<ref(province)>` named `neighbors` in an institution of its choosing. The engine never reads it; only the scenario's own formulas and `valid` expressions do. A scenario without borders simply declares none, and one that wants them to change in play — a bridge built, a pass closed — writes the value under whatever permission it declares.
+**Adjacency is not part of a province.** A scenario that wants borders declares them like any other value, for instance a `list[ref(province)]` named `neighbors` in an institution of its choosing. The engine never reads it; only the scenario's own formulas and `valid` expressions do. A scenario without borders simply declares none, and one that wants them to change in play — a bridge built, a pass closed — writes the value under whatever permission it declares.
 
 A province holds the set of entities located on it, reachable as `p.entities`.
 
