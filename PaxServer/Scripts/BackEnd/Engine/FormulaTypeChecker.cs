@@ -114,13 +114,14 @@ public static class FormulaTypeChecker
         if (node is IndexNode index) return FindIndexType(index, scope, problems);
         if (node is ListNode) return AddProblem(problems, scope.Value, node, "a list is written with its type: list[float]([1, 2]), or list[float]() when empty");
         if (node is ComprehensionNode) return AddProblem(problems, scope.Value, node, "a comprehension is written inside list[T](...) or a reducer: list[float](x for x in xs), sum(x for x in xs)");
+        if (node is LambdaNode) return AddProblem(problems, scope.Value, node, "a lambda is only written as the key= of min or max");
         return AddProblem(problems, scope.Value, node, "this is not supported yet");
     }
 
     static FormulaType? FindCallType(CallNode call, TypeScope scope, List<string> problems)
     {
         bool hasNamedArguments = call.NamedArguments.Count > 0;
-        if (hasNamedArguments) return AddProblem(problems, scope.Value, call, "named arguments are not supported yet");
+        if (hasNamedArguments) return FindChooserType(call, scope, problems);
         if (FormulaNames.IsTypedListCall(call)) return FindTypedListType(call, scope, problems);
         if (call.Function is not NameNode function) return AddProblem(problems, scope.Value, call, "only list[T](...) and the built-in functions can be called yet");
 
@@ -130,6 +131,32 @@ public static class FormulaTypeChecker
         if (FormulaNames.NumberReducers.Contains(function.Name)) return FindReducerType(call, function.Name, new NumberType(), scope, problems);
         if (FormulaNames.BooleanReducers.Contains(function.Name)) return FindReducerType(call, function.Name, new BooleanType(), scope, problems);
         return AddProblem(problems, scope.Value, call, $"{function.Name} is not a function that is supported yet");
+    }
+
+    // max(xs, key=lambda p: e) gives the item of xs whose e is highest, min the lowest: the item, not the figure.
+    // xs must be a list, not a bare comprehension, so that an empty one still knows its element type's default
+    static FormulaType? FindChooserType(CallNode call, TypeScope scope, List<string> problems)
+    {
+        bool isChooser = call.Function is NameNode { Name: FormulaNames.MinimumFunction or FormulaNames.MaximumFunction };
+        bool hasOnlyKey = call.NamedArguments.Count == 1 && call.NamedArguments.ContainsKey(FormulaNames.KeyArgument);
+        if (!isChooser || !hasOnlyKey) return AddProblem(problems, scope.Value, call, "only min and max take a named argument, and only key=");
+        bool hasOneList = call.Arguments.Count == 1;
+        if (!hasOneList) return AddProblem(problems, scope.Value, call, "min and max with key= take one list");
+
+        SyntaxNode key = call.NamedArguments[FormulaNames.KeyArgument];
+        if (key is not LambdaNode lambda) return AddProblem(problems, scope.Value, key, "key= takes a lambda: key=lambda p: ...");
+        if (FormulaNames.IsReservedName(lambda.ParameterName)) return AddProblem(problems, scope.Value, lambda, $"{lambda.ParameterName} already means something, so it cannot name each item");
+
+        SyntaxNode source = call.Arguments[0];
+        if (source is ComprehensionNode) return AddProblem(problems, scope.Value, source, "write the list with its type, list[T](... for ...), so an empty one still knows its default");
+        FormulaType? sourceType = FindNodeType(source, scope, problems);
+        if (sourceType == null) return null;
+        if (sourceType is not ListType list) return AddProblem(problems, scope.Value, source, $"min and max with key= need a list, found {Describe(sourceType)}");
+
+        TypeScope inside = scope.WithLocal(lambda.ParameterName, list.Element);
+        FormulaType? keyType = FindNodeType(lambda.Body, inside, problems);
+        CheckNumeric(keyType, "the key", lambda.Body, inside, problems);
+        return list.Element;
     }
 
     // list[T](), list[T]([a, b]) or list[T](e for x in xs): every item must be exactly T

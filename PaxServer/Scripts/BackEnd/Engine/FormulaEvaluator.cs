@@ -34,12 +34,48 @@ public static class FormulaEvaluator
     {
         if (FormulaNames.IsTypedListCall(call)) return EvaluateTypedList(call, scope);
         if (call.Function is not NameNode function) throw DescribeTypeCheckBug(call, scope.Value, "only list[T](...) and the built-in functions can be called yet");
+        bool hasKey = call.NamedArguments.ContainsKey(FormulaNames.KeyArgument);
+        if (hasKey) return EvaluateChooser(call, function.Name, scope);
 
         List<Result> items = ReadItems(call.Arguments[0], scope);
         if (function.Name == FormulaNames.LengthFunction) return new NumberResult(items.Count);
         if (FormulaNames.NumberReducers.Contains(function.Name)) return new NumberResult(ReduceNumbers(function.Name, items));
         if (FormulaNames.BooleanReducers.Contains(function.Name)) return new BooleanResult(ReduceBooleans(function.Name, items));
         throw DescribeTypeCheckBug(call, scope.Value, $"{function.Name} is not a function that is supported yet");
+    }
+
+    // max(xs, key=lambda p: e): the item whose e is highest (min: lowest). a tie keeps the earliest item, which in a list
+    // sorted by id is the lowest id (§2). an empty list gives its element type's default, and logs
+    static Result EvaluateChooser(CallNode call, string chooser, EvaluationScope scope)
+    {
+        LambdaNode key = (LambdaNode)call.NamedArguments[FormulaNames.KeyArgument];
+        ListResult list = ReadAsList(EvaluateNode(call.Arguments[0], scope));
+        bool isEmpty = list.Items.Count == 0;
+        if (isEmpty)
+        {
+            PrintNotice(call, scope.Value, $"{chooser} of an empty list, so it gives the default");
+            return FindDefault(list.Element);
+        }
+
+        bool wantsHighest = chooser == FormulaNames.MaximumFunction;
+        Result chosen = list.Items[0];
+        double chosenFigure = ReadKey(key, chosen, scope);
+        foreach (Result item in list.Items.Skip(1))
+        {
+            double figure = ReadKey(key, item, scope);
+            bool isBetter = wantsHighest ? figure > chosenFigure : figure < chosenFigure;
+            if (!isBetter) continue;
+            chosen = item;
+            chosenFigure = figure;
+        }
+        return chosen;
+    }
+
+    // the lambda's body, with its parameter holding the item
+    static double ReadKey(LambdaNode key, Result item, EvaluationScope scope)
+    {
+        EvaluationScope inside = scope.WithLocal(key.ParameterName, item);
+        return ReadAsNumber(EvaluateNode(key.Body, inside));
     }
 
     // list[T](), list[T]([a, b]) or list[T](e for x in xs): the list carries T, so it knows its default even when empty

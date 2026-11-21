@@ -18,6 +18,9 @@ public static class FormulaNames
     public static readonly HashSet<string> NumberReducers = [SumFunction, AverageFunction, MinimumFunction, MaximumFunction];
     public static readonly HashSet<string> BooleanReducers = [AnyFunction, AllFunction];
 
+    // the one named argument: max(xs, key=lambda p: ...) chooses an item of xs
+    public const string KeyArgument = "key";
+
     // a name a comprehension or a lambda may not give its item, since it would hide what the name already means
     static readonly HashSet<string> ReservedNames =
     [
