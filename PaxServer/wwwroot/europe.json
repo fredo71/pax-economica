@@ -1,5 +1,6 @@
 {
     "Turn": 0,
+    "Seed": 1,
     "Institution": {
         "institution_economy_province": {
             "DisplayName": "Economy",
@@ -238,9 +239,9 @@
                     "Location": {
                         "DisplayName": "Location",
                         "Type": "ref(province)",
-                        "Formula": "max(prev.base.institution_geography.neighbors, key=lambda p: p.institution_economy_province.gdp) if len(prev.base.institution_geography.neighbors) > 0 else prev.base",
+                        "Formula": "choice(prev.base.institution_geography.neighbors) if len(prev.base.institution_geography.neighbors) > 0 else prev.base",
                         "calculated_value": "be_vwv",
-                        "Description": "walks each turn to its province's richest neighbour, and stays put where there is none."
+                        "Description": "walks each turn to one of its province's neighbours, picked at random, and stays put where there is none."
                     },
                     "Institution": {
                         "institution_army": {

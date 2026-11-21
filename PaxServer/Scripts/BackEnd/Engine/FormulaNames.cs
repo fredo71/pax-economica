@@ -26,6 +26,13 @@ public static class FormulaNames
     public const string ClampFunction = "clamp";
     public static readonly HashSet<string> NumberFunctions = [AbsoluteFunction, SignFunction, RoundFunction, IntegerFunction, ClampFunction];
 
+    // chance (§2), Python's names and meanings: random() in [0, 1), uniform(a, b), randint(a, b), choice(xs)
+    public const string RandomFunction = "random";
+    public const string UniformFunction = "uniform";
+    public const string RandomIntegerFunction = "randint";
+    public const string ChoiceFunction = "choice";
+    public static readonly HashSet<string> ChanceFunctions = [RandomFunction, UniformFunction, RandomIntegerFunction, ChoiceFunction];
+
     // min(a, b) compares numbers; min(xs) reduces a list
     public static bool IsNumberFunctionCall(CallNode call)
     {
@@ -44,6 +51,7 @@ public static class FormulaNames
         GameState.ProvincesPathRoot, GameState.ActorsPathRoot, GameState.EntitiesPathRoot, GameState.WorldPathRoot, PreviousName, ListTypeName,
         LengthFunction, SumFunction, AverageFunction, MinimumFunction, MaximumFunction, AnyFunction, AllFunction,
         AbsoluteFunction, SignFunction, RoundFunction, IntegerFunction, ClampFunction,
+        RandomFunction, UniformFunction, RandomIntegerFunction, ChoiceFunction,
     ];
 
     public static bool IsReservedName(string name)

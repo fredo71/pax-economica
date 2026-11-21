@@ -8,6 +8,7 @@ using static GameStateChecks;
 public class GameState
 {
     public int Turn { get; private set; }
+    public int Seed { get; }                                                // every draw of chance is a function of it (engineSpec.md §2 Chance)
     // the schema every institution follows (engineSpec.md §7.3): one per institution, used on any holder.
     // never ticked: a template only says what an instance may carry, and what it reads as when absent
     [JsonPropertyName("Institution")]
@@ -18,10 +19,11 @@ public class GameState
     public World World { get; }
 
     [JsonConstructor]
-    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world)
+    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world, int seed = 0)
     {
         Require(IsNotNegative(turn), $"turn cannot be negative, not {turn}");
         Turn = turn;
+        Seed = seed;
         Templates = templates ?? [];
         Actors = actors;
         Provinces = provinces;

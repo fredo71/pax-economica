@@ -36,6 +36,7 @@ public static class FormulaEvaluator
         if (FormulaNames.IsTypedListCall(call)) return EvaluateTypedList(call, scope);
         if (FormulaNames.IsNumberFunctionCall(call)) return EvaluateNumberFunction(call, ((NameNode)call.Function).Name, scope);
         if (call.Function is not NameNode function) throw DescribeTypeCheckBug(call, scope.Value, "only list[T](...) and the built-in functions can be called yet");
+        if (FormulaNames.ChanceFunctions.Contains(function.Name)) return EvaluateChance(call, function.Name, scope);
         bool hasKey = call.NamedArguments.ContainsKey(FormulaNames.KeyArgument);
         if (hasKey) return EvaluateChooser(call, function.Name, scope);
 
@@ -44,6 +45,37 @@ public static class FormulaEvaluator
         if (FormulaNames.NumberReducers.Contains(function.Name)) return new NumberResult(ReduceNumbers(function.Name, items));
         if (FormulaNames.BooleanReducers.Contains(function.Name)) return new BooleanResult(ReduceBooleans(function.Name, items));
         throw DescribeTypeCheckBug(call, scope.Value, $"{function.Name} is not a function that is supported yet");
+    }
+
+    // §2 Chance: total on every input. uniform(5, 5) is 5; reversed bounds give a rather than failing; randint includes
+    // both ends; choice of an empty list gives its element type's default, and logs
+    static Result EvaluateChance(CallNode call, string function, EvaluationScope scope)
+    {
+        double draw = FormulaChance.Draw(scope.GameState.Seed, scope.Value.Path, scope.GameState.Turn, call.Position, scope.Locals);
+        if (function == FormulaNames.RandomFunction) return new NumberResult(draw);
+        if (function == FormulaNames.ChoiceFunction) return Choose(call, draw, scope);
+
+        double low = ReadAsNumber(EvaluateNode(call.Arguments[0], scope));
+        double high = ReadAsNumber(EvaluateNode(call.Arguments[1], scope));
+        bool isReversed = low > high;
+        if (isReversed) return new NumberResult(low);
+        if (function == FormulaNames.UniformFunction) return new NumberResult(low + (high - low) * draw);
+        if (function == FormulaNames.RandomIntegerFunction) return new NumberResult(low + Math.Floor(draw * (high - low + 1)));
+        throw DescribeTypeCheckBug(call, scope.Value, $"{function} is a chance function with no evaluation yet");
+    }
+
+    // each item equally likely
+    static Result Choose(CallNode call, double draw, EvaluationScope scope)
+    {
+        ListResult list = ReadAsList(EvaluateNode(call.Arguments[0], scope));
+        bool isEmpty = list.Items.Count == 0;
+        if (isEmpty)
+        {
+            PrintNotice(call, scope.Value, "choice of an empty list, so it gives the default");
+            return FindDefault(list.Element);
+        }
+        int itemIndex = (int)Math.Floor(draw * list.Items.Count);
+        return list.Items[itemIndex];
     }
 
     // §2: int(x) drops the fraction toward zero and round(x) rounds half to even, both as in Python. clamp with its

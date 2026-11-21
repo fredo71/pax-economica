@@ -128,6 +128,7 @@ public static class FormulaTypeChecker
         if (FormulaNames.IsTypedListCall(call)) return FindTypedListType(call, scope, problems);
         if (FormulaNames.IsNumberFunctionCall(call)) return FindNumberFunctionType(call, ((NameNode)call.Function).Name, scope, problems);
         if (call.Function is not NameNode function) return AddProblem(problems, scope.Value, call, "only list[T](...) and the built-in functions can be called yet");
+        if (FormulaNames.ChanceFunctions.Contains(function.Name)) return FindChanceType(call, function.Name, scope, problems);
 
         bool hasOneArgument = call.Arguments.Count == 1;
         if (!hasOneArgument) return AddProblem(problems, scope.Value, call, $"{function.Name} takes one list, or a comprehension");
@@ -197,6 +198,45 @@ public static class FormulaTypeChecker
     {
         FindItemType(call.Arguments[0], FormulaNames.LengthFunction, scope, problems);
         return new IntegerType();
+    }
+
+    // random() gives a float, uniform(a, b) a float, randint(a, b) an int, choice(xs) an item of xs. choice needs a typed
+    // list rather than a bare comprehension, so that an empty one still knows its default (as min and max with key= do)
+    static FormulaType? FindChanceType(CallNode call, string function, TypeScope scope, List<string> problems)
+    {
+        if (function == FormulaNames.RandomFunction)
+        {
+            bool hasNoArgument = call.Arguments.Count == 0;
+            if (!hasNoArgument) return AddProblem(problems, scope.Value, call, "random() takes nothing");
+            return new FloatType();
+        }
+
+        if (function == FormulaNames.ChoiceFunction)
+        {
+            bool hasOneList = call.Arguments.Count == 1;
+            if (!hasOneList) return AddProblem(problems, scope.Value, call, "choice takes one list");
+            SyntaxNode source = call.Arguments[0];
+            if (source is ComprehensionNode) return AddProblem(problems, scope.Value, source, "write the list with its type, list[T](... for ...), so an empty one still knows its default");
+            FormulaType? sourceType = FindNodeType(source, scope, problems);
+            if (sourceType == null) return null;
+            if (sourceType is not ListType list) return AddProblem(problems, scope.Value, source, $"choice needs a list, found {Describe(sourceType)}");
+            return list.Element;
+        }
+
+        bool hasTwoBounds = call.Arguments.Count == 2;
+        if (!hasTwoBounds) return AddProblem(problems, scope.Value, call, $"{function} takes two numbers: {function}(a, b)");
+        FormulaType? low = FindNodeType(call.Arguments[0], scope, problems);
+        FormulaType? high = FindNodeType(call.Arguments[1], scope, problems);
+        bool isInteger = function == FormulaNames.RandomIntegerFunction;
+        if (isInteger)
+        {
+            CheckInteger(low, "the lower bound of randint", call.Arguments[0], scope, problems);
+            CheckInteger(high, "the upper bound of randint", call.Arguments[1], scope, problems);
+            return new IntegerType();
+        }
+        CheckNumeric(low, "the lower bound of uniform", call.Arguments[0], scope, problems);
+        CheckNumeric(high, "the upper bound of uniform", call.Arguments[1], scope, problems);
+        return new FloatType();
     }
 
     // abs, sign, round, int, clamp, and min / max of two numbers or more (§2 selection). round, int and sign give an int;
