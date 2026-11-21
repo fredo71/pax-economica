@@ -5,6 +5,9 @@ import * as z from "zod";
 const mapFileLabel = "map file";
 const gameStateFileLabel = "game state";
 
+// the location of something that stands nowhere: an id naming no province, with no outline (GameState.NowhereId)
+export const nowhereId = "nowhere";
+
 // ---- schemas: the outline of each piece on its own ----
 
 const nonEmptyText = z.string().min(1);
@@ -168,7 +171,7 @@ function findUnknownEntityLocations(gameState: GameState): string[] {
   for (const [tag, actor] of Object.entries(gameState.Actor)) {
     for (const [id, entity] of Object.entries(actor.Entity)) {
       const locationId: string = entity.location.calculated_value;
-      const locationExists = Object.hasOwn(gameState.provinces, locationId);
+      const locationExists = locationId === nowhereId || Object.hasOwn(gameState.provinces, locationId);
       if (!locationExists) problems.push(`entity ${id} of ${tag} stands in ${locationId}, which is not a province`);
     }
   }

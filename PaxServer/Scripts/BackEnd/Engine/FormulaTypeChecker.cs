@@ -74,6 +74,32 @@ public static class FormulaTypeChecker
         return new ListType(element);
     }
 
+    // the T in list[T](...), read from the tree: it is spelt back as text, then read like a declared Type,
+    // so a type has one spelling in the document and in formulas. null when it is not a type
+    public static FormulaType? ReadWrittenType(SyntaxNode typePart)
+    {
+        string? spelling = SpellType(typePart);
+        if (spelling == null) return null;
+        return ReadDeclaredType(spelling);
+    }
+
+    // float, ref(province), list[ref(province)]. null for anything that cannot be part of a type
+    static string? SpellType(SyntaxNode typePart)
+    {
+        if (typePart is NameNode name) return name.Name;
+        if (typePart is CallNode { Function: NameNode function, Arguments.Count: 1, NamedArguments.Count: 0 } call)
+        {
+            string? argument = SpellType(call.Arguments[0]);
+            return argument == null ? null : $"{function.Name}({argument})";
+        }
+        if (typePart is IndexNode { Target: NameNode container } index)
+        {
+            string? inside = SpellType(index.Index);
+            return inside == null ? null : $"{container.Name}[{inside}]";
+        }
+        return null;
+    }
+
     static FormulaType? FindNodeType(SyntaxNode node, GameState gameState, Value value, List<string> problems)
     {
         if (node is NumberNode) return new NumberType();
@@ -83,7 +109,61 @@ public static class FormulaTypeChecker
         if (node is BinaryNode binary) return FindBinaryType(binary, gameState, value, problems);
         if (node is ComparisonNode comparison) return FindComparisonType(comparison, gameState, value, problems);
         if (node is ConditionalNode conditional) return FindConditionalType(conditional, gameState, value, problems);
+        if (node is CallNode call) return FindCallType(call, gameState, value, problems);
+        if (node is IndexNode index) return FindIndexType(index, gameState, value, problems);
+        if (node is ListNode) return AddProblem(problems, value, node, "a list is written with its type: list[float]([1, 2]), or list[float]() when empty");
         return AddProblem(problems, value, node, "this is not supported yet");
+    }
+
+    static FormulaType? FindCallType(CallNode call, GameState gameState, Value value, List<string> problems)
+    {
+        bool hasNamedArguments = call.NamedArguments.Count > 0;
+        if (hasNamedArguments) return AddProblem(problems, value, call, "named arguments are not supported yet");
+        if (FormulaNames.IsTypedListCall(call)) return FindTypedListType(call, gameState, value, problems);
+        bool isLength = call.Function is NameNode { Name: FormulaNames.LengthFunction };
+        if (isLength) return FindLengthType(call, gameState, value, problems);
+        return AddProblem(problems, value, call, "only list[T](...) and len(...) can be called yet");
+    }
+
+    // list[T]() or list[T]([a, b]): every item must be exactly T
+    static FormulaType? FindTypedListType(CallNode call, GameState gameState, Value value, List<string> problems)
+    {
+        SyntaxNode typePart = ((IndexNode)call.Function).Index;
+        FormulaType? element = ReadWrittenType(typePart);
+        if (element == null) return AddProblem(problems, value, typePart, "this is not a type that is supported yet");
+        bool isEmpty = call.Arguments.Count == 0;
+        if (isEmpty) return new ListType(element);
+
+        bool isOneWrittenList = call.Arguments.Count == 1 && call.Arguments[0] is ListNode;
+        if (!isOneWrittenList) return AddProblem(problems, value, call, "list[T](...) takes nothing, or one list written [a, b]");
+        foreach (SyntaxNode item in ((ListNode)call.Arguments[0]).Items)
+        {
+            FormulaType? itemType = FindNodeType(item, gameState, value, problems);
+            bool isWrongType = itemType != null && itemType != element;
+            if (isWrongType) AddProblem(problems, value, item, $"an item of this list must be {Describe(element)}, found {Describe(itemType)}");
+        }
+        return new ListType(element);
+    }
+
+    static FormulaType? FindLengthType(CallNode call, GameState gameState, Value value, List<string> problems)
+    {
+        bool hasOneArgument = call.Arguments.Count == 1;
+        if (!hasOneArgument) return AddProblem(problems, value, call, "len takes one list");
+        FormulaType? argument = FindNodeType(call.Arguments[0], gameState, value, problems);
+        bool isWrongType = argument != null && argument is not ListType;
+        if (isWrongType) AddProblem(problems, value, call.Arguments[0], $"len needs a list, found {Describe(argument)}");
+        return new NumberType();
+    }
+
+    // xs[i] gives what the list holds
+    static FormulaType? FindIndexType(IndexNode index, GameState gameState, Value value, List<string> problems)
+    {
+        FormulaType? target = FindNodeType(index.Target, gameState, value, problems);
+        FormulaType? position = FindNodeType(index.Index, gameState, value, problems);
+        CheckNumeric(position, "an index", index.Index, value, problems);
+        if (target == null) return null;
+        if (target is not ListType list) return AddProblem(problems, value, index.Target, $"only a list can be indexed, found {Describe(target)}");
+        return list.Element;
     }
 
     // a name's type is the declared Type of the value it points at, or a province when it stops at one (provinces.be_wlx)
@@ -134,7 +214,7 @@ public static class FormulaTypeChecker
     }
 
     // each operator compares the two operands on either side of it. ordering needs numbers;
-    // equality needs two things of exactly the same type, and not lists yet (ListResult); in waits for the list operations
+    // equality needs two things of exactly the same type, and not lists yet (ListResult); in needs a list of the left side's type
     static FormulaType? FindComparisonType(ComparisonNode comparison, GameState gameState, Value value, List<string> problems)
     {
         List<FormulaType?> operandTypes = [];
@@ -156,7 +236,7 @@ public static class FormulaTypeChecker
             bool isEquality = comparisonOperator is ComparisonOperator.Equal or ComparisonOperator.NotEqual;
             if (isMembership)
             {
-                AddProblem(problems, value, rightOperand, $"{symbol} needs a list, which is not supported yet");
+                CheckMembership(left, right, symbol, rightOperand, value, problems);
             }
             else if (isEquality)
             {
@@ -178,6 +258,25 @@ public static class FormulaTypeChecker
             }
         }
         return new BooleanType();
+    }
+
+    // x in xs: xs is a list of exactly x's type. a list of lists is refused, since its items would compare by reference (ListResult)
+    static void CheckMembership(FormulaType? left, FormulaType? right, string symbol, SyntaxNode rightOperand, Value value, List<string> problems)
+    {
+        bool bothKnown = left != null && right != null;
+        if (!bothKnown) return;
+        if (right is not ListType list)
+        {
+            AddProblem(problems, value, rightOperand, $"the right side of {symbol} must be a list, found {Describe(right)}");
+            return;
+        }
+        if (list.Element is ListType)
+        {
+            AddProblem(problems, value, rightOperand, $"{symbol} on a list of lists is not supported yet");
+            return;
+        }
+        bool isSameType = left == list.Element;
+        if (!isSameType) AddProblem(problems, value, rightOperand, $"{symbol} looks for {Describe(left)} in {Describe(right)}");
     }
 
     // both branches must have the same type, which is then the conditional's own

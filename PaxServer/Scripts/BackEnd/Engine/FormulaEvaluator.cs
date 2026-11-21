@@ -5,6 +5,7 @@ public static class FormulaEvaluator
 {
     const double NearZero = 1e-9;                 // DIV_EPSILON (§2, §15): left to the scenario's scale
     const double LargestFigure = 1e12;            // MAX_VALUE (§2, §15)
+    const double DefaultFigure = 0;               // a number's default (§3)
 
     // value is the one being calculated: its path is where names start from
     public static Result Evaluate(GameState previousGameState, Value value)
@@ -23,7 +24,73 @@ public static class FormulaEvaluator
         if (node is BinaryNode binary) return EvaluateBinary(binary, previousGameState, value);
         if (node is ComparisonNode comparison) return EvaluateComparison(comparison, previousGameState, value);
         if (node is ConditionalNode conditional) return EvaluateConditional(conditional, previousGameState, value);
+        if (node is CallNode call) return EvaluateCall(call, previousGameState, value);
+        if (node is IndexNode index) return EvaluateIndex(index, previousGameState, value);
         throw DescribeTypeCheckBug(node, value, "this is not supported yet");
+    }
+
+    static Result EvaluateCall(CallNode call, GameState previousGameState, Value value)
+    {
+        if (FormulaNames.IsTypedListCall(call)) return EvaluateTypedList(call, previousGameState, value);
+        bool isLength = call.Function is NameNode { Name: FormulaNames.LengthFunction };
+        if (!isLength) throw DescribeTypeCheckBug(call, value, "only list[T](...) and len(...) can be called yet");
+        Result argument = EvaluateNode(call.Arguments[0], previousGameState, value);
+        return new NumberResult(ReadAsList(argument).Items.Count);
+    }
+
+    // list[T]() or list[T]([a, b]): the list carries T, so it knows its default even when empty
+    static Result EvaluateTypedList(CallNode call, GameState previousGameState, Value value)
+    {
+        FormulaType? element = FormulaTypeChecker.ReadWrittenType(((IndexNode)call.Function).Index);
+        if (element == null) throw DescribeTypeCheckBug(call, value, "the type in list[...] is not a type");
+
+        List<Result> items = [];
+        bool hasWrittenList = call.Arguments.Count == 1;
+        if (hasWrittenList)
+        {
+            foreach (SyntaxNode item in ((ListNode)call.Arguments[0]).Items)
+            {
+                items.Add(EvaluateNode(item, previousGameState, value));
+            }
+        }
+        return new ListResult(element, items);
+    }
+
+    // §2: an empty list gives its element type's default, and logs; past either end, the nearest item, and logs
+    static Result EvaluateIndex(IndexNode index, GameState previousGameState, Value value)
+    {
+        ListResult list = ReadAsList(EvaluateNode(index.Target, previousGameState, value));
+        double position = ReadAsNumber(EvaluateNode(index.Index, previousGameState, value));
+        bool isEmpty = list.Items.Count == 0;
+        if (isEmpty)
+        {
+            PrintNotice(index, value, "indexes an empty list, so it gives the default");
+            return FindDefault(list.Element);
+        }
+        int itemIndex = FindItemIndex(position, list.Items.Count, index, value);
+        return list.Items[itemIndex];
+    }
+
+    // truncated toward zero, counted from the end when negative (as in Python), then clamped. the clamp comes before
+    // the cast to int, so a saturated figure (1e12) cannot overflow it
+    static int FindItemIndex(double position, int itemCount, IndexNode index, Value value)
+    {
+        double truncated = Math.Truncate(position);
+        double fromStart = truncated < 0 ? truncated + itemCount : truncated;
+        double clamped = Math.Clamp(fromStart, 0, itemCount - 1);
+        bool isOutOfRange = clamped != fromStart;
+        if (isOutOfRange) PrintNotice(index, value, $"index {position} is past the end of a list of {itemCount}, so it reads item {clamped}");
+        return (int)clamped;
+    }
+
+    // nowhere is an id naming no province (§3)
+    static Result FindDefault(FormulaType type)
+    {
+        if (type is NumberType) return new NumberResult(DefaultFigure);
+        if (type is BooleanType) return new BooleanResult(false);
+        if (type is ProvinceType) return new ProvinceResult(GameState.NowhereId);
+        if (type is ListType list) return new ListResult(list.Element, []);
+        throw new InvalidOperationException($"{type} has no default yet");
     }
 
     // a name, or names joined by dots: growth, prev.base, world.technology.tech, or a province: provinces.be_wlx
@@ -95,11 +162,14 @@ public static class FormulaEvaluator
         return new BooleanResult(true);
     }
 
-    // the type check only lets two results of the same type meet in == and !=, and records compare by content
+    // the type check only lets two results of the same type meet in == and !=, and only a list of left's type in `in`;
+    // records compare by content, and lists are kept out of both
     static bool IsComparisonTrue(ComparisonOperator comparisonOperator, Result left, Result right)
     {
         if (comparisonOperator == ComparisonOperator.Equal) return left == right;
         if (comparisonOperator == ComparisonOperator.NotEqual) return left != right;
+        if (comparisonOperator == ComparisonOperator.In) return ReadAsList(right).Items.Contains(left);
+        if (comparisonOperator == ComparisonOperator.NotIn) return !ReadAsList(right).Items.Contains(left);
 
         double leftFigure = ReadAsNumber(left);
         double rightFigure = ReadAsNumber(right);
@@ -107,7 +177,7 @@ public static class FormulaEvaluator
         if (comparisonOperator == ComparisonOperator.Greater) return leftFigure > rightFigure;
         if (comparisonOperator == ComparisonOperator.LessOrEqual) return leftFigure <= rightFigure;
         if (comparisonOperator == ComparisonOperator.GreaterOrEqual) return leftFigure >= rightFigure;
-        throw new InvalidOperationException($"{comparisonOperator} reached evaluation: the type check refuses it until lists exist");
+        throw new InvalidOperationException($"{comparisonOperator} is a comparison with no evaluation yet");
     }
 
     // only the chosen branch is evaluated
@@ -133,6 +203,12 @@ public static class FormulaEvaluator
         throw new InvalidOperationException($"expected a bool, got {result}: the type check let this through");
     }
 
+    static ListResult ReadAsList(Result result)
+    {
+        if (result is ListResult list) return list;
+        throw new InvalidOperationException($"expected a list, got {result}: the type check let this through");
+    }
+
     // §2: nothing over nothing is 0, anything else over nothing saturates, keeping its sign
     static double Divide(double dividend, double divisor)
     {
@@ -147,6 +223,12 @@ public static class FormulaEvaluator
     static double Saturate(double figure)
     {
         return Math.Clamp(figure, -LargestFigure, LargestFigure);
+    }
+
+    // what the evaluator answered instead of failing (§2: where Python would raise, this language answers and logs)
+    static void PrintNotice(SyntaxNode node, Value value, string notice)
+    {
+        Console.WriteLine($"{value.Path}: \"{value.Formula}\" at {node.Position}: {notice}");
     }
 
     // returned rather than thrown here, so the caller's `throw` shows the compiler that the path ends

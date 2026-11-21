@@ -3,6 +3,7 @@ import { findElement } from "./page.js";
 import * as sidePanel from "./sidePanel.js";
 
 const panelElementId = "entity-panel";   // the <aside> in index.html
+const nowhereLabel = "Nowhere";          // shown as the location of an entity that stands on no province
 
 let shownGame: Game | null = null;
 // an id, not an Entity: each turn brings a new game, and the id finds the selected entity's new figures in it
@@ -47,9 +48,12 @@ function fillOwner(owner: Actor): void {
   findElement("entity-owner-name").textContent = owner.name;
 }
 
-function fillLocation(location: Province): void {
+// standing nowhere, there is no province to go to, so the button shows the word and is switched off
+function fillLocation(location: Province | null): void {
   const locationLink: HTMLElement = findElement("entity-location");
-  locationLink.textContent = location.name;
+  const isNowhere = location === null;
+  locationLink.textContent = isNowhere ? nowhereLabel : location.name;
+  locationLink.toggleAttribute("disabled", isNowhere);
   // onclick, not addEventListener: this button is never rebuilt, so each redraw would stack one more listener
-  locationLink.onclick = () => sidePanel.selectProvince(location.id);
+  locationLink.onclick = isNowhere ? null : () => sidePanel.selectProvince(location.id);
 }

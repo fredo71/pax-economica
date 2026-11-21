@@ -81,7 +81,7 @@ function findEntitiesIn(province: Province): Entity[] {
   const entitiesHere: Entity[] = [];
   if (shownGame === null) return entitiesHere;
   for (const entity of shownGame.entities.values()) {
-    const isHere = entity.location.id === province.id;
+    const isHere = entity.location?.id === province.id;
     if (isHere) entitiesHere.push(entity);
   }
   return entitiesHere;

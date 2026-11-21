@@ -1,4 +1,4 @@
-// what evaluating a formula, or one part of it, gives. where a Result? is null, a problem was printed instead
+// what evaluating a formula, or one part of it, gives
 public abstract record Result;
 
 public record NumberResult(double Figure) : Result;
@@ -10,5 +10,10 @@ public record TextResult(string Text) : Result;
 
 public record ProvinceResult(string ProvinceId) : Result;
 
+// an array as the document wrote it: what its items mean is said by the value's declared type, which turns it
+// into a ListResult when the value is built
+public record JsonArrayResult(IReadOnlyList<Result> Items) : Result;
+
+// Element is what the list holds, so an empty list still knows its default (engineSpec.md §2).
 // a record compares Items by reference, not by content: two lists holding the same results are not ==
-public record ListResult(IReadOnlyList<Result> Items) : Result;
+public record ListResult(FormulaType Element, IReadOnlyList<Result> Items) : Result;

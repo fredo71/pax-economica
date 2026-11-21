@@ -22,10 +22,15 @@ public class GameState
         Provinces = provinces;
         World = world;
         CheckActorTags();
+        Require(!Provinces.ContainsKey(NowhereId), $"no province may be called {NowhereId}: that id stands for no province at all");
         CheckProvinceOwners();
         AssignPaths();
         CheckStoredProvinces();
     }
+
+    // the default province (engineSpec.md §3): an id naming no province, where something that is nowhere stands.
+    // it carries nothing, and the map has no outline for it
+    public const string NowhereId = "nowhere";
 
     // the first part of every path, as a formula writes it ("world.technology.tech")
     const string ActorsPathRoot = "actors";
@@ -85,14 +90,16 @@ public class GameState
         }
     }
 
-    // "provinces.be_wlx" gives "be_wlx". null when the path does not stop at a province that exists
+    // "provinces.be_wlx" gives "be_wlx", and "provinces.nowhere" gives nowhere. null when the path does not stop
+    // at a province that exists
     public string? FindProvinceId(string path)
     {
         string[] steps = path.Split('.');
         bool isProvincePath = steps.Length == 2 && steps[0] == ProvincesPathRoot;
         if (!isProvincePath) return null;
         string provinceId = steps[1];
-        return Provinces.ContainsKey(provinceId) ? provinceId : null;
+        bool isKnown = provinceId == NowhereId || Provinces.ContainsKey(provinceId);
+        return isKnown ? provinceId : null;
     }
 
     void CheckActorTags()
@@ -134,7 +141,7 @@ public class GameState
         }
 
         if (stored is not ProvinceResult province) return;
-        bool provinceExists = Provinces.ContainsKey(province.ProvinceId);
+        bool provinceExists = province.ProvinceId == NowhereId || Provinces.ContainsKey(province.ProvinceId);
         Require(provinceExists, $"{path} holds {province.ProvinceId}, which is not a province");
     }
 

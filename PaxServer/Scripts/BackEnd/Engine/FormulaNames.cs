@@ -1,9 +1,19 @@
-// turns a name written in a formula into the path of the value it means. the evaluator and the
-// type checker both use this, so a name always finds the same value in both
+// turns a name written in a formula into what it means: the path of a value, or a built-in. the evaluator and
+// the type checker both use this, so a name always means the same thing in both
 public static class FormulaNames
 {
     const string PreviousBase = "prev.base";
     const string PreviousEffective = "prev.effective";
+    const string ListTypeName = "list";
+
+    // a built-in function, looked up before any value of the same name
+    public const string LengthFunction = "len";
+
+    // list[float](...): a call on list[...], so a list's type is written where the list is made (engineSpec.md §2)
+    public static bool IsTypedListCall(CallNode call)
+    {
+        return call.Function is IndexNode { Target: NameNode { Name: ListTypeName } };
+    }
 
     // value is the one the formula belongs to. null when the node is not a plain name or names joined by dots
     public static string? FindPath(SyntaxNode node, Value value)

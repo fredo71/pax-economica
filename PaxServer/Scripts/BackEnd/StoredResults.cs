@@ -38,16 +38,23 @@ public static class StoredResults
         return stored;
     }
 
-    // each item is converted with the element type, so a list of lists works the same way
+    // each item is converted with the element type, so a list of lists works the same way.
+    // a ListResult arrives here when a value is built in code rather than read
     static ListResult ConvertToList(Result stored, FormulaType element, string displayName)
     {
-        Require(stored is ListResult, $"calculated value of {displayName} holds {stored}, which is not a list");
+        if (stored is ListResult built)
+        {
+            Require(built.Element == element, $"calculated value of {displayName} is a list of {built.Element}, not of {element}");
+            return built;
+        }
+
+        Require(stored is JsonArrayResult, $"calculated value of {displayName} holds {stored}, which is not a list");
         List<Result> convertedItems = [];
-        foreach (Result item in ((ListResult)stored).Items)
+        foreach (Result item in ((JsonArrayResult)stored).Items)
         {
             Result convertedItem = ConvertToType(item, element, displayName);
             convertedItems.Add(convertedItem);
         }
-        return new ListResult(convertedItems);
+        return new ListResult(element, convertedItems);
     }
 }

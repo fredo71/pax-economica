@@ -17,7 +17,7 @@ public class ResultJsonConverter : JsonConverter<Result>
     }
 
     // each item is read by Read itself. stops on the closing ], which is where a converter must leave the reader
-    ListResult ReadList(ref Utf8JsonReader reader, JsonSerializerOptions options)
+    JsonArrayResult ReadList(ref Utf8JsonReader reader, JsonSerializerOptions options)
     {
         List<Result> items = [];
         reader.Read();
@@ -27,7 +27,7 @@ public class ResultJsonConverter : JsonConverter<Result>
             items.Add(item);
             reader.Read();
         }
-        return new ListResult(items);
+        return new JsonArrayResult(items);
     }
 
     public override void Write(Utf8JsonWriter writer, Result result, JsonSerializerOptions options)
@@ -36,14 +36,16 @@ public class ResultJsonConverter : JsonConverter<Result>
         else if (result is BooleanResult boolean) writer.WriteBooleanValue(boolean.IsTrue);
         else if (result is TextResult text) writer.WriteStringValue(text.Text);
         else if (result is ProvinceResult province) writer.WriteStringValue(province.ProvinceId);
-        else if (result is ListResult list) WriteList(writer, list, options);
+        else if (result is ListResult list) WriteList(writer, list.Items, options);
+        else if (result is JsonArrayResult array) WriteList(writer, array.Items, options);
         else throw new InvalidOperationException($"{result} has no way to be written yet");
     }
 
-    void WriteList(Utf8JsonWriter writer, ListResult list, JsonSerializerOptions options)
+    // the element type is not written: the value's declared Type already says it
+    void WriteList(Utf8JsonWriter writer, IReadOnlyList<Result> items, JsonSerializerOptions options)
     {
         writer.WriteStartArray();
-        foreach (Result item in list.Items)
+        foreach (Result item in items)
         {
             Write(writer, item, options);
         }

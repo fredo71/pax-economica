@@ -1,6 +1,6 @@
 // the game as the page sees it: the two validated files joined by province id, then only read.
 // readonly marks that intent for the compiler; nothing enforces it at runtime
-import { CheckedFiles, GameState, Institution, ProvinceOutline, validateFiles } from "./validator.js";
+import { CheckedFiles, GameState, Institution, nowhereId, ProvinceOutline, validateFiles } from "./validator.js";
 export type { Institution, Value } from "./validator.js";
 
 export type ShapeGeometry = GeoJSON.Polygon | GeoJSON.MultiPolygon;
@@ -24,7 +24,7 @@ export interface Entity {
   readonly name: string;         // "Belgian Army"
   readonly type: string;         // "entity_army"
   readonly owner: Actor;
-  readonly location: Province;
+  readonly location: Province | null;   // null when it stands nowhere: it exists, but is on no province of the map
 }
 
 export interface Game {
@@ -93,14 +93,16 @@ function actorOf(actors: ReadonlyMap<string, Actor>, tag: string): Actor {
   return actor;
 }
 
-// validateFiles already confirmed every entity's location is a province, so this join cannot fail
+// validateFiles already confirmed every entity's location is a province or nowhere, so this join cannot fail
 function buildEntities(gameState: GameState, actors: ReadonlyMap<string, Actor>, provinces: ReadonlyMap<string, Province>): ReadonlyMap<string, Entity> {
   const entities = new Map<string, Entity>();
   for (const [tag, actorSource] of Object.entries(gameState.Actor)) {
     const owner: Actor = actorOf(actors, tag);
     for (const [idWithinOwner, entitySource] of Object.entries(actorSource.Entity)) {
       const id: string = `${tag}.${idWithinOwner}`;
-      const location: Province = provinceOf(provinces, entitySource.location.calculated_value);
+      const locationId: string = entitySource.location.calculated_value;
+      const isNowhere: boolean = locationId === nowhereId;
+      const location: Province | null = isNowhere ? null : provinceOf(provinces, locationId);
       entities.set(id, { id, name: entitySource.name, type: entitySource.type, owner, location });
     }
   }

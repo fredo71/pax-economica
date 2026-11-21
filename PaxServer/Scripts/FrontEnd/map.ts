@@ -57,9 +57,11 @@ function drawProvinces(map: L.Map, game: Game): void {
   provinceLayer.addTo(map);
 }
 
-// one dot per entity, at its province's centre. several entities in one province draw on top of each other
+// one dot per entity, at its province's centre. several entities in one province draw on top of each other.
+// an entity that stands nowhere has no place on the map, so it gets no dot
 function drawEntities(map: L.Map, game: Game): void {
   for (const entity of game.entities.values()) {
+    if (entity.location === null) continue;
     const centre: L.LatLng = findProvinceCentre(entity.location);
     const dotStyle: L.CircleMarkerOptions = { ...baseEntityDotStyle, fillColor: entity.owner.colour };
     const dot: L.Circle = L.circle(centre, dotStyle);
