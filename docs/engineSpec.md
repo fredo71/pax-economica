@@ -135,10 +135,10 @@ Randomness is a **pure function of coordinates**, never a stream:
 ```
 ENGINE
 
-random() = hash( WORLD_SEED, holder_id, value_path, tick, call_site )
+random() = hash( Seed, value_path, tick, call_site, locals )
 ```
 
-`call_site` is the static index of that call within its expression, assigned at parse time, so two draws in one formula differ while each stays stable. The other three are built on the same hash.
+`call_site` is the call's position within its expression, so two draws in one formula differ while each stays stable. `locals` are the names a comprehension or a lambda holds at that point: without them, `list[float](random() for p in provinces)` would draw the same figure for every province. The hash is fixed (FNV-1a, finished by SplitMix64), never the platform's own string hash, which changes between runs. The other three are built on the same hash.
 
 ```
 random()             uniform float in [0, 1)
@@ -147,7 +147,7 @@ randint(a, b)        uniform int in [a, b], both ends included
 choice(xs)           one element of xs, each equally likely
 ```
 
-The names and meanings are Python's (`random.random`, `random.uniform`, `random.randint`, `random.choice`). Total on every input: `uniform(5, 5)` is 5, reversed bounds return `a` rather than failing, and `choice` of an empty list is `None`.
+The names and meanings are Python's (`random.random`, `random.uniform`, `random.randint`, `random.choice`). Total on every input: `uniform(5, 5)` is 5, reversed bounds return `a` rather than failing, and `choice` of an empty list gives its element type's default (§3) and logs. `choice` takes a typed list, as `max(xs, key=…)` does, so an empty one knows that default.
 
 Everything §1 requires falls out. The same coordinates give the same figure however many times they are read, so a formula read in phase 1 and again in phase 4 draws once. Nothing is consumed, so call order cannot matter. One seed persists instead of generator state, and a tick replays identically.
 
@@ -161,7 +161,7 @@ A hook trigger of `becomes random() < 0.05` fires on roughly one tick in twenty,
 |---|---|
 | `growth` | a value on the same holder |
 | `prev.base`, `prev.effective` | this value's own last figure (§4) |
-| `@Province`, `@Actor`, `@Entity`, `@Institution`, `@World` | up to the nearest containing holder of that kind |
+| `@Province`, `@Actor`, `@Entity` | the holder the value sits on, of that kind: `@Entity` on an army's value is the army, `@Actor` on it is the actor it is filed under. `@World` and `@Institution` are not supported: `world.…` and a sibling's own name already reach what they would |
 | `.name` | one step down. Through a ref, it steps into what the ref points at: `@Entity.location.institution_geography.neighbors` |
 | `provinces`, `actors`, `entities`, `contracts`, `world` | from the root. `provinces.be_bru` is one province |
 | a name bound by `for` or `lambda` | the element it is bound to |
@@ -227,10 +227,10 @@ Set algebra and `unique` are deferred until something needs them.
 ```
 ENGINE
 
-hasattr(<holder>, "<name>")     True when <name> is a usable key on that holder, else False
+hasattr(<holder>, "<name>")     True when the holder itself carries <name>, else False
 ```
 
-**It tests whether a key can be used, not what it holds.** Any key — a value, an institution, an entity, a modifier instance — and a value sitting at its template's figure still answers True, because it is there to be read. A name that resolves to nothing answers 0.
+**It tests whether the holder itself carries the key, not what it holds.** `<name>` is an institution (`"institution_geography"`) or an institution and a value (`"institution_geography.neighbors"`), written in quotes, never computed, and a template must declare it: a misspelt name is a load error rather than a False that never changes. A value sitting at its template's figure still answers True when the holder carries it; a value read from the template because the holder lacks it answers False. `nowhere`, `nobody` and `nothing` carry nothing.
 
 That distinction is the point. §3 makes a missing read return the template's figure, so that figure cannot tell you whether the value is absent or merely equal to it; `hasattr` is what separates them, and §6's aggregation rule is the same question asked over a set — "aggregations skip holders that lack the value entirely, because a zero and an absence are different facts."
 
@@ -368,9 +368,10 @@ Defaults come from the type, not the declaration.
 | `bool` | `False` |
 | `enum(<name>)` | first option declared for that enum |
 | `ref(province)` | `nowhere`: an id naming no province, which carries no institution, so every value read on it gives its template's figure. |
-| `ref(actor)` | `nobody`: a tag naming no actor, and the owner of `nowhere`. Other refs are still to be settled |
+| `ref(actor)` | `nobody`: a tag naming no actor, and the owner of `nowhere` |
+| `ref(entity)` | `nothing`: an id naming no entity, owned by `nobody`, standing `nowhere`, carrying nothing |
 | `list[T]`, `map<K,V>` | empty |
-| `string` | `""` |
+| `str` | `""` |
 
 **Reading a value a holder does not carry returns its template's figure** (§7.3): the `calculated_value` the template declares, chosen by the scenario, never a default the engine invents. Not an error, halts nothing. Reading a value no template declares is a load error. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer and no destruction has to invalidate anything.
 
@@ -1425,7 +1426,7 @@ ENGINE
 
 DIV_EPSILON    denominator magnitude below which division saturates
 MAX_VALUE      the saturating figure, and the ceiling on any composed value
-WORLD_SEED     the seed every random() draw hashes against (§2)
+Seed           the seed every random() draw hashes against (§2), the document's top-level "Seed"
 wake_budget    maximum actors the director may wake per tick (§12.6)
 liveliness     director-side narration of quiet actors (§12.6)
 ```
