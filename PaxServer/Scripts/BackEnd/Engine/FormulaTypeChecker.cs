@@ -8,6 +8,7 @@ public static class FormulaTypeChecker
         ["float"] = new FloatType(),
         ["int"] = new IntegerType(),
         ["bool"] = new BooleanType(),
+        ["str"] = new TextType(),
         ["ref(province)"] = new ProvinceType(),
         ["ref(actor)"] = new ActorType(),
         ["ref(entity)"] = new EntityType(),
@@ -107,6 +108,7 @@ public static class FormulaTypeChecker
     {
         if (node is NumberNode number) return number.IsWhole ? new IntegerType() : new FloatType();
         if (node is BooleanNode) return new BooleanType();
+        if (node is TextNode) return new TextType();
         if (node is NameNode or MemberNode) return FindNameType(node, scope, problems);
         if (node is UnaryNode unary) return FindUnaryType(unary, scope, problems);
         if (node is BinaryNode binary) return FindBinaryType(binary, scope, problems);
@@ -129,6 +131,8 @@ public static class FormulaTypeChecker
         if (FormulaNames.IsNumberFunctionCall(call)) return FindNumberFunctionType(call, ((NameNode)call.Function).Name, scope, problems);
         if (call.Function is not NameNode function) return AddProblem(problems, scope.Value, call, "only list[T](...) and the built-in functions can be called yet");
         if (FormulaNames.ChanceFunctions.Contains(function.Name)) return FindChanceType(call, function.Name, scope, problems);
+        if (function.Name == FormulaNames.HasAttributeFunction) return FindHasAttributeType(call, scope, problems);
+        if (function.Name == FormulaNames.FlattenFunction) return FindFlattenType(call, scope, problems);
 
         bool hasOneArgument = call.Arguments.Count == 1;
         if (!hasOneArgument) return AddProblem(problems, scope.Value, call, $"{function.Name} takes one list, or a comprehension");
@@ -198,6 +202,36 @@ public static class FormulaTypeChecker
     {
         FindItemType(call.Arguments[0], FormulaNames.LengthFunction, scope, problems);
         return new IntegerType();
+    }
+
+    // hasattr(holder, "institution_x") or hasattr(holder, "institution_x.value"): the name is written, not computed, and a
+    // template must declare it, so a misspelt one is refused here instead of reading False forever
+    static FormulaType? FindHasAttributeType(CallNode call, TypeScope scope, List<string> problems)
+    {
+        bool hasTwoArguments = call.Arguments.Count == 2;
+        if (!hasTwoArguments) return AddProblem(problems, scope.Value, call, "hasattr takes a holder and a written name: hasattr(p, \"institution_x.value\")");
+        FormulaType? holderType = FindNodeType(call.Arguments[0], scope, problems);
+        bool isHolder = holderType is null or ProvinceType or ActorType or EntityType;
+        if (!isHolder) AddProblem(problems, scope.Value, call.Arguments[0], $"hasattr needs a province, an actor or an entity, found {Describe(holderType)}");
+        if (call.Arguments[1] is not TextNode name) return AddProblem(problems, scope.Value, call.Arguments[1], "hasattr's name is written in quotes: \"institution_x.value\"");
+
+        string[] steps = name.Text.Split('.');
+        bool hasOneOrTwoSteps = steps.Length is 1 or 2;
+        Institution? template = hasOneOrTwoSteps ? scope.GameState.Templates.GetValueOrDefault(steps[0]) : null;
+        bool isDeclared = template != null && (steps.Length == 1 || template.Values.ContainsKey(steps[1]));
+        if (!isDeclared) AddProblem(problems, scope.Value, name, $"no template declares {name.Text}");
+        return new BooleanType();
+    }
+
+    // flatten(xs): the items of every inner list, in order, as one list
+    static FormulaType? FindFlattenType(CallNode call, TypeScope scope, List<string> problems)
+    {
+        bool hasOneList = call.Arguments.Count == 1;
+        if (!hasOneList) return AddProblem(problems, scope.Value, call, "flatten takes one list of lists");
+        FormulaType? sourceType = FindNodeType(call.Arguments[0], scope, problems);
+        if (sourceType == null) return null;
+        if (sourceType is not ListType { Element: ListType inner }) return AddProblem(problems, scope.Value, call.Arguments[0], $"flatten needs a list of lists, found {Describe(sourceType)}");
+        return inner;
     }
 
     // random() gives a float, uniform(a, b) a float, randint(a, b) an int, choice(xs) an item of xs. choice needs a typed
@@ -439,6 +473,8 @@ public static class FormulaTypeChecker
             return new BooleanType();
         }
         CheckNumeric(operand, "the operand of -", unary.Operand, scope, problems);
+        bool isNumber = operand != null && IsNumberType(operand);
+        if (!isNumber) return null;
         return operand is IntegerType ? new IntegerType() : new FloatType();
     }
 
@@ -457,6 +493,8 @@ public static class FormulaTypeChecker
 
         CheckNumeric(left, $"the left side of {symbol}", binary.Left, scope, problems);
         CheckNumeric(right, $"the right side of {symbol}", binary.Right, scope, problems);
+        bool bothNumbers = left != null && right != null && IsNumberType(left) && IsNumberType(right);
+        if (!bothNumbers) return null;
         bool alwaysGivesFloat = binary.Operator is TokenKind.Divide or TokenKind.Power;
         if (alwaysGivesFloat) return new FloatType();
         return CombineNumbers(left, right);
@@ -597,6 +635,7 @@ public static class FormulaTypeChecker
         if (type is IntegerType) return "an int";
         if (type is FloatType) return "a float";
         if (type is BooleanType) return "a bool";
+        if (type is TextType) return "a str";
         if (type is ProvinceType) return "a province";
         if (type is ActorType) return "an actor";
         if (type is EntityType) return "an entity";

@@ -31,6 +31,11 @@ public static class StoredResults
             Require(stored is BooleanResult, $"calculated value of {displayName} holds {stored}, which is not true or false");
             return stored;
         }
+        if (declared is TextType)
+        {
+            Require(stored is TextResult, $"calculated value of {displayName} holds {stored}, which is not a str");
+            return stored;
+        }
         if (declared is ProvinceType) return ConvertToProvince(stored, displayName);
         if (declared is ActorType) return ConvertToActor(stored, displayName);
         if (declared is EntityType) return ConvertToEntity(stored, displayName);

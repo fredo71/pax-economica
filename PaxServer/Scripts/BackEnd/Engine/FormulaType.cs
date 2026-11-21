@@ -20,3 +20,6 @@ public record ActorType : FormulaType;
 
 // ref(entity): its result is an EntityResult
 public record EntityType : FormulaType;
+
+// str: text, as Python spells it. its result is a TextResult
+public record TextType : FormulaType;

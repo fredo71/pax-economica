@@ -138,6 +138,22 @@ public class GameState
         return Provinces[provinceId].Owner;
     }
 
+    // steps are an institution, or an institution and a value. only what the holder itself carries counts, never its
+    // template; nowhere, nobody and nothing carry nothing
+    public bool IsCarriedBy(Result holder, string[] steps)
+    {
+        Dictionary<string, Institution>? institutions = null;
+        if (holder is ProvinceResult province) institutions = Provinces.GetValueOrDefault(province.ProvinceId)?.Institutions;
+        if (holder is ActorResult actor) institutions = Actors.GetValueOrDefault(actor.ActorTag)?.Institutions;
+        if (holder is EntityResult entity) institutions = FindEntity(entity.EntityId)?.Institutions;
+        if (institutions == null) return false;
+
+        Institution? institution = institutions.GetValueOrDefault(steps[0]);
+        if (institution == null) return false;
+        bool isInstitutionOnly = steps.Length == 1;
+        return isInstitutionOnly || institution.Values.ContainsKey(steps[1]);
+    }
+
     // steps are "location", or an institution and a value. what the entity carries, or else its template's value;
     // the empty entity carries nothing. null when the entity does not exist, or no template declares the value
     public Value? FindEntityValue(string entityId, string[] steps)

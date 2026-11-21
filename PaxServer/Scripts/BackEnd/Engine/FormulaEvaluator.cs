@@ -20,6 +20,7 @@ public static class FormulaEvaluator
     {
         if (node is NumberNode number) return new NumberResult(Saturate(number.Figure));
         if (node is BooleanNode boolean) return new BooleanResult(boolean.IsTrue);
+        if (node is TextNode text) return new TextResult(text.Text);
         if (node is NameNode or MemberNode) return FindResult(node, scope);
         if (node is UnaryNode unary) return EvaluateUnary(unary, scope);
         if (node is BinaryNode binary) return EvaluateBinary(binary, scope);
@@ -37,6 +38,8 @@ public static class FormulaEvaluator
         if (FormulaNames.IsNumberFunctionCall(call)) return EvaluateNumberFunction(call, ((NameNode)call.Function).Name, scope);
         if (call.Function is not NameNode function) throw DescribeTypeCheckBug(call, scope.Value, "only list[T](...) and the built-in functions can be called yet");
         if (FormulaNames.ChanceFunctions.Contains(function.Name)) return EvaluateChance(call, function.Name, scope);
+        if (function.Name == FormulaNames.HasAttributeFunction) return EvaluateHasAttribute(call, scope);
+        if (function.Name == FormulaNames.FlattenFunction) return EvaluateFlatten(call, scope);
         bool hasKey = call.NamedArguments.ContainsKey(FormulaNames.KeyArgument);
         if (hasKey) return EvaluateChooser(call, function.Name, scope);
 
@@ -45,6 +48,26 @@ public static class FormulaEvaluator
         if (FormulaNames.NumberReducers.Contains(function.Name)) return new NumberResult(ReduceNumbers(function.Name, items));
         if (FormulaNames.BooleanReducers.Contains(function.Name)) return new BooleanResult(ReduceBooleans(function.Name, items));
         throw DescribeTypeCheckBug(call, scope.Value, $"{function.Name} is not a function that is supported yet");
+    }
+
+    // only what the holder itself carries counts, not what its template would give
+    static Result EvaluateHasAttribute(CallNode call, EvaluationScope scope)
+    {
+        Result holder = EvaluateNode(call.Arguments[0], scope);
+        string[] steps = ((TextNode)call.Arguments[1]).Text.Split('.');
+        return new BooleanResult(scope.GameState.IsCarriedBy(holder, steps));
+    }
+
+    static Result EvaluateFlatten(CallNode call, EvaluationScope scope)
+    {
+        ListResult lists = ReadAsList(EvaluateNode(call.Arguments[0], scope));
+        List<Result> items = [];
+        foreach (Result inner in lists.Items)
+        {
+            items.AddRange(ReadAsList(inner).Items);
+        }
+        ListType innerType = (ListType)lists.Element;
+        return new ListResult(innerType.Element, items);
     }
 
     // §2 Chance: total on every input. uniform(5, 5) is 5; reversed bounds give a rather than failing; randint includes
@@ -257,6 +280,7 @@ public static class FormulaEvaluator
     {
         if (type is IntegerType or FloatType) return new NumberResult(DefaultFigure);
         if (type is BooleanType) return new BooleanResult(false);
+        if (type is TextType) return new TextResult("");
         if (type is ProvinceType) return new ProvinceResult(GameState.NowhereId);
         if (type is ActorType) return new ActorResult(GameState.NobodyTag);
         if (type is EntityType) return new EntityResult(GameState.NothingId);

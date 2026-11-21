@@ -33,6 +33,10 @@ public static class FormulaNames
     public const string ChoiceFunction = "choice";
     public static readonly HashSet<string> ChanceFunctions = [RandomFunction, UniformFunction, RandomIntegerFunction, ChoiceFunction];
 
+    // hasattr(p, "institution_x.value"): does the holder itself carry it (§2 presence). flatten(xs): a list of lists as one
+    public const string HasAttributeFunction = "hasattr";
+    public const string FlattenFunction = "flatten";
+
     // min(a, b) compares numbers; min(xs) reduces a list
     public static bool IsNumberFunctionCall(CallNode call)
     {
@@ -52,6 +56,7 @@ public static class FormulaNames
         LengthFunction, SumFunction, AverageFunction, MinimumFunction, MaximumFunction, AnyFunction, AllFunction,
         AbsoluteFunction, SignFunction, RoundFunction, IntegerFunction, ClampFunction,
         RandomFunction, UniformFunction, RandomIntegerFunction, ChoiceFunction,
+        HasAttributeFunction, FlattenFunction,
     ];
 
     public static bool IsReservedName(string name)

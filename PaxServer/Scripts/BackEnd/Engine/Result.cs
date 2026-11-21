@@ -5,7 +5,8 @@ public record NumberResult(double Figure) : Result;
 
 public record BooleanResult(bool IsTrue) : Result;
 
-// a string as the document wrote it. a value declared ref(province) turns it into a ProvinceResult when it is built
+// text: a str value's result, and a string as the document wrote it, which a value declared ref(...) turns into a
+// ProvinceResult, an ActorResult or an EntityResult when it is built
 public record TextResult(string Text) : Result;
 
 public record ProvinceResult(string ProvinceId) : Result;
