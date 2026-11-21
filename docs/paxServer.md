@@ -232,6 +232,7 @@ Steps chain, so a formula can go up, down, and up again: `@Province.institution_
    - `choice` comes after, with the random machinery (a seed and the hash in §2).
 3. **Comprehensions, reducers and `key=lambda`.**
 4. **`@Kind`**, and the rest of §2's function set.
+5. **Functions, with statements and bounded loops** (engineSpec.md §2, Functions): a Python `def` with typed parameters, local names, `for x in <list>` and `for i in range(n)`, `if`, `return`, and a step budget per evaluation that gives the default and logs. Built on slice 3. Its first use is pathfinding, written by the scenario: the Belgian army picks a random province of its nation, and walks there along the cheapest route, taking longer over costlier borders.
 
 **The type check runs when a game is created.** Every formula's tree is built once and checked against each value's own declared `Type` (`float` and `int` are numbers, `bool` is a bool, `ref(province)` is a province, and `list[...]` a list of whatever is inside); a name's type is read from the value it points at, and a formula's type must be exactly its value's. `//`, `%` and `**` are refused until the evaluator does them. A document with a type error is refused, listing every problem, the same way a document whose provinces don't match the map is refused. Each tick then rebuilds the trees and evaluates them without repeating the check.
 
@@ -244,6 +245,9 @@ Steps chain, so a formula can go up, down, and up again: `@Province.institution_
 - `as … where … apply` pipelines: invented syntax. Python's comprehensions do the same job and are what models already write.
 - `if(c, a, b)`: replaced by Python's `a if c else b`, so there is one style.
 - `highest(…)` / `lowest(…)` to pick an element: there is no Python-shaped way to name the element being compared. `max(xs, key=lambda p: …)` is Python's own.
+- Pathfinding built into the engine (`next_step(from, to, neighbors=lambda p: …)`): exact and light, but the one place the engine would search a graph; a scenario function with bounded loops does the same and is ordinary Python.
+- A route table computed offline by the map tool (for each province, the next step towards every other): only data, but about 148,000 entries copied every tick, and silently stale once a border changes, since no formula could recompute it.
+- Walking greedily towards a position (each step to the neighbour nearest the target): needs nothing new, but gets stuck behind coasts, lakes and bays.
 - Running formulas in Python's own interpreter: it would replace only the evaluator, the simplest part. The type check and the names would still be ours, Python raises where we must answer (`1/0`, an index past the end) and is loose where we are strict (`True + 1`, `3 and 5`), and a formula written by an AI cannot be safely sandboxed in Python (`__import__('os')`, `range(10**12)`).
 - An untyped empty list `[]`, with a placeholder (`DefaultResult`) standing in for "the default of whatever type is expected": it works, but makes one result stand for every type. Writing the type where the list is created, as C# does, makes every result exactly its type.
 - The spec's ban on indexing lists: it guarded against lists whose order nobody could predict. Sorting every set by id, and composing modifiers by instance id, fixes the order instead.

@@ -55,9 +55,9 @@ search          <holder>.get(tag), get_effective(tag), get_base(tag)
 shape           flatten
 ```
 
-**There are no statements.** No assignment, no loops, no `def`, no imports, no classes, and `lambda` only as a `key=`. An expression computes one answer and always ends.
+**An expression has no statements.** No assignment, no loops, no `def`, no imports, no classes, and `lambda` only as an argument (`key=`). An expression computes one answer and always ends. Statements exist only inside a function's body (Functions, below).
 
-There is no pathfinding, and no built-in adjacency: the engine does not know which provinces border which. A scenario that wants borders declares them as an ordinary value (§6).
+There is no built-in pathfinding, and no built-in adjacency: the engine does not know which provinces border which. A scenario that wants borders declares them as an ordinary value (§6), and one that wants paths writes the search as a function over them (Functions, below).
 
 **Where Python would raise, this language answers and logs.** Division by zero saturates, an index out of range is clamped, and a declared value a holder does not carry reads as its template's figure (§3, §7.3). A name no template declares is a load error. It follows from §1: no expression may fail.
 
@@ -211,7 +211,7 @@ choice(list[ref(province)](p for p in @Entity.location.institution_geography.nei
 
 **Every set comes out sorted by id**, so indexing, `choice` and `key=` ties give the same answer on every run. List concatenation (§3) composes modifier contributions in the order of the modifier instances' ids, for the same reason: position is observable, so every order must be fixed.
 
-**There are no loops and no recursion.** Everything that would need one is a filter and a reduction over a finite set. Every reducer is defined on the empty set — `sum`, `len` and `avg` return 0; `min` and `max` return 0 — so an expression written against conditions that never occur returns zero rather than failing.
+**An expression has no loops and nothing recurses.** Everything an expression would need one for is a filter and a reduction over a finite set; an algorithm that truly needs a loop (a path search) is a function with bounded loops (Functions, below). Every reducer is defined on the empty set — `sum`, `len` and `avg` return 0; `min` and `max` return 0 — so an expression written against conditions that never occur returns zero rather than failing.
 
 **The absent case needs no handling anywhere.** This is the main practical payoff of totality: a filter over a set that does not exist yields the empty set, which reduces to zero, which is almost always the right answer.
 
@@ -295,13 +295,23 @@ It is the one way to make anything depend on a condition, for every type: a numb
 
 ### Functions
 
-A scenario, or the AI, may name an expression and reuse it.
+A scenario, or the AI, may write a function and call it from any expression. A function is a Python `def`, with every parameter and the result annotated with its type, so the type check reaches inside it:
 
 ```
-fn hostile(a, b) = any(r.at_war for r in a.relations if r.target == b)
+def hostile(a: ref(actor), b: ref(actor)) -> bool:
+    return any(r.at_war for r in a.relations if r.target == b)
 ```
 
-A function takes parameters and returns one figure or one set. **Functions are named expressions, not procedures** — no statements, no sequencing, no assignment, no recursion. They are expanded at load, so a call costs nothing at runtime and an expression built from total functions is itself total.
+**A function's body may hold statements and bounded loops**, so an algorithm an expression cannot express — a path search being the standing case — is written in plain Python rather than built into the engine:
+
+| allowed | refused at load |
+|---|---|
+| assignment to a local name, which keeps one type for the whole body | `while`, and any loop not listed here |
+| `for x in <list>` and `for i in range(n)`, `n` fixed when the loop starts | recursion, direct or through other functions |
+| changing a local list or dict (`.append`, `d[k] = v`) | writing anything in the game state: a function only reads it and returns |
+| `if` / `elif` / `else`, `return` | a local or a result whose type cannot be seen from what is written |
+
+Every loop ends, since a list cannot grow while it is walked and `n` is fixed. **Ending is not finishing in time**, though — `range(10**12)`, or three nested loops, ends after hours — so each evaluation has a **step budget**. Going over it is not a failure: the function gives its result type's default and logs, as division by zero saturates (§1: no expression may fail).
 
 Anyone may declare a function, including the AI, and functions may call other functions. A function name is registered like any other runtime declaration (§7.2) and is subject to find-or-create.
 
@@ -1426,7 +1436,7 @@ liveliness     director-side narration of quiet actors (§12.6)
 - A transaction targeting a formula
 - A reducer other than `count` over a set of holders
 - A reducer other than `count` over a map, which cannot guess between keys and values
-- A recursive function
+- A recursive function, a `while` loop, or a function that writes to the game state
 - A declaration colliding with a reserved name
 - A template naming a `holder` kind that does not exist
 - A modifier template whose `target_value` is not a `value`
