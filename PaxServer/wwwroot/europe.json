@@ -37,6 +37,14 @@
                     "Formula": "prev.base",
                     "calculated_value": [],
                     "Description": "the provinces this one borders. Read by the scenario's own formulas; the engine knows nothing of borders."
+                },
+                "crossing_cost": {
+                    "DisplayName": "Crossing cost",
+                    "Type": "float",
+                    "Formula": "prev.base",
+                    "calculated_value": 2,
+                    "Unit": "",
+                    "Description": "how hard the province is to enter: an army needs this much progress, at its speed, to step in."
                 }
             }
         },
@@ -109,6 +117,30 @@
                     "calculated_value": 0,
                     "Unit": " M$",
                     "Description": "the gdp of the province it stands on, read from the turn before."
+                },
+                "speed": {
+                    "DisplayName": "Speed",
+                    "Type": "float",
+                    "Formula": "prev.base",
+                    "calculated_value": 0,
+                    "Unit": " / turn",
+                    "Description": "how much progress it makes each turn towards entering the next province."
+                },
+                "destination": {
+                    "DisplayName": "Destination",
+                    "Type": "ref(province)",
+                    "Formula": "choice(list[ref(province)](p for p in provinces if p.owner == @Entity.owner and p != @Entity.location)) if @Entity.location == prev.base or next_step(@Entity.location, prev.base) == @Entity.location else prev.base",
+                    "calculated_value": "nowhere",
+                    "Unit": "",
+                    "Description": "where it is walking to: on arrival, or when no route reaches it, another province of its nation, picked at random."
+                },
+                "progress": {
+                    "DisplayName": "Progress",
+                    "Type": "float",
+                    "Formula": "prev.base - 1 if prev.base >= 1 else prev.base + speed / next_step(@Entity.location, destination).institution_geography.crossing_cost",
+                    "calculated_value": 0,
+                    "Unit": "",
+                    "Description": "how far it has got into the next province on its route; at 1 it steps in."
                 }
             }
         }
@@ -507,7 +539,66 @@
                     }
                 }
             },
-            "Entity": {}
+            "Entity": {
+                "army_1": {
+                    "Name": "French Army",
+                    "Type": "entity_army",
+                    "Location": {
+                        "DisplayName": "Location",
+                        "Type": "ref(province)",
+                        "Formula": "next_step(prev.base, @Entity.institution_army.destination) if @Entity.institution_army.progress >= 1 else prev.base",
+                        "calculated_value": "fr_45",
+                        "Description": "steps along the shortest route to its destination whenever its progress reaches 1."
+                    },
+                    "Institution": {
+                        "institution_army": {
+                            "DisplayName": "Army",
+                            "Values": {
+                                "strength": {
+                                    "DisplayName": "Strength",
+                                    "Type": "int",
+                                    "Formula": "prev.base",
+                                    "calculated_value": 20000,
+                                    "Unit": " men",
+                                    "Description": "how many soldiers it holds; unchanged until battles exist."
+                                },
+                                "wealth_here": {
+                                    "DisplayName": "Wealth here",
+                                    "Type": "float",
+                                    "Formula": "@Entity.location.institution_economy_province.gdp",
+                                    "calculated_value": 1253,
+                                    "Unit": " M$",
+                                    "Description": "the gdp of the province it stands on, read from the turn before."
+                                },
+                                "speed": {
+                                    "DisplayName": "Speed",
+                                    "Type": "float",
+                                    "Formula": "prev.base",
+                                    "calculated_value": 1,
+                                    "Unit": " / turn",
+                                    "Description": "how much progress it makes each turn towards entering the next province."
+                                },
+                                "destination": {
+                                    "DisplayName": "Destination",
+                                    "Type": "ref(province)",
+                                    "Formula": "choice(list[ref(province)](p for p in provinces if p.owner == @Entity.owner and p != @Entity.location)) if @Entity.location == prev.base or next_step(@Entity.location, prev.base) == @Entity.location else prev.base",
+                                    "calculated_value": "fr_45",
+                                    "Unit": "",
+                                    "Description": "where it is walking to: on arrival, or when no route reaches it, another province of its nation, picked at random."
+                                },
+                                "progress": {
+                                    "DisplayName": "Progress",
+                                    "Type": "float",
+                                    "Formula": "prev.base - 1 if prev.base >= 1 else prev.base + speed / next_step(@Entity.location, destination).institution_geography.crossing_cost",
+                                    "calculated_value": 0,
+                                    "Unit": "",
+                                    "Description": "how far it has got into the next province on its route; at 1 it steps in."
+                                }
+                            }
+                        }
+                    }
+                }
+            }
         },
         "fro": {
             "Name": "Faroe Islands",
@@ -20817,5 +20908,37 @@
                 }
             }
         }
+    },
+    "Functions": {
+        "next_step": [
+            "def next_step(start: ref(province), goal: ref(province)) -> ref(province):",
+            "    # breadth-first search: the first province on a shortest route from start to goal, or start when there is none",
+            "    reached = list[ref(province)]([start])",
+            "    came_from = list[ref(province)]([start])",
+            "    frontier = list[ref(province)]([start])",
+            "    for ring in range(len(provinces)):",
+            "        if goal in reached:",
+            "            break",
+            "        next_frontier = list[ref(province)]()",
+            "        for here in frontier:",
+            "            for there in here.institution_geography.neighbors:",
+            "                if there not in reached:",
+            "                    reached.append(there)",
+            "                    came_from.append(here)",
+            "                    next_frontier.append(there)",
+            "        frontier = next_frontier",
+            "    if goal not in reached:",
+            "        return start",
+            "    step = goal",
+            "    for walked in range(len(reached)):",
+            "        parent = start",
+            "        for i in range(len(reached)):",
+            "            if reached[i] == step:",
+            "                parent = came_from[i]",
+            "        if parent == start:",
+            "            return step",
+            "        step = parent",
+            "    return start"
+        ]
     }
 }
