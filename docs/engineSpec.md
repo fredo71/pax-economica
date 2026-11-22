@@ -318,6 +318,37 @@ def hostile(a: ref(actor), b: ref(actor)) -> bool:
 
 Every loop ends, since a list cannot grow while it is walked and `n` is fixed. **Ending is not finishing in time**, though — `range(10**12)`, or three nested loops, ends after hours — so each evaluation has a **step budget**. Going over it is not a failure: the function gives its result type's default and logs, as division by zero saturates (§1: no expression may fail).
 
+**Where they live, and the rules as built.** Functions sit in the document's top-level `Functions` block, keyed by name, each its Python source as a list of lines (JSON has no multi-line strings, and a list keeps the indentation readable). Every formula can call any of them, and they can call each other.
+
+- **The statements:** `name = value`, or `name: type = value` to write a local's type; `xs.append(item)` and `xs[i] = item` on a local list; `for x in xs:` and `for i in range(n):` or `range(a, b)`; `if` / `elif` / `else`; `return`; `break` and `continue` inside a loop. A line holding anything else alone, `x + 1` say, is refused.
+- **A local keeps the type of its first assignment**, and an int local stays an int (`y = 0` then `y = 0.5` is refused: write `y: float = 0`).
+- **A local lives in the block it was first assigned in**, unlike Python: one assigned inside a loop or an `if` is unknown after it, so it can never be read before it is set. Assign it before the block to use it after.
+- **The last statement is a `return`**, so no path can end without an answer.
+- **A list is a value**, unlike Python: assigning it to a second name copies it, so appending to a local can never change anything else. A loop reads its list once, when it starts.
+- **`xs[i] = item` past either end changes the nearest item**, as reading does; on an empty list it changes nothing, and logs.
+- **The budget is 100,000 steps per call from a formula**, each statement and each turn of a loop costing one. `range(n)` is never built as a list, so `range(10**12)` costs only the steps it runs before the budget stops it.
+- **A function sits on no holder**: its names are its parameters, its locals and the roots (`provinces`, `world.technology.tech`), never a sibling, `prev.base` or `@Kind`.
+
+```
+def next_step(start: ref(province), goal: ref(province)) -> ref(province):
+    # breadth-first search: the first province on a shortest route, or start when there is none
+    reached = list[ref(province)]([start])
+    came_from = list[ref(province)]([start])
+    frontier = list[ref(province)]([start])
+    for ring in range(len(provinces)):
+        if goal in reached:
+            break
+        next_frontier = list[ref(province)]()
+        for here in frontier:
+            for there in here.institution_geography.neighbors:
+                if there not in reached:
+                    reached.append(there)
+                    came_from.append(here)
+                    next_frontier.append(there)
+        frontier = next_frontier
+    ...
+```
+
 Anyone may declare a function, including the AI, and functions may call other functions. A function name is registered like any other runtime declaration (§7.2) and is subject to find-or-create.
 
 Parameters are how a function reaches outside its own bindings. `a` and `b` are ordinary names introduced by the function's own parameter list, exactly like a `for` binding — there is no other way for `hostile` to refer to two different holders at once.
