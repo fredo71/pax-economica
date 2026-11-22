@@ -184,9 +184,9 @@ ENGINE
 <expression> for <name> in <set> [if <condition>]
 ```
 
-Four things may fill the `<set>` position: a root, a qualified root (`p.entities`), a tag gather (`<holder>.get(tag)`), and a stored `list[T]` or `map<K,V>` (§3).
+Four things may fill the `<set>` position: a root, a qualified root (`p.entities`), a tag gather (`<holder>.get(tag)`), and a stored `list[T]` or `dict[K, V]` (§3).
 
-`for` binds each element of the set to `<name>` for the rest of the comprehension; `if` keeps the elements where the condition holds; the leading expression turns each one into a result. A map is read the Python way: `.items()` gives key and figure, `.keys()` and `.values()` one side each.
+`for` binds each element of the set to `<name>` for the rest of the comprehension; `if` keeps the elements where the condition holds; the leading expression turns each one into a result. A dict is read the Python way: `.items()` gives key and figure, `.keys()` and `.values()` one side each.
 
 ```
 sum(p.gdp for p in provinces if p.owner == @Actor)
@@ -201,7 +201,7 @@ sum(sum(e.cost for e in p.entities if e.owner == p.owner)
     for p in provinces if p.owner == @Actor)
 ```
 
-`len` accepts a set of holders or a set of numbers. `sum`, `avg`, `min` and `max` require numbers; `sum(provinces)` is a load error, and so is `sum` over a map, which would have to guess between keys and values — pick a side, `sum(@Actor.trust.values())`. `len` over a map is unambiguous and legal. `any` and `all` take conditions, as in Python.
+`len` accepts a set of holders or a set of numbers. `sum`, `avg`, `min` and `max` require numbers; `sum(provinces)` is a load error, and so is `sum` over a dict, which would have to guess between keys and values — pick a side, `sum(@Actor.trust.values())`. `len` over a dict is unambiguous and legal. `any` and `all` take conditions, as in Python.
 
 **Choosing an element.** `max(xs, key=lambda p: <expression>)` returns the *element* with the highest figure, not the figure; `min` the lowest. Ties go to the lowest id. An empty list gives the default of its element type (§3).
 
@@ -378,16 +378,16 @@ A `formula` may reference its own last figure as `prev.base` or `prev.effective`
 ```
 ENGINE
 
-int    float    bool    string
+int    float    bool    str
 ref(<kind>)              enum(<name>)
-list[T]                  map<K, V>
+list[T]                  dict[K, V]
 ```
 
-**The type carries its own target.** `ref(actor)`, `enum(diplomatic_state)`, `list[ref(province)]`, `map<ref(actor), float>`. There is no separate `references` field, because a map has two positions that might be refs and one field cannot describe both — and because §11.1's parameters rest on a path implying the shape of what belongs at it, which a self-describing type can answer alone.
+**The type carries its own target.** `ref(actor)`, `enum(diplomatic_state)`, `list[ref(province)]`, `dict[ref(actor), float]`. There is no separate `references` field, because a dict has two positions that might be refs and one field cannot describe both — and because §11.1's parameters rest on a path implying the shape of what belongs at it, which a self-describing type can answer alone.
 
-`int` and `float` are both numeric; §2 covers how they interact, which is that they do not — every expression evaluates in float and the declared type coerces on store.
+`int` and `float` are two types; §2 (Division, modulo and truncation) gives how they combine: an int widens to a float, never the reverse.
 
-`list[T]` and `map<K,V>` nest freely. A map's key may be any scalar type.
+`list[T]` and `dict[K, V]` nest freely. A dict's key may be any scalar type.
 
 ### Defaults
 
@@ -401,7 +401,7 @@ Defaults come from the type, not the declaration.
 | `ref(province)` | `nowhere`: an id naming no province, which carries no institution, so every value read on it gives its template's figure. |
 | `ref(actor)` | `nobody`: a tag naming no actor, and the owner of `nowhere` |
 | `ref(entity)` | `nothing`: an id naming no entity, owned by `nobody`, standing `nowhere`, carrying nothing |
-| `list[T]`, `map<K,V>` | empty |
+| `list[T]`, `dict[K, V]` | empty |
 | `str` | `""` |
 
 **Reading a value a holder does not carry returns its template's figure** (§7.3): the `calculated_value` the template declares, chosen by the scenario, never a default the engine invents. Not an error, halts nothing. Reading a value no template declares is a load error. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer and no destruction has to invalidate anything.
@@ -437,7 +437,7 @@ Every value carries one, on every kind, because the AI must read a number wherev
 
 A declaration may also carry `Tags` — names it opts into for `get` (§2, §7.5) to find it by, independent of the value's own name.
 
-`Bounds` are optional, and **legal only on `int` and `float`**. Not on lists, maps, strings, bools, enums or refs: there is no element-wise clamping, no per-key clamping, and no length bound. A `map<ref(actor), float>` that should stay within `[-1, 1]` writes `clamp()` into whatever computes it, which is cheaper than a second meaning for `Bounds` on every collection type.
+`Bounds` are optional, and **legal only on `int` and `float`**. Not on lists, dicts, strings, bools, enums or refs: there is no element-wise clamping, no per-key clamping, and no length bound. A `dict[ref(actor), float]` that should stay within `[-1, 1]` writes `clamp()` into whatever computes it, which is cheaper than a second meaning for `Bounds` on every collection type.
 
 The engine imposes no bounds by default; runaway compounding is a design choice. Values may go negative freely, and what a negative figure means is scenario business.
 
@@ -643,7 +643,7 @@ ENGINE
 list[T]          concatenation. Lists concatenate only with lists;
                  list + scalar is a load error.
 
-map<K,V>         merge. Writes to different keys commute like set union.
+dict[K, V]       merge. Writes to different keys commute like set union.
                  Writes to the same key take the rule above for V —
                  numeric sums deltas, non-numeric takes the conflict rule.
 ```
@@ -699,9 +699,9 @@ The engine has no relation concept and no accessor for one. A scenario builds th
 ```
 ENGINE
 
-dense figures        a map on an institution — trust, opinion, threat.
+dense figures        a dict on an institution — trust, opinion, threat.
                      Every pair has one, most are neutral, none needs a
-                     lifecycle.  map<ref(actor), float> on `diplomacy`.
+                     lifecycle.  dict[ref(actor), float] on `diplomacy`.
 
 something that acts  an institution or an entity. A war that emits
                      attrition onto provinces, can be ended, and carries
@@ -786,7 +786,7 @@ A tag is a name shared across otherwise-unrelated value declarations so that `ge
 
 **A tag is registered once, find-or-create like a template (§7.3), and tracked in the registry (§7.2)** — name, type, description, the tick it first appeared — so the AI reuses `cost` instead of quietly starting a second, parallel pool under a different spelling.
 
-**A value's type must match every tag it carries.** `get` feeds straight into reducers like `sum`/`avg`, which need numbers; a `ref` or `string` value can't answer to a numeric tag. A value declaring a tag whose type it doesn't match is a load error (§15) — caught once, not discovered the first time something tries to sum it.
+**A value's type must match every tag it carries.** `get` feeds straight into reducers like `sum`/`avg`, which need numbers; a `ref` or `str` value can't answer to a numeric tag. A value declaring a tag whose type it doesn't match is a load error (§15) — caught once, not discovered the first time something tries to sum it.
 
 **Tagging is inert on its own.** A tag nothing ever `get`s does nothing; `get`-ing a tag nothing has declared returns the empty set, which reduces to zero — the same softening as every other absent case in this engine (§3).
 
@@ -990,12 +990,12 @@ There is no `scope` and no `host`. An entity carries two independent refs, and t
 ENGINE
 
 owner       ref(actor)      who holds it
-location    ref(province)   where it is, or null for nothing on the map
+location    ref(province)   where it is, or `nowhere` for nothing on the map
 ```
 
 **They are independent, and both matter.** An army in enemy territory is owned by the invader and located in the defender's province — which is not an edge case, it is how §10.5's capture works, since an entity standing on a province it does not own is exactly what writes that province's `owner`. An occupation authority is the same shape.
 
-**A null `location` is permitted, not required.** Something owned by an actor and standing nowhere — a depopulated remnant, anything a scenario needs off the map without destroying it — simply has none. Every map mechanism already excludes it without a filter being written: §10.5's encounters fire on entities *sharing a tile* and null shares none, `p.entities` lists what is located in `p`, and §10.3 admits only entities declaring the relevant block.
+**A `nowhere` location is permitted, not required.** Something owned by an actor and standing nowhere — a depopulated remnant, anything a scenario needs off the map without destroying it — stands at `nowhere`, the id naming no province (§3, Defaults). Every map mechanism already excludes it without a filter being written: §10.5's encounters fire on entities *sharing a tile* and `nowhere` is no tile, `p.entities` lists what is located in `p`, and §10.3 admits only entities declaring the relevant block.
 
 **Both are values, because both change.** Position in the document is for what does not move. A unit defecting to another faction is an ownership change, and if position *were* ownership that would mean shifting a node between parents — an operation nothing else in the engine performs. Ownership changes for the same kinds of reason `location` does, so it gets the same treatment: a field, writable under whatever permission its type declares.
 
@@ -1418,7 +1418,7 @@ ENGINE
 id              holder identity
 type            which template a holder was built from
 owner           which actor holds it
-location        an entity's current province, or null
+location        an entity's current province, or `nowhere`
 destination     an entity's next province
 progress        movement toward destination
 entities        qualified: the set of entities on a province
@@ -1473,7 +1473,7 @@ liveliness     director-side narration of quiet actors (§12.6)
 - A formula referencing its own name other than via `prev.base` or `prev.effective`
 - A transaction targeting a formula
 - A reducer other than `count` over a set of holders
-- A reducer other than `count` over a map, which cannot guess between keys and values
+- A reducer other than `count` over a dict, which cannot guess between keys and values
 - A recursive function, a `while` loop, or a function that writes to the game state
 - A declaration colliding with a reserved name
 - A template naming a `holder` kind that does not exist
