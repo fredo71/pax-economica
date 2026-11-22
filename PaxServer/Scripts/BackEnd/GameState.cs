@@ -13,18 +13,22 @@ public class GameState
     // never ticked: a template only says what an instance may carry, and what it reads as when absent
     [JsonPropertyName("Institution")]
     public Dictionary<string, Institution> Templates { get; }              // keyed by institution name
+    // the scenario's functions (engineSpec.md §2, Functions), each its Python source as a list of lines, keyed by name.
+    // read and checked by FunctionReader and FunctionChecker when a game is created, and read again for every call
+    public Dictionary<string, List<string>> Functions { get; }
     [JsonPropertyName("Actor")]
     public Dictionary<string, Actor> Actors { get; }                        // keyed by actor tag
     public Dictionary<string, Province> Provinces { get; }                  // keyed by province id
     public World World { get; }
 
     [JsonConstructor]
-    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world, int seed = 0)
+    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world, int seed = 0, Dictionary<string, List<string>>? functions = null)
     {
         Require(IsNotNegative(turn), $"turn cannot be negative, not {turn}");
         Turn = turn;
         Seed = seed;
         Templates = templates ?? [];
+        Functions = functions ?? [];
         Actors = actors;
         Provinces = provinces;
         World = world;

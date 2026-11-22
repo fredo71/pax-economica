@@ -56,12 +56,27 @@ public static class FormulaNames
         LengthFunction, SumFunction, AverageFunction, MinimumFunction, MaximumFunction, AnyFunction, AllFunction,
         AbsoluteFunction, SignFunction, RoundFunction, IntegerFunction, ClampFunction,
         RandomFunction, UniformFunction, RandomIntegerFunction, ChoiceFunction,
-        HasAttributeFunction, FlattenFunction,
+        HasAttributeFunction, FlattenFunction, RangeFunction,
     ];
 
     public static bool IsReservedName(string name)
     {
         return ReservedNames.Contains(name);
+    }
+
+    // for i in range(n), only inside a function: the ints from 0 to n - 1, or from a to b - 1 with range(a, b)
+    public const string RangeFunction = "range";
+
+    // what a function's statement is checked and run as: a value sitting on no holder, so its names start from the
+    // roots or its locals, never from a sibling, @Kind or prev.base. its path and text are what a problem names
+    public const string FunctionsPathRoot = "functions";
+
+    public static Value CreateStatementValue(string functionName, SourceLine source)
+    {
+        const string AnyNumberType = "float";
+        Value statement = new(functionName, AnyNumberType, source.Text, new NumberResult(0));
+        statement.Path = $"{FunctionsPathRoot}.{functionName} line {source.Number}";
+        return statement;
     }
 
     // list[float](...): a call on list[...], so a list's type is written where the list is made (engineSpec.md §2)

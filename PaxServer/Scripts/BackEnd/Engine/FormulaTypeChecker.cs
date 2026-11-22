@@ -104,7 +104,8 @@ public static class FormulaTypeChecker
         return null;
     }
 
-    static FormulaType? FindNodeType(SyntaxNode node, TypeScope scope, List<string> problems)
+    // public for FunctionChecker, which checks each expression of a function's statements here
+    public static FormulaType? FindNodeType(SyntaxNode node, TypeScope scope, List<string> problems)
     {
         if (node is NumberNode number) return number.IsWhole ? new IntegerType() : new FloatType();
         if (node is BooleanNode) return new BooleanType();
@@ -130,6 +131,8 @@ public static class FormulaTypeChecker
         if (FormulaNames.IsTypedListCall(call)) return FindTypedListType(call, scope, problems);
         if (FormulaNames.IsNumberFunctionCall(call)) return FindNumberFunctionType(call, ((NameNode)call.Function).Name, scope, problems);
         if (call.Function is not NameNode function) return AddProblem(problems, scope.Value, call, "only list[T](...) and the built-in functions can be called yet");
+        if (scope.GameState.Functions.ContainsKey(function.Name)) return FindScenarioCallType(call, function.Name, scope, problems);
+        if (function.Name == FormulaNames.RangeFunction) return AddProblem(problems, scope.Value, call, "range(n) is only written after for ... in, inside a function");
         if (FormulaNames.ChanceFunctions.Contains(function.Name)) return FindChanceType(call, function.Name, scope, problems);
         if (function.Name == FormulaNames.HasAttributeFunction) return FindHasAttributeType(call, scope, problems);
         if (function.Name == FormulaNames.FlattenFunction) return FindFlattenType(call, scope, problems);
@@ -202,6 +205,27 @@ public static class FormulaTypeChecker
     {
         FindItemType(call.Arguments[0], FormulaNames.LengthFunction, scope, problems);
         return new IntegerType();
+    }
+
+    // a call to one of the scenario's functions: as many arguments as it has parameters, each of its parameter's type.
+    // a function that cannot be read gives null here; its own problems are listed when the functions are checked
+    static FormulaType? FindScenarioCallType(CallNode call, string functionName, TypeScope scope, List<string> problems)
+    {
+        List<string> readingProblems = [];
+        ScenarioFunction? function = FunctionReader.ReadFunction(functionName, scope.GameState.Functions[functionName], readingProblems);
+        if (function == null) return AddProblem(problems, scope.Value, call, $"function {functionName} cannot be read");
+        bool hasRightCount = call.Arguments.Count == function.Parameters.Count;
+        if (!hasRightCount) return AddProblem(problems, scope.Value, call, $"{functionName} takes {function.Parameters.Count} arguments, not {call.Arguments.Count}");
+
+        for (int index = 0; index < call.Arguments.Count; index++)
+        {
+            FunctionParameter parameter = function.Parameters[index];
+            FormulaType? expected = ReadWrittenType(parameter.Type);
+            FormulaType? found = FindNodeType(call.Arguments[index], scope, problems);
+            bool isWrongType = expected != null && found != null && !IsAssignable(found, expected);
+            if (isWrongType) AddProblem(problems, scope.Value, call.Arguments[index], $"{parameter.Name} of {functionName} must be {Describe(expected)}, found {Describe(found)}");
+        }
+        return ReadWrittenType(function.ResultType);
     }
 
     // hasattr(holder, "institution_x") or hasattr(holder, "institution_x.value"): the name is written, not computed, and a
@@ -396,6 +420,8 @@ public static class FormulaTypeChecker
         bool startsWithNearestHolder = node is MemberNode { Target: NearestHolderNode };
         if (startsWithNearestHolder && FindNodeType(((MemberNode)node).Target, scope, problems) == null) return null;
         if (path == null) return AddProblem(problems, scope.Value, node, "only names joined by dots can be read, or a province followed by an institution and a value: p.institution_x.value");
+        bool isInFunction = scope.Value.Path.StartsWith(FormulaNames.FunctionsPathRoot + ".");
+        if (isInFunction && node is NameNode unknown) return AddProblem(problems, scope.Value, node, $"{unknown.Name} is not a parameter or a local here: a local assigned inside a block (a loop, an if) lives only in that block, so assign it before the block to use it after");
         return AddProblem(problems, scope.Value, node, $"names nothing (looked for {path})");
     }
 
@@ -583,7 +609,7 @@ public static class FormulaTypeChecker
     }
 
     // an int counts wherever a float is expected (engineSpec.md §2), never the reverse; every other type must be exactly equal
-    static bool IsAssignable(FormulaType found, FormulaType expected)
+    public static bool IsAssignable(FormulaType found, FormulaType expected)
     {
         bool isIntegerWidened = found is IntegerType && expected is FloatType;
         return found == expected || isIntegerWidened;
@@ -630,7 +656,8 @@ public static class FormulaTypeChecker
         if (isWrongType) AddProblem(problems, scope.Value, node, $"{role} must be an int, found {Describe(found)}");
     }
 
-    static string Describe(FormulaType? type)
+    // public for FunctionChecker's messages
+    public static string Describe(FormulaType? type)
     {
         if (type is IntegerType) return "an int";
         if (type is FloatType) return "a float";

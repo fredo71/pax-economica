@@ -16,7 +16,8 @@ public static class FormulaEvaluator
         return EvaluateNode(tree, scope);
     }
 
-    static Result EvaluateNode(SyntaxNode node, EvaluationScope scope)
+    // public for FunctionRunner, which evaluates each expression of a function's statements here
+    public static Result EvaluateNode(SyntaxNode node, EvaluationScope scope)
     {
         if (node is NumberNode number) return new NumberResult(Saturate(number.Figure));
         if (node is BooleanNode boolean) return new BooleanResult(boolean.IsTrue);
@@ -37,6 +38,7 @@ public static class FormulaEvaluator
         if (FormulaNames.IsTypedListCall(call)) return EvaluateTypedList(call, scope);
         if (FormulaNames.IsNumberFunctionCall(call)) return EvaluateNumberFunction(call, ((NameNode)call.Function).Name, scope);
         if (call.Function is not NameNode function) throw DescribeTypeCheckBug(call, scope.Value, "only list[T](...) and the built-in functions can be called yet");
+        if (scope.GameState.Functions.ContainsKey(function.Name)) return EvaluateScenarioCall(call, function.Name, scope);
         if (FormulaNames.ChanceFunctions.Contains(function.Name)) return EvaluateChance(call, function.Name, scope);
         if (function.Name == FormulaNames.HasAttributeFunction) return EvaluateHasAttribute(call, scope);
         if (function.Name == FormulaNames.FlattenFunction) return EvaluateFlatten(call, scope);
@@ -48,6 +50,20 @@ public static class FormulaEvaluator
         if (FormulaNames.NumberReducers.Contains(function.Name)) return new NumberResult(ReduceNumbers(function.Name, items));
         if (FormulaNames.BooleanReducers.Contains(function.Name)) return new BooleanResult(ReduceBooleans(function.Name, items));
         throw DescribeTypeCheckBug(call, scope.Value, $"{function.Name} is not a function that is supported yet");
+    }
+
+    // the function is read again for every call, the plain version: reading a few lines costs nothing next to a tick
+    static Result EvaluateScenarioCall(CallNode call, string functionName, EvaluationScope scope)
+    {
+        List<string> readingProblems = [];
+        ScenarioFunction? function = FunctionReader.ReadFunction(functionName, scope.GameState.Functions[functionName], readingProblems);
+        if (function == null) throw DescribeTypeCheckBug(call, scope.Value, $"function {functionName} cannot be read");
+        List<Result> arguments = [];
+        foreach (SyntaxNode argument in call.Arguments)
+        {
+            arguments.Add(EvaluateNode(argument, scope));
+        }
+        return FunctionRunner.Run(function, arguments, scope.GameState);
     }
 
     // only what the holder itself carries counts, not what its template would give
@@ -276,7 +292,7 @@ public static class FormulaEvaluator
     }
 
     // nowhere is an id naming no province (§3)
-    static Result FindDefault(FormulaType type)
+    public static Result FindDefault(FormulaType type)
     {
         if (type is IntegerType or FloatType) return new NumberResult(DefaultFigure);
         if (type is BooleanType) return new BooleanResult(false);

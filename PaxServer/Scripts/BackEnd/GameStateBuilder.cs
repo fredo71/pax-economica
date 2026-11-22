@@ -14,8 +14,17 @@ public static class GameStateBuilder
         GameState? gameState = JsonSerializer.Deserialize<GameState>(gameStateJson, GameState.WebNames);
         if (gameState == null) throw new InvalidDataException($"{SampleGameStatePath} holds null, not a game state");
         ConfirmOutlinesMatch(gameState);
+        ConfirmFunctions(gameState);
         ConfirmFormulaTypes(gameState);
         return gameState;
+    }
+
+    // before the formulas, which may call them: throws listing every problem of every function
+    static void ConfirmFunctions(GameState gameState)
+    {
+        List<string> problems = FunctionChecker.CheckFunctions(gameState);
+        bool hasProblems = problems.Count > 0;
+        if (hasProblems) throw new InvalidDataException($"{SampleGameStatePath} has functions that fail their check:\n{string.Join("\n", problems)}");
     }
 
     // throws listing every problem of every formula, so they can all be fixed in one go

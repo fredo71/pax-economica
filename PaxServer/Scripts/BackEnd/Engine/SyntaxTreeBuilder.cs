@@ -25,6 +25,13 @@ public static class SyntaxTreeBuilder
     {
         List<Token>? tokens = TokenReader.ReadTokens(formula);
         if (tokens == null) return null;
+        return BuildTree(tokens);
+    }
+
+    // tokens already cut, ending with an End token: a function statement hands over the part of its line that is an
+    // expression (after return, between if and :). null when they do not form one expression
+    public static SyntaxNode? BuildTree(List<Token> tokens)
+    {
         int position = 0;
         SyntaxNode? tree = ReadExpression(tokens, ref position);
         if (tree == null) return null;

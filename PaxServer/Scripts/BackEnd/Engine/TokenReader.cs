@@ -17,6 +17,11 @@ public static class TokenReader
         ["True"] = TokenKind.True,
         ["False"] = TokenKind.False,
         ["None"] = TokenKind.None,
+        ["def"] = TokenKind.Def,
+        ["return"] = TokenKind.Return,
+        ["elif"] = TokenKind.Elif,
+        ["break"] = TokenKind.Break,
+        ["continue"] = TokenKind.Continue,
     };
 
     // checked before the one-character symbols, so "**" is never read as two "*"
@@ -28,6 +33,7 @@ public static class TokenReader
         [">="] = TokenKind.GreaterOrEqual,
         ["=="] = TokenKind.Equal,
         ["!="] = TokenKind.NotEqual,
+        ["->"] = TokenKind.Arrow,
     };
 
     static readonly Dictionary<char, TokenKind> OneCharacterSymbols = new()

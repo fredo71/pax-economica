@@ -17,6 +17,13 @@ public enum TokenKind
     False,
     None,
 
+    // the keywords only a function's statements use (engineSpec.md §2, Functions)
+    Def,
+    Return,
+    Elif,
+    Break,
+    Continue,
+
     Plus,
     Minus,
     Multiply,
@@ -39,7 +46,8 @@ public enum TokenKind
     Comma,
     Dot,
     Colon,
-    NamedArgumentEquals,    // the = in max(xs, key=lambda p: p.gdp)
+    NamedArgumentEquals,    // the = in max(xs, key=lambda p: p.gdp), and in an assignment inside a function
+    Arrow,                  // the -> before a function's result type
 
     End,
 }
