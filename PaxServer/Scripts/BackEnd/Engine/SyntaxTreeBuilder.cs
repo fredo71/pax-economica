@@ -421,7 +421,7 @@ public static class SyntaxTreeBuilder
     {
         bool foundEnd = found.Kind == TokenKind.End;
         string foundText = foundEnd ? "the end of the formula" : $"\"{found.Text}\"";
-        Console.WriteLine($"cannot build the formula at {found.Position}: {reason}, found {foundText}");
+        NoticeLog.Write($"cannot build the formula at {found.Position}: {reason}, found {foundText}");
         return null;
     }
 }

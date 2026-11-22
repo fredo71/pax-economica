@@ -13,6 +13,10 @@ node_modules/
 PaxServer/wwwroot/*.js
 PaxServer/wwwroot/*.js.map
 
+# ---- Notices ----
+# what the engine answered instead of failing, one file per run of the server or the tests (NoticeLog.cs)
+notices.log
+
 # ---- Map tools ----
 # local scripts that generated PaxServer/wwwroot/provinces.geojson; see tools/map/README.md
 tools/map/

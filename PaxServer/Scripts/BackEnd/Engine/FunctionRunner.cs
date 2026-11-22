@@ -33,7 +33,7 @@ public static class FunctionRunner
 
         FormulaType resultType = FormulaTypeChecker.ReadWrittenType(function.ResultType)!;
         Result fallback = FormulaEvaluator.FindDefault(resultType);
-        if (ending == Ending.OutOfSteps) Console.WriteLine($"function {function.Name}: went over its budget of {StepBudget} steps, so it gives the default of its result type");
+        if (ending == Ending.OutOfSteps) NoticeLog.Write($"function {function.Name}: went over its budget of {StepBudget} steps, so it gives the default of its result type");
         else throw new InvalidOperationException($"function {function.Name} ended without a return, yet it passed its check (its last statement is a return)");
         return fallback;
     }
@@ -100,7 +100,7 @@ public static class FunctionRunner
         bool isTooFarPastEnd = padding > MaximumPadding;
         if (isBeforeStart || isTooFarPastEnd)
         {
-            Console.WriteLine($"{notice}, so nothing is changed");
+            NoticeLog.Write($"{notice}, so nothing is changed");
             return;
         }
 
@@ -115,7 +115,7 @@ public static class FunctionRunner
             items.Add(item);
             steps += fillerCount;
             string padded = fillerCount == 0 ? "the item is added at the end" : $"{fillerCount} defaults are added before the item";
-            Console.WriteLine($"{notice}, so {padded}");
+            NoticeLog.Write($"{notice}, so {padded}");
         }
         else items[itemIndex] = item;
         locals[itemAssign.ListName] = new ListResult(list.Element, items);

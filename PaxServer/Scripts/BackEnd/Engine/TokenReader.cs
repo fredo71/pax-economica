@@ -160,7 +160,7 @@ public static class TokenReader
     // always returns null, so a failing step can return this directly
     static Token? ReportProblem(string formula, int problemPosition, string reason)
     {
-        Console.WriteLine($"cannot read \"{formula}\" at {problemPosition}: {reason}");
+        NoticeLog.Write($"cannot read \"{formula}\" at {problemPosition}: {reason}");
         return null;
     }
 

@@ -1,5 +1,6 @@
 using Microsoft.AspNetCore.StaticFiles;
 
+NoticeLog.StartNew();
 var builder = WebApplication.CreateBuilder(args);
 
 var gameManager = new GameManager();

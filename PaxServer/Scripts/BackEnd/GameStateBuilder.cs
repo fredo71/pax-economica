@@ -6,29 +6,34 @@ public static class GameStateBuilder
     const string SampleGameStatePath = "wwwroot/europe.json";
     const string MapFilePath = "wwwroot/provinces.geojson";
 
-    // throws if a file is missing or not valid JSON, the provinces do not match the map, or a formula fails
-    // its type check: the server has nothing to serve without it
     public static GameState Build()
     {
-        string gameStateJson = File.ReadAllText(SampleGameStatePath);
+        return Build(SampleGameStatePath, MapFilePath);
+    }
+
+    // throws if a file is missing or not valid JSON, the provinces do not match the map, or a function or a formula
+    // fails its check: there is nothing to play without it. the tests load their own documents through it
+    public static GameState Build(string gameStatePath, string mapPath)
+    {
+        string gameStateJson = File.ReadAllText(gameStatePath);
         GameState? gameState = JsonSerializer.Deserialize<GameState>(gameStateJson, GameState.WebNames);
-        if (gameState == null) throw new InvalidDataException($"{SampleGameStatePath} holds null, not a game state");
-        ConfirmOutlinesMatch(gameState);
-        ConfirmFunctions(gameState);
-        ConfirmFormulaTypes(gameState);
+        if (gameState == null) throw new InvalidDataException($"{gameStatePath} holds null, not a game state");
+        ConfirmOutlinesMatch(gameState, gameStatePath, mapPath);
+        ConfirmFunctions(gameState, gameStatePath);
+        ConfirmFormulaTypes(gameState, gameStatePath);
         return gameState;
     }
 
     // before the formulas, which may call them: throws listing every problem of every function
-    static void ConfirmFunctions(GameState gameState)
+    static void ConfirmFunctions(GameState gameState, string gameStatePath)
     {
         List<string> problems = FunctionChecker.CheckFunctions(gameState);
         bool hasProblems = problems.Count > 0;
-        if (hasProblems) throw new InvalidDataException($"{SampleGameStatePath} has functions that fail their check:\n{string.Join("\n", problems)}");
+        if (hasProblems) throw new InvalidDataException($"{gameStatePath} has functions that fail their check:\n{string.Join("\n", problems)}");
     }
 
     // throws listing every problem of every formula, so they can all be fixed in one go
-    static void ConfirmFormulaTypes(GameState gameState)
+    static void ConfirmFormulaTypes(GameState gameState, string gameStatePath)
     {
         List<string> problems = [];
         foreach (Value value in gameState.GetValues())
@@ -38,28 +43,28 @@ public static class GameStateBuilder
         }
 
         bool hasProblems = problems.Count > 0;
-        if (hasProblems) throw new InvalidDataException($"{SampleGameStatePath} has formulas that fail their type check:\n{string.Join("\n", problems)}");
+        if (hasProblems) throw new InvalidDataException($"{gameStatePath} has formulas that fail their type check:\n{string.Join("\n", problems)}");
     }
 
     // throws naming the first province without an outline, or the first outline without a province
-    static void ConfirmOutlinesMatch(GameState gameState)
+    static void ConfirmOutlinesMatch(GameState gameState, string gameStatePath, string mapPath)
     {
-        HashSet<string> outlineIds = ReadOutlineIds(MapFilePath);
+        HashSet<string> outlineIds = ReadOutlineIds(mapPath);
 
         foreach (string provinceId in gameState.Provinces.Keys)
         {
-            if (!outlineIds.Contains(provinceId)) throw new InvalidDataException($"province {provinceId} of {SampleGameStatePath} has no outline in {MapFilePath}");
+            if (!outlineIds.Contains(provinceId)) throw new InvalidDataException($"province {provinceId} of {gameStatePath} has no outline in {mapPath}");
         }
 
         foreach (string outlineId in outlineIds)
         {
-            if (!gameState.Provinces.ContainsKey(outlineId)) throw new InvalidDataException($"outline {outlineId} of {MapFilePath} has no province in {SampleGameStatePath}");
+            if (!gameState.Provinces.ContainsKey(outlineId)) throw new InvalidDataException($"outline {outlineId} of {mapPath} has no province in {gameStatePath}");
         }
     }
 
-    static HashSet<string> ReadOutlineIds(string mapFilePath)
+    static HashSet<string> ReadOutlineIds(string mapPath)
     {
-        using JsonDocument map = JsonDocument.Parse(File.ReadAllText(mapFilePath));
+        using JsonDocument map = JsonDocument.Parse(File.ReadAllText(mapPath));
         HashSet<string> outlineIds = [];
         foreach (JsonElement feature in map.RootElement.GetProperty("features").EnumerateArray())
         {

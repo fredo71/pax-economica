@@ -1,0 +1,382 @@
+{
+  "Turn": 0,
+  "Seed": 1,
+  "Institution": {
+    "institution_economy_province": {
+      "DisplayName": "Economy",
+      "Values": {
+        "gdp": {
+          "DisplayName": "GDP",
+          "Type": "float",
+          "Formula": "prev.base",
+          "calculated_value": 0
+        },
+        "growth": {
+          "DisplayName": "Growth",
+          "Type": "float",
+          "Formula": "prev.base",
+          "calculated_value": 0
+        }
+      }
+    },
+    "institution_geography": {
+      "DisplayName": "Geography",
+      "Values": {
+        "neighbors": {
+          "DisplayName": "Neighbors",
+          "Type": "list[ref(province)]",
+          "Formula": "prev.base",
+          "calculated_value": []
+        },
+        "crossing_cost": {
+          "DisplayName": "Crossing cost",
+          "Type": "float",
+          "Formula": "prev.base",
+          "calculated_value": 2
+        }
+      }
+    },
+    "technology": {
+      "DisplayName": "Technology",
+      "Values": {
+        "tech": {
+          "DisplayName": "Tech",
+          "Type": "float",
+          "Formula": "prev.base",
+          "calculated_value": 0
+        }
+      }
+    },
+    "statistics": {
+      "DisplayName": "Statistics",
+      "Values": {
+        "total_gdp": {
+          "DisplayName": "Total GDP",
+          "Type": "float",
+          "Formula": "prev.base",
+          "calculated_value": 0
+        }
+      }
+    },
+    "institution_nation": {
+      "DisplayName": "Nation",
+      "Values": {
+        "gdp": {
+          "DisplayName": "GDP",
+          "Type": "float",
+          "Formula": "prev.base",
+          "calculated_value": 0
+        }
+      }
+    },
+    "institution_army": {
+      "DisplayName": "Army",
+      "Values": {
+        "strength": {
+          "DisplayName": "Strength",
+          "Type": "int",
+          "Formula": "prev.base",
+          "calculated_value": 0
+        },
+        "destination": {
+          "DisplayName": "Destination",
+          "Type": "ref(province)",
+          "Formula": "prev.base",
+          "calculated_value": "nowhere"
+        }
+      }
+    }
+  },
+  "Actor": {
+    "bel": {
+      "Name": "Belgium",
+      "Colour": "#cf8a26",
+      "Institution": {
+        "institution_nation": {
+          "DisplayName": "Nation",
+          "Values": {
+            "gdp": {
+              "DisplayName": "GDP",
+              "Type": "float",
+              "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+              "calculated_value": 0
+            }
+          }
+        }
+      },
+      "Entity": {
+        "army_1": {
+          "Name": "Belgian Army",
+          "Type": "entity_army",
+          "Location": {
+            "DisplayName": "Location",
+            "Type": "ref(province)",
+            "Formula": "prev.base",
+            "calculated_value": "be_vwv"
+          },
+          "Institution": {
+            "institution_army": {
+              "DisplayName": "Army",
+              "Values": {
+                "strength": {
+                  "DisplayName": "Strength",
+                  "Type": "int",
+                  "Formula": "prev.base",
+                  "calculated_value": 10000
+                },
+                "destination": {
+                  "DisplayName": "Destination",
+                  "Type": "ref(province)",
+                  "Formula": "prev.base",
+                  "calculated_value": "nl_nb"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "fra": {
+      "Name": "France",
+      "Colour": "#2b5fb3",
+      "Institution": {
+        "institution_nation": {
+          "DisplayName": "Nation",
+          "Values": {
+            "gdp": {
+              "DisplayName": "GDP",
+              "Type": "float",
+              "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+              "calculated_value": 0
+            }
+          }
+        }
+      }
+    },
+    "nld": {
+      "Name": "Netherlands",
+      "Colour": "#e0702c",
+      "Institution": {
+        "institution_nation": {
+          "DisplayName": "Nation",
+          "Values": {
+            "gdp": {
+              "DisplayName": "GDP",
+              "Type": "float",
+              "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
+              "calculated_value": 0
+            }
+          }
+        }
+      }
+    }
+  },
+  "Provinces": {
+    "be_vwv": {
+      "Name": "Flemish",
+      "owner": "bel",
+      "Institution": {
+        "institution_economy_province": {
+          "DisplayName": "Economy",
+          "Values": {
+            "gdp": {
+              "DisplayName": "GDP",
+              "Type": "float",
+              "Formula": "prev.base + growth*prev.base*world.technology.tech",
+              "calculated_value": 100
+            },
+            "growth": {
+              "DisplayName": "Growth",
+              "Type": "float",
+              "Formula": "0.5",
+              "calculated_value": 0.5
+            }
+          }
+        },
+        "institution_geography": {
+          "DisplayName": "Geography",
+          "Values": {
+            "neighbors": {
+              "DisplayName": "Neighbors",
+              "Type": "list[ref(province)]",
+              "Formula": "prev.base",
+              "calculated_value": [
+                "be_wlx",
+                "fr_62",
+                "nl_nb"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "be_wlx": {
+      "Name": "Walloon",
+      "owner": "bel",
+      "Institution": {
+        "institution_economy_province": {
+          "DisplayName": "Economy",
+          "Values": {
+            "gdp": {
+              "DisplayName": "GDP",
+              "Type": "float",
+              "Formula": "prev.base + growth*prev.base*world.technology.tech",
+              "calculated_value": 50
+            },
+            "growth": {
+              "DisplayName": "Growth",
+              "Type": "float",
+              "Formula": "0.5",
+              "calculated_value": 0.5
+            }
+          }
+        },
+        "institution_geography": {
+          "DisplayName": "Geography",
+          "Values": {
+            "neighbors": {
+              "DisplayName": "Neighbors",
+              "Type": "list[ref(province)]",
+              "Formula": "prev.base",
+              "calculated_value": [
+                "be_vwv",
+                "fr_62"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "fr_62": {
+      "Name": "Pas-de-Calais",
+      "owner": "fra",
+      "Institution": {
+        "institution_economy_province": {
+          "DisplayName": "Economy",
+          "Values": {
+            "gdp": {
+              "DisplayName": "GDP",
+              "Type": "float",
+              "Formula": "prev.base + growth*prev.base*world.technology.tech",
+              "calculated_value": 80
+            },
+            "growth": {
+              "DisplayName": "Growth",
+              "Type": "float",
+              "Formula": "0.5",
+              "calculated_value": 0.5
+            }
+          }
+        },
+        "institution_geography": {
+          "DisplayName": "Geography",
+          "Values": {
+            "neighbors": {
+              "DisplayName": "Neighbors",
+              "Type": "list[ref(province)]",
+              "Formula": "prev.base",
+              "calculated_value": [
+                "be_vwv",
+                "be_wlx"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "nl_nb": {
+      "Name": "Noord-Brabant",
+      "owner": "nld",
+      "Institution": {
+        "institution_economy_province": {
+          "DisplayName": "Economy",
+          "Values": {
+            "gdp": {
+              "DisplayName": "GDP",
+              "Type": "float",
+              "Formula": "prev.base + growth*prev.base*world.technology.tech",
+              "calculated_value": 120
+            },
+            "growth": {
+              "DisplayName": "Growth",
+              "Type": "float",
+              "Formula": "0.5",
+              "calculated_value": 0.5
+            }
+          }
+        },
+        "institution_geography": {
+          "DisplayName": "Geography",
+          "Values": {
+            "neighbors": {
+              "DisplayName": "Neighbors",
+              "Type": "list[ref(province)]",
+              "Formula": "prev.base",
+              "calculated_value": [
+                "be_vwv"
+              ]
+            }
+          }
+        }
+      }
+    }
+  },
+  "World": {
+    "Institution": {
+      "technology": {
+        "DisplayName": "Technology",
+        "Values": {
+          "tech": {
+            "DisplayName": "Tech",
+            "Type": "float",
+            "Formula": "0.01",
+            "calculated_value": 0.01
+          }
+        }
+      },
+      "statistics": {
+        "DisplayName": "Statistics",
+        "Values": {
+          "total_gdp": {
+            "DisplayName": "Total GDP",
+            "Type": "float",
+            "Formula": "sum(p.institution_economy_province.gdp for p in provinces)",
+            "calculated_value": 0
+          }
+        }
+      }
+    }
+  },
+  "Functions": {
+    "next_step": [
+      "def next_step(start: ref(province), goal: ref(province)) -> ref(province):",
+      "    # breadth-first search: the first province on a shortest route from start to goal, or start when there is none",
+      "    reached = list[ref(province)]([start])",
+      "    came_from = list[ref(province)]([start])",
+      "    frontier = list[ref(province)]([start])",
+      "    for ring in range(len(provinces)):",
+      "        if goal in reached:",
+      "            break",
+      "        next_frontier = list[ref(province)]()",
+      "        for here in frontier:",
+      "            for there in here.institution_geography.neighbors:",
+      "                if there not in reached:",
+      "                    reached.append(there)",
+      "                    came_from.append(here)",
+      "                    next_frontier.append(there)",
+      "        frontier = list[ref(province)](next_frontier)",
+      "    if goal not in reached:",
+      "        return start",
+      "    step = goal",
+      "    for walked in range(len(reached)):",
+      "        parent = start",
+      "        for i in range(len(reached)):",
+      "            if reached[i] == step:",
+      "                parent = came_from[i]",
+      "        if parent == start:",
+      "            return step",
+      "        step = parent",
+      "    return start"
+    ]
+  }
+}

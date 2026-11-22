@@ -573,7 +573,7 @@ public static class FormulaEvaluator
     // what the evaluator answered instead of failing (§2: where Python would raise, this language answers and logs)
     static void PrintNotice(SyntaxNode node, Value value, string notice)
     {
-        Console.WriteLine($"{value.Path}: \"{value.Formula}\" at {node.Position}: {notice}");
+        NoticeLog.Write($"{value.Path}: \"{value.Formula}\" at {node.Position}: {notice}");
     }
 
     // returned rather than thrown here, so the caller's `throw` shows the compiler that the path ends
