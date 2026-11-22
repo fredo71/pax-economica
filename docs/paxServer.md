@@ -274,12 +274,9 @@ Kept as built:
 - Every list has a known type, always: `choice`, and `min`/`max` with `key=`, take only typed lists.
 - `hasattr` answers whether the holder itself carries the value.
 - In functions: a local lives in its block (stricter than Python, to keep the AI's code simple); `break`, `continue` and a `return` last are kept; the budget of 100,000 steps per call is kept.
-- Changed after review: `**` takes an `int` exponent, so `int ** int` is an int and a negative exponent gives 0 and logs (a function giving imaginary numbers explicitly may come much later); `xs[i] = item` past the end pads the list with defaults, up to 1,000, and before the start changes nothing, both logged; a list is given a second name only by an open copy, `ys = list[T](xs)`, `ys = xs` being refused.
+- Changed after review: `**` takes an `int` exponent, so `int ** int` is an int and a negative exponent gives 0 and logs (a function giving imaginary numbers explicitly may come much later); `xs[i] = item` past the end pads the list with defaults, up to 1,000, and before the start changes nothing, both logged; a list is given a second name only by an open copy, `ys = list[T](xs)`, `ys = xs` being refused; and wherever else Python would share a list (a list put into a list, a parameter's or a loop item's list changed or returned), it is refused until copied openly, so every function accepted gives Python's answer.
 - Lists are values, never shared references: everything the AI reads must be visible where it reads it, and a hidden second name for the same list is not.
 - In `europe.json`: the French army, `crossing_cost` on the template, and picking again when no route exists.
-
-Agreed, to build:
-- **Lists Python would share are refused in functions**: changing a list passed in as a parameter, or the loop's item when it is a list. Copy it into a local first, change the copy, and write it back by index (`row = list[int](grid[i])`, `row.append(1)`, `grid[i] = row`), so every function accepted gives the same answer in Python.
 
 Chance keeps no counter: a function's draws are placed under the call that ran it instead (engineSpec.md §2 Chance). The AI will need debugging tools, and explicit instructions on what the language does and does not accept, where it differs from Python. The army's route is checked by trace, not shown on the page, as the user prefers. Next after these: tests (docs/testing.md).
 

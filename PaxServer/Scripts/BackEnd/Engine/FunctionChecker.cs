@@ -7,6 +7,11 @@ public static class FunctionChecker
     // what every statement of one function is checked against: the function, the game it reads, and its result's type
     record FunctionContext(ScenarioFunction Function, GameState GameState, FormulaType? ResultType);
 
+    // where a block sits: how many loops it is inside, and which names hold a list Python would share with someone
+    // else (a parameter's, or a loop's item). such a list is never changed or returned bare, since Python would change
+    // or hand out the original and this language a copy: refusing it keeps every accepted function Python's answer
+    record BlockContext(int LoopDepth, IReadOnlySet<string> SharedLists);
+
     // every problem of every function, reading, types and recursion. empty when all are sound
     public static List<string> CheckFunctions(GameState gameState)
     {
@@ -27,6 +32,7 @@ public static class FunctionChecker
     static void CheckFunction(ScenarioFunction function, GameState gameState, List<string> problems)
     {
         Dictionary<string, FormulaType> locals = [];
+        HashSet<string> sharedLists = [];
         foreach (FunctionParameter parameter in function.Parameters)
         {
             FormulaType? parameterType = FormulaTypeChecker.ReadWrittenType(parameter.Type);
@@ -34,37 +40,39 @@ public static class FunctionChecker
             if (FormulaNames.IsReservedName(parameter.Name)) problems.Add($"function {function.Name}: {parameter.Name} already means something, so it cannot name a parameter");
             if (locals.ContainsKey(parameter.Name)) problems.Add($"function {function.Name}: two parameters are called {parameter.Name}");
             if (parameterType != null) locals[parameter.Name] = parameterType;
+            if (parameterType is ListType) sharedLists.Add(parameter.Name);
         }
 
         FormulaType? resultType = FormulaTypeChecker.ReadWrittenType(function.ResultType);
         if (resultType == null) problems.Add($"function {function.Name}: the result's type is not a type that is supported yet");
         FunctionContext context = new(function, gameState, resultType);
         const int OutsideAnyLoop = 0;
-        CheckBlock(context, function.Body, locals, OutsideAnyLoop, problems);
+        BlockContext body = new(OutsideAnyLoop, sharedLists);
+        CheckBlock(context, function.Body, locals, body, problems);
 
         bool endsWithReturn = function.Body.Count > 0 && function.Body[^1] is ReturnStatement;
         if (!endsWithReturn) problems.Add($"function {function.Name}: its last statement must be a return, so no path can end without an answer");
     }
 
     // the block sees the locals around it, and any it adds are forgotten at its end
-    static void CheckBlock(FunctionContext context, IReadOnlyList<Statement> statements, Dictionary<string, FormulaType> outerLocals, int loopDepth, List<string> problems)
+    static void CheckBlock(FunctionContext context, IReadOnlyList<Statement> statements, Dictionary<string, FormulaType> outerLocals, BlockContext block, List<string> problems)
     {
         Dictionary<string, FormulaType> locals = new(outerLocals);
         foreach (Statement statement in statements)
         {
-            CheckStatement(context, statement, locals, loopDepth, problems);
+            CheckStatement(context, statement, locals, block, problems);
         }
     }
 
-    static void CheckStatement(FunctionContext context, Statement statement, Dictionary<string, FormulaType> locals, int loopDepth, List<string> problems)
+    static void CheckStatement(FunctionContext context, Statement statement, Dictionary<string, FormulaType> locals, BlockContext block, List<string> problems)
     {
         if (statement is AssignStatement assign) CheckAssign(context, assign, locals, problems);
-        else if (statement is ItemAssignStatement itemAssign) CheckListChange(context, itemAssign.ListName, itemAssign.Value, itemAssign.Index, itemAssign.Source, locals, problems);
-        else if (statement is AppendStatement append) CheckListChange(context, append.ListName, append.Item, null, append.Source, locals, problems);
-        else if (statement is ReturnStatement returned) CheckReturn(context, returned, locals, problems);
-        else if (statement is ForStatement loop) CheckFor(context, loop, locals, loopDepth, problems);
-        else if (statement is IfStatement choice) CheckIf(context, choice, locals, loopDepth, problems);
-        else if (loopDepth == 0) AddProblem(context, statement.Source, problems, "break and continue are only written inside a for loop");
+        else if (statement is ItemAssignStatement itemAssign) CheckListChange(context, itemAssign.ListName, itemAssign.Value, itemAssign.Index, itemAssign.Source, locals, block.SharedLists, problems);
+        else if (statement is AppendStatement append) CheckListChange(context, append.ListName, append.Item, null, append.Source, locals, block.SharedLists, problems);
+        else if (statement is ReturnStatement returned) CheckReturn(context, returned, locals, block.SharedLists, problems);
+        else if (statement is ForStatement loop) CheckFor(context, loop, locals, block, problems);
+        else if (statement is IfStatement choice) CheckIf(context, choice, locals, block, problems);
+        else if (block.LoopDepth == 0) AddProblem(context, statement.Source, problems, "break and continue are only written inside a for loop");
     }
 
     // the first assignment sets the local's type, written (x: float = 0) or seen from the value (x = 0 is an int)
@@ -107,7 +115,7 @@ public static class FunctionChecker
     }
 
     // name.append(item), or name[index] = value when index is given: the local must be a list, and the item of its type
-    static void CheckListChange(FunctionContext context, string listName, SyntaxNode item, SyntaxNode? index, SourceLine source, Dictionary<string, FormulaType> locals, List<string> problems)
+    static void CheckListChange(FunctionContext context, string listName, SyntaxNode item, SyntaxNode? index, SourceLine source, Dictionary<string, FormulaType> locals, IReadOnlySet<string> sharedLists, List<string> problems)
     {
         bool isLocalList = locals.TryGetValue(listName, out FormulaType? listType) && listType is ListType;
         if (!isLocalList)
@@ -115,6 +123,7 @@ public static class FunctionChecker
             AddProblem(context, source, problems, $"{listName} is not a local list, so it cannot be changed");
             return;
         }
+        if (sharedLists.Contains(listName)) AddProblem(context, source, problems, $"{listName} holds a list Python would share with the caller or the loop's list, and change there too: copy it into a new local first, with list[T]({listName}), and change the copy");
         ListType list = (ListType)listType!;
         if (index != null)
         {
@@ -123,17 +132,21 @@ public static class FunctionChecker
             if (isWrongIndex) AddProblem(context, source, problems, "an index must be an int");
         }
         FormulaType? itemType = FindExpressionType(context, item, source, locals, problems);
+        bool isListNamedTwice = itemType is ListType && item is not CallNode;
+        if (isListNamedTwice) AddProblem(context, source, problems, $"a list put into {listName} would also stay under its own name, which Python shares and this language copies: to copy it openly, write list[T](that list), T being the type of its items");
         CheckFits(context, itemType, list.Element, $"an item of {listName}", source, problems);
     }
 
-    static void CheckReturn(FunctionContext context, ReturnStatement returned, Dictionary<string, FormulaType> locals, List<string> problems)
+    static void CheckReturn(FunctionContext context, ReturnStatement returned, Dictionary<string, FormulaType> locals, IReadOnlySet<string> sharedLists, List<string> problems)
     {
         FormulaType? valueType = FindExpressionType(context, returned.Value, returned.Source, locals, problems);
+        bool returnsSharedList = returned.Value is NameNode name && sharedLists.Contains(name.Name);
+        if (returnsSharedList) AddProblem(context, returned.Source, problems, "this list is shared with the caller or the loop's list in Python, so the caller would receive the original: return a copy, with list[T](...) around it");
         if (context.ResultType != null) CheckFits(context, valueType, context.ResultType, "the result", returned.Source, problems);
     }
 
     // for x in xs gives x each item's type; for i in range(n) or range(a, b) gives i an int
-    static void CheckFor(FunctionContext context, ForStatement loop, Dictionary<string, FormulaType> locals, int loopDepth, List<string> problems)
+    static void CheckFor(FunctionContext context, ForStatement loop, Dictionary<string, FormulaType> locals, BlockContext block, List<string> problems)
     {
         FormulaType? itemType = FindLoopItemType(context, loop, locals, problems);
         if (FormulaNames.IsReservedName(loop.VariableName)) AddProblem(context, loop.Source, problems, $"{loop.VariableName} already means something, so it cannot name each item");
@@ -141,7 +154,10 @@ public static class FunctionChecker
 
         Dictionary<string, FormulaType> inside = new(locals);
         if (itemType != null) inside[loop.VariableName] = itemType;
-        CheckBlock(context, loop.Body, inside, loopDepth + 1, problems);
+        HashSet<string> sharedInside = [.. block.SharedLists];
+        if (itemType is ListType) sharedInside.Add(loop.VariableName);
+        BlockContext loopBody = new(block.LoopDepth + 1, sharedInside);
+        CheckBlock(context, loop.Body, inside, loopBody, problems);
     }
 
     static FormulaType? FindLoopItemType(FunctionContext context, ForStatement loop, Dictionary<string, FormulaType> locals, List<string> problems)
@@ -170,7 +186,7 @@ public static class FunctionChecker
         return null;
     }
 
-    static void CheckIf(FunctionContext context, IfStatement choice, Dictionary<string, FormulaType> locals, int loopDepth, List<string> problems)
+    static void CheckIf(FunctionContext context, IfStatement choice, Dictionary<string, FormulaType> locals, BlockContext block, List<string> problems)
     {
         foreach (IfBranch branch in choice.Branches)
         {
@@ -180,7 +196,7 @@ public static class FunctionChecker
                 bool isWrongCondition = conditionType != null && conditionType is not BooleanType;
                 if (isWrongCondition) AddProblem(context, choice.Source, problems, $"a condition must be a bool, found {FormulaTypeChecker.Describe(conditionType)}");
             }
-            CheckBlock(context, branch.Body, locals, loopDepth, problems);
+            CheckBlock(context, branch.Body, locals, block, problems);
         }
     }
 
