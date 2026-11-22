@@ -7,6 +7,9 @@ public static class FunctionRunner
     // each call from an expression gets its own budget: enough for a search over every province's neighbours
     public const int StepBudget = 100_000;
 
+    // xs[i] = item further past the end than this is taken as a mistake, not a list to grow
+    public const int MaximumPadding = 1_000;
+
     // how a statement or a block ended: carried up through the blocks until a loop or the function handles it
     enum Ending { Finished, Returned, Broke, Continued, OutOfSteps }
 
@@ -58,7 +61,7 @@ public static class FunctionRunner
 
         if (statement is AssignStatement assign) locals[assign.Name] = Evaluate(call, assign.Value, assign.Source, locals);
         if (statement is AppendStatement append) Append(call, append, locals);
-        if (statement is ItemAssignStatement itemAssign) AssignItem(call, itemAssign, locals);
+        if (statement is ItemAssignStatement itemAssign) AssignItem(call, itemAssign, locals, ref steps);
         if (statement is ReturnStatement returnStatement)
         {
             returned = Evaluate(call, returnStatement.Value, returnStatement.Source, locals);
@@ -78,23 +81,42 @@ public static class FunctionRunner
         locals[append.ListName] = new ListResult(list.Element, [.. list.Items, item]);
     }
 
-    // an index past either end changes the nearest item, as reading one reads the nearest (§2); an empty list has
-    // no item to change, so nothing happens and it logs
-    static void AssignItem(FunctionCall call, ItemAssignStatement itemAssign, Dictionary<string, Result> locals)
+    // a negative index counts from the end, as in Python. past the end, the list is padded with its element type's
+    // default up to the index, each default costing a step so a loop cannot grow a list past the budget; past the
+    // start, or more than MaximumPadding past the end, nothing changes. every index out of range logs
+    static void AssignItem(FunctionCall call, ItemAssignStatement itemAssign, Dictionary<string, Result> locals, ref int steps)
     {
         ListResult list = (ListResult)locals[itemAssign.ListName];
         double position = ((NumberResult)Evaluate(call, itemAssign.Index, itemAssign.Source, locals)).Figure;
         Result item = Evaluate(call, itemAssign.Value, itemAssign.Source, locals);
-        bool isEmpty = list.Items.Count == 0;
-        if (isEmpty)
+        int count = list.Items.Count;
+        double fromStart = position < 0 ? position + count : position;
+        string written = FormattableString.Invariant($"{itemAssign.ListName}[{position}]");
+        string notice = $"function {call.Function.Name}, line {itemAssign.Source.Number}: {written} is out of range for a list of {count}";
+
+        bool isBeforeStart = fromStart < 0;
+        double padding = fromStart - count;
+        bool isTooFarPastEnd = padding > MaximumPadding;
+        if (isBeforeStart || isTooFarPastEnd)
         {
-            Console.WriteLine($"function {call.Function.Name}, line {itemAssign.Source.Number}: {itemAssign.ListName} is empty, so nothing is changed");
+            Console.WriteLine($"{notice}, so nothing is changed");
             return;
         }
-        double fromStart = position < 0 ? position + list.Items.Count : position;
-        int itemIndex = (int)Math.Clamp(fromStart, 0, list.Items.Count - 1);
+
         List<Result> items = [.. list.Items];
-        items[itemIndex] = item;
+        int itemIndex = (int)fromStart;
+        bool isPastEnd = itemIndex >= count;
+        if (isPastEnd)
+        {
+            Result filler = FormulaEvaluator.FindDefault(list.Element);
+            int fillerCount = itemIndex - count;
+            items.AddRange(Enumerable.Repeat(filler, fillerCount));
+            items.Add(item);
+            steps += fillerCount;
+            string padded = fillerCount == 0 ? "the item is added at the end" : $"{fillerCount} defaults are added before the item";
+            Console.WriteLine($"{notice}, so {padded}");
+        }
+        else items[itemIndex] = item;
         locals[itemAssign.ListName] = new ListResult(list.Element, items);
     }
 

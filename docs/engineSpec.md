@@ -326,7 +326,7 @@ Every loop ends, since a list cannot grow while it is walked and `n` is fixed. *
 - **A local lives in the block it was first assigned in**, unlike Python: one assigned inside a loop or an `if` is unknown after it, so it can never be read before it is set. Assign it before the block to use it after.
 - **The last statement is a `return`**, so no path can end without an answer.
 - **A list is a value**, unlike Python: assigning it to a second name copies it, so appending to a local can never change anything else. A loop reads its list once, when it starts.
-- **`xs[i] = item` past either end changes the nearest item**, as reading does; on an empty list it changes nothing, and logs.
+- **`xs[i] = item` past the end pads the list** with its element type's default up to `i`, then sets the item; more than 1,000 past the end, or before the start (a negative index counts from the end, as in Python), it changes nothing. Every index out of range logs. Each default added costs a step, so no loop can grow a list past the budget.
 - **The budget is 100,000 steps per call from a formula**, each statement and each turn of a loop costing one. `range(n)` is never built as a list, so `range(10**12)` costs only the steps it runs before the budget stops it.
 - **A function sits on no holder**: its names are its parameters, its locals and the roots (`provinces`, `world.technology.tech`), never a sibling, `prev.base` or `@Kind`.
 
