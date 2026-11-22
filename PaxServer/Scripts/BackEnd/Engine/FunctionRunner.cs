@@ -106,11 +106,19 @@ public static class FunctionRunner
         foreach (Result item in items)
         {
             steps++;
-            if (steps > StepBudget) { ending = Ending.OutOfSteps; break; }
+            if (steps > StepBudget)
+            {
+                ending = Ending.OutOfSteps;
+                break;
+            }
             locals[loop.VariableName] = item;
             Ending bodyEnding = RunBlock(call, loop.Body, locals, ref steps, ref returned);
             if (bodyEnding == Ending.Broke) break;
-            if (bodyEnding is Ending.Returned or Ending.OutOfSteps) { ending = bodyEnding; break; }
+            if (bodyEnding is Ending.Returned or Ending.OutOfSteps)
+            {
+                ending = bodyEnding;
+                break;
+            }
         }
         locals.Remove(loop.VariableName);
         return ending;

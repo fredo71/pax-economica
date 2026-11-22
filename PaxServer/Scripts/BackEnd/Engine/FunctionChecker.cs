@@ -75,15 +75,31 @@ public static class FunctionChecker
         if (assign.DeclaredType != null)
         {
             FormulaType? declared = FormulaTypeChecker.ReadWrittenType(assign.DeclaredType);
-            if (declared == null) { AddProblem(context, assign.Source, problems, "this is not a type that is supported yet"); return; }
-            if (isKnown && knownType != declared) { AddProblem(context, assign.Source, problems, $"{assign.Name} is already {FormulaTypeChecker.Describe(knownType)}, and keeps that type"); return; }
+            if (declared == null)
+            {
+                AddProblem(context, assign.Source, problems, "this is not a type that is supported yet");
+                return;
+            }
+            if (isKnown && knownType != declared)
+            {
+                AddProblem(context, assign.Source, problems, $"{assign.Name} is already {FormulaTypeChecker.Describe(knownType)}, and keeps that type");
+                return;
+            }
             CheckFits(context, valueType, declared, assign.Name, assign.Source, problems);
             locals[assign.Name] = declared;
             return;
         }
 
-        if (isKnown) { CheckFits(context, valueType, knownType!, assign.Name, assign.Source, problems); return; }
-        if (FormulaNames.IsReservedName(assign.Name)) { AddProblem(context, assign.Source, problems, $"{assign.Name} already means something, so it cannot name a local"); return; }
+        if (isKnown)
+        {
+            CheckFits(context, valueType, knownType!, assign.Name, assign.Source, problems);
+            return;
+        }
+        if (FormulaNames.IsReservedName(assign.Name))
+        {
+            AddProblem(context, assign.Source, problems, $"{assign.Name} already means something, so it cannot name a local");
+            return;
+        }
         if (valueType != null) locals[assign.Name] = valueType;
     }
 
@@ -91,7 +107,11 @@ public static class FunctionChecker
     static void CheckListChange(FunctionContext context, string listName, SyntaxNode item, SyntaxNode? index, SourceLine source, Dictionary<string, FormulaType> locals, List<string> problems)
     {
         bool isLocalList = locals.TryGetValue(listName, out FormulaType? listType) && listType is ListType;
-        if (!isLocalList) { AddProblem(context, source, problems, $"{listName} is not a local list, so it cannot be changed"); return; }
+        if (!isLocalList)
+        {
+            AddProblem(context, source, problems, $"{listName} is not a local list, so it cannot be changed");
+            return;
+        }
         ListType list = (ListType)listType!;
         if (index != null)
         {
@@ -126,7 +146,11 @@ public static class FunctionChecker
         if (loop.Items is CallNode { Function: NameNode { Name: FormulaNames.RangeFunction } } range)
         {
             bool hasOneOrTwoBounds = range.Arguments.Count is 1 or 2;
-            if (!hasOneOrTwoBounds) { AddProblem(context, loop.Source, problems, "range takes one int, or two: range(n), range(a, b)"); return null; }
+            if (!hasOneOrTwoBounds)
+            {
+                AddProblem(context, loop.Source, problems, "range takes one int, or two: range(n), range(a, b)");
+                return null;
+            }
             foreach (SyntaxNode bound in range.Arguments)
             {
                 FormulaType? boundType = FindExpressionType(context, bound, loop.Source, locals, problems);
@@ -205,10 +229,18 @@ public static class FunctionChecker
         foreach (Statement statement in statements)
         {
             if (statement is AssignStatement assign) AddCalledFunctions(assign.Value, functionNames, called);
-            if (statement is ItemAssignStatement itemAssign) { AddCalledFunctions(itemAssign.Index, functionNames, called); AddCalledFunctions(itemAssign.Value, functionNames, called); }
+            if (statement is ItemAssignStatement itemAssign)
+            {
+                AddCalledFunctions(itemAssign.Index, functionNames, called);
+                AddCalledFunctions(itemAssign.Value, functionNames, called);
+            }
             if (statement is AppendStatement append) AddCalledFunctions(append.Item, functionNames, called);
             if (statement is ReturnStatement returned) AddCalledFunctions(returned.Value, functionNames, called);
-            if (statement is ForStatement loop) { AddCalledFunctions(loop.Items, functionNames, called); AddCalledFunctions(loop.Body, functionNames, called); }
+            if (statement is ForStatement loop)
+            {
+                AddCalledFunctions(loop.Items, functionNames, called);
+                AddCalledFunctions(loop.Body, functionNames, called);
+            }
             if (statement is IfStatement choice)
             {
                 foreach (IfBranch branch in choice.Branches)
@@ -232,13 +264,31 @@ public static class FunctionChecker
             foreach (SyntaxNode argument in call.NamedArguments.Values) AddCalledFunctions(argument, functionNames, called);
         }
         if (node is UnaryNode unary) AddCalledFunctions(unary.Operand, functionNames, called);
-        if (node is BinaryNode binary) { AddCalledFunctions(binary.Left, functionNames, called); AddCalledFunctions(binary.Right, functionNames, called); }
+        if (node is BinaryNode binary)
+        {
+            AddCalledFunctions(binary.Left, functionNames, called);
+            AddCalledFunctions(binary.Right, functionNames, called);
+        }
         if (node is ComparisonNode comparison) foreach (SyntaxNode operand in comparison.Operands) AddCalledFunctions(operand, functionNames, called);
-        if (node is ConditionalNode conditional) { AddCalledFunctions(conditional.WhenTrue, functionNames, called); AddCalledFunctions(conditional.Condition, functionNames, called); AddCalledFunctions(conditional.WhenFalse, functionNames, called); }
-        if (node is IndexNode index) { AddCalledFunctions(index.Target, functionNames, called); AddCalledFunctions(index.Index, functionNames, called); }
+        if (node is ConditionalNode conditional)
+        {
+            AddCalledFunctions(conditional.WhenTrue, functionNames, called);
+            AddCalledFunctions(conditional.Condition, functionNames, called);
+            AddCalledFunctions(conditional.WhenFalse, functionNames, called);
+        }
+        if (node is IndexNode index)
+        {
+            AddCalledFunctions(index.Target, functionNames, called);
+            AddCalledFunctions(index.Index, functionNames, called);
+        }
         if (node is MemberNode member) AddCalledFunctions(member.Target, functionNames, called);
         if (node is ListNode list) foreach (SyntaxNode item in list.Items) AddCalledFunctions(item, functionNames, called);
-        if (node is ComprehensionNode comprehension) { AddCalledFunctions(comprehension.Result, functionNames, called); AddCalledFunctions(comprehension.Source, functionNames, called); AddCalledFunctions(comprehension.Filter, functionNames, called); }
+        if (node is ComprehensionNode comprehension)
+        {
+            AddCalledFunctions(comprehension.Result, functionNames, called);
+            AddCalledFunctions(comprehension.Source, functionNames, called);
+            AddCalledFunctions(comprehension.Filter, functionNames, called);
+        }
         if (node is LambdaNode lambda) AddCalledFunctions(lambda.Body, functionNames, called);
     }
 
