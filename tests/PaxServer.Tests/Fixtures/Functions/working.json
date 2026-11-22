@@ -1,0 +1,19 @@
+{
+  "double": ["def double(x: float) -> float:","    return x * 2"],
+  "count_to": ["def count_to(n: int) -> int:","    total = 0","    for i in range(n):","        total = total + i","    return total"],
+  "first_rich": ["def first_rich(xs: list[ref(province)], floor: float) -> ref(province):","    for p in xs:","        if p.institution_economy_province.gdp > floor:","            return p","        elif p == provinces.be_vwv:","            continue","        else:","            pass_count = 1","    return provinces.nowhere"],
+  "squares": ["def squares(n: int) -> list[int]:","    result = list[int]()","    for i in range(1, n + 1):","        result.append(i * i)","    result[0] = 100","    return result"],
+  "forever": ["def forever(n: int) -> int:","    total = 0","    for i in range(1000000000):","        total = total + 1","    return total"],
+  "route_length": ["def route_length(start: ref(province), goal: ref(province)) -> int:","    here = start","    for count in range(len(provinces)):","        if here == goal:","            return count","        here = next_step(here, goal)","    return -1"],
+  "set_at": ["def set_at(i: int) -> list[int]:","    xs = list[int]([1, 2, 3])","    xs[i] = 9","    return xs"],
+  "set_on_empty": ["def set_on_empty(i: int) -> list[float]:","    xs = list[float]()","    xs[i] = 0.5","    return xs"],
+  "grow_forever": ["def grow_forever() -> int:","    xs = list[int]()","    for i in range(1000000):","        xs[len(xs) + 999] = 1","    return len(xs)"],
+  "copy_then_grow": ["def copy_then_grow() -> list[int]:","    xs = list[int]([1, 2])","    ys = list[int](xs)","    ys.append(3)","    return xs"],
+  "widen": ["def widen() -> list[float]:","    xs = list[int]([1, 2])","    ys = list[float](xs)","    return ys"],
+  "roll": ["def roll() -> float:","    return random()"],
+  "roll_twice": ["def roll_twice() -> list[float]:","    rolls = list[float]()","    rolls.append(roll())","    rolls.append(roll())","    return rolls"],
+  "grow_copy": ["def grow_copy(xs: list[int]) -> int:","    ys = list[int](xs)","    ys.append(1)","    return len(ys)"],
+  "write_back": ["def write_back(grid: list[list[int]]) -> list[list[int]]:","    out = list[list[int]](grid)","    for i in range(len(out)):","        row = list[int](out[i])","        row.append(1)","        out[i] = list[int](row)","    return out"],
+  "return_copy": ["def return_copy(xs: list[int]) -> list[int]:","    return list[int](xs)"],
+  "read_parameter": ["def read_parameter(xs: list[int]) -> int:","    total = 0","    for x in xs:","        total = total + x","    return total"]
+}
