@@ -99,7 +99,7 @@
               "DisplayName": "GDP",
               "Type": "float",
               "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
-              "calculated_value": 0
+              "calculated_value": 150
             }
           }
         }
@@ -147,7 +147,7 @@
               "DisplayName": "GDP",
               "Type": "float",
               "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
-              "calculated_value": 0
+              "calculated_value": 80
             }
           }
         }
@@ -164,7 +164,7 @@
               "DisplayName": "GDP",
               "Type": "float",
               "Formula": "sum(p.institution_economy_province.gdp for p in provinces if p.owner == @Actor)",
-              "calculated_value": 0
+              "calculated_value": 120
             }
           }
         }
@@ -341,7 +341,7 @@
             "DisplayName": "Total GDP",
             "Type": "float",
             "Formula": "sum(p.institution_economy_province.gdp for p in provinces)",
-            "calculated_value": 0
+            "calculated_value": 350
           }
         }
       }
