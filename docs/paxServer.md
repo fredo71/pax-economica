@@ -274,14 +274,14 @@ Kept as built:
 - Every list has a known type, always: `choice`, and `min`/`max` with `key=`, take only typed lists.
 - `hasattr` answers whether the holder itself carries the value.
 - In functions: a local lives in its block (stricter than Python, to keep the AI's code simple); `break`, `continue` and a `return` last are kept; the budget of 100,000 steps per call is kept.
-- Changed after review: `**` takes an `int` exponent, so `int ** int` is an int and a negative exponent gives 0 and logs (a function giving imaginary numbers explicitly may come much later); `xs[i] = item` past the end pads the list with defaults, up to 1,000, and before the start changes nothing, both logged.
+- Changed after review: `**` takes an `int` exponent, so `int ** int` is an int and a negative exponent gives 0 and logs (a function giving imaginary numbers explicitly may come much later); `xs[i] = item` past the end pads the list with defaults, up to 1,000, and before the start changes nothing, both logged; a list is given a second name only by an open copy, `ys = list[T](xs)`, `ys = xs` being refused.
 - Lists are values, never shared references: everything the AI reads must be visible where it reads it, and a hidden second name for the same list is not.
 - In `europe.json`: the French army, `crossing_cost` on the template, and picking again when no route exists.
 
 Agreed, to build:
 - **Chance draws with a counter** instead of the call's position and local names, once its shape is settled.
 
-Still open: the counter's shape; whether a function's lists stay values; seeing the army's route on the page. Next after these: tests (docs/testing.md).
+Still open: the counter's shape. The army's route is checked by trace, not shown on the page, as the user prefers. Next after these: tests (docs/testing.md).
 
 **Not built yet.** Tags and `get(tag)` (the document declares no tags); `dict[K, V]`; `==` between two lists and `in` on a list of lists; re-checking a formula after a write (no writes exist yet); the AI writing functions during play; showing actor and entity institutions on the page. **A known flaw in chance:** inside a function, a draw is placed by the function's line, not by the value that called it, so two values calling the same function with the same arguments on the same turn get the same draw.
 

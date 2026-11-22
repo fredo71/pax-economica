@@ -71,6 +71,9 @@ public static class FunctionChecker
     static void CheckAssign(FunctionContext context, AssignStatement assign, Dictionary<string, FormulaType> locals, List<string> problems)
     {
         FormulaType? valueType = FindExpressionType(context, assign.Value, assign.Source, locals, problems);
+        // the local still takes its type below, so the lines after it are checked as written
+        bool isListNamedTwice = valueType is ListType && assign.Value is not CallNode;
+        if (isListNamedTwice) AddProblem(context, assign.Source, problems, $"{assign.Name} would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write {assign.Name} = list[T](that list), T being the type of its items");
         bool isKnown = locals.TryGetValue(assign.Name, out FormulaType? knownType);
         if (assign.DeclaredType != null)
         {

@@ -189,6 +189,12 @@ public static class FormulaEvaluator
 
         SyntaxNode argument = call.Arguments[0];
         if (argument is ComprehensionNode comprehension) return new ListResult(element, EvaluateComprehension(comprehension, scope));
+        if (argument is not ListNode)
+        {
+            Result copiedResult = EvaluateNode(argument, scope);
+            ListResult copied = ReadAsList(copiedResult);
+            return new ListResult(element, [.. copied.Items]);
+        }
         List<Result> items = [];
         foreach (SyntaxNode item in ((ListNode)argument).Items)
         {

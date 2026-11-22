@@ -65,6 +65,7 @@ public static class FormulaTypeChecker
 
     const string ListPrefix = "list[";
     const string ListSuffix = "]";
+    const string TypedListArguments = "list[T](...) takes nothing, one list written [a, b], a comprehension, or a list to copy";
 
     // "list[ref(province)]", spelt as in Python and as formulas write it, reads what is inside the brackets the same way. null when the declared type is not supported yet
     public static FormulaType? ReadDeclaredType(string declaredType)
@@ -181,7 +182,7 @@ public static class FormulaTypeChecker
         if (isEmpty) return new ListType(element);
 
         bool hasOneArgument = call.Arguments.Count == 1;
-        if (!hasOneArgument) return AddProblem(problems, scope.Value, call, "list[T](...) takes nothing, one list written [a, b], or a comprehension");
+        if (!hasOneArgument) return AddProblem(problems, scope.Value, call, TypedListArguments);
         SyntaxNode argument = call.Arguments[0];
         if (argument is ComprehensionNode comprehension)
         {
@@ -191,13 +192,24 @@ public static class FormulaTypeChecker
             return new ListType(element);
         }
 
-        if (argument is not ListNode written) return AddProblem(problems, scope.Value, call, "list[T](...) takes nothing, one list written [a, b], or a comprehension");
+        if (argument is not ListNode written) return FindCopiedListType(argument, element, scope, problems);
         foreach (SyntaxNode item in written.Items)
         {
             FormulaType? itemType = FindNodeType(item, scope, problems);
             bool isWrongType = itemType != null && !IsAssignable(itemType, element);
             if (isWrongType) AddProblem(problems, scope.Value, item, $"an item of this list must be {Describe(element)}, found {Describe(itemType)}");
         }
+        return new ListType(element);
+    }
+
+    // list[T](xs) copies xs, as Python's list(xs) does: the only way to give a function's list a second name (§2 Functions)
+    static FormulaType? FindCopiedListType(SyntaxNode copied, FormulaType element, TypeScope scope, List<string> problems)
+    {
+        FormulaType? copiedType = FindNodeType(copied, scope, problems);
+        if (copiedType == null) return null;
+        if (copiedType is not ListType copiedList) return AddProblem(problems, scope.Value, copied, $"{TypedListArguments}, found {Describe(copiedType)}");
+        bool itemsFit = IsAssignable(copiedList.Element, element);
+        if (!itemsFit) return AddProblem(problems, scope.Value, copied, $"an item of the copied list must be {Describe(element)}, found {Describe(copiedList.Element)}");
         return new ListType(element);
     }
 

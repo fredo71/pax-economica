@@ -20926,7 +20926,7 @@
             "                    reached.append(there)",
             "                    came_from.append(here)",
             "                    next_frontier.append(there)",
-            "        frontier = next_frontier",
+            "        frontier = list[ref(province)](next_frontier)",
             "    if goal not in reached:",
             "        return start",
             "    step = goal",
