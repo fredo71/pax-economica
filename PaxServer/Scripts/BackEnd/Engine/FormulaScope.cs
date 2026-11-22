@@ -10,8 +10,9 @@ public record TypeScope(GameState GameState, Value Value, IReadOnlyDictionary<st
 }
 
 // what a formula is evaluated in: the previous game state it reads, the value it belongs to, and the local names,
-// each with the result it holds at this point of the walk
-public record EvaluationScope(GameState GameState, Value Value, IReadOnlyDictionary<string, Result> Locals)
+// each with the result it holds at this point of the walk. CalledFrom is where the function running this formula was
+// called from (FormulaChance.DescribePlace, chained through nested calls), and empty in a value's own formula
+public record EvaluationScope(GameState GameState, Value Value, IReadOnlyDictionary<string, Result> Locals, string CalledFrom = "")
 {
     public EvaluationScope WithLocal(string name, Result result)
     {

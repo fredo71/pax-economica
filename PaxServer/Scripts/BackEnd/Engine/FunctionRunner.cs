@@ -13,10 +13,11 @@ public static class FunctionRunner
     // how a statement or a block ended: carried up through the blocks until a loop or the function handles it
     enum Ending { Finished, Returned, Broke, Continued, OutOfSteps }
 
-    // what every statement of one call runs against: the function and the previous game state it reads
-    record FunctionCall(ScenarioFunction Function, GameState GameState);
+    // what every statement of one call runs against: the function, the previous game state it reads, and where it was
+    // called from, so its draws of chance differ from one call to the next
+    record FunctionCall(ScenarioFunction Function, GameState GameState, string CalledFrom);
 
-    public static Result Run(ScenarioFunction function, IReadOnlyList<Result> arguments, GameState previousGameState)
+    public static Result Run(ScenarioFunction function, IReadOnlyList<Result> arguments, GameState previousGameState, string calledFrom)
     {
         Dictionary<string, Result> locals = [];
         for (int index = 0; index < function.Parameters.Count; index++)
@@ -24,7 +25,7 @@ public static class FunctionRunner
             locals[function.Parameters[index].Name] = arguments[index];
         }
 
-        FunctionCall call = new(function, previousGameState);
+        FunctionCall call = new(function, previousGameState, calledFrom);
         int steps = 0;
         Result? returned = null;
         Ending ending = RunBlock(call, function.Body, locals, ref steps, ref returned);
@@ -186,7 +187,7 @@ public static class FunctionRunner
     static Result Evaluate(FunctionCall call, SyntaxNode expression, SourceLine source, Dictionary<string, Result> locals)
     {
         Value statement = FormulaNames.CreateStatementValue(call.Function.Name, source);
-        EvaluationScope scope = new(call.GameState, statement, locals);
+        EvaluationScope scope = new(call.GameState, statement, locals, call.CalledFrom);
         return FormulaEvaluator.EvaluateNode(expression, scope);
     }
 }

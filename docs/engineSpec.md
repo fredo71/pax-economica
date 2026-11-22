@@ -136,10 +136,10 @@ Randomness is a **pure function of coordinates**, never a stream:
 ```
 ENGINE
 
-random() = hash( Seed, value_path, tick, call_site, locals )
+random() = hash( Seed, tick, called_from, value_path, call_site, locals )
 ```
 
-`call_site` is the call's position within its expression, so two draws in one formula differ while each stays stable. `locals` are the names a comprehension or a lambda holds at that point: without them, `list[float](random() for p in provinces)` would draw the same figure for every province. The hash is fixed (FNV-1a, finished by SplitMix64), never the platform's own string hash, which changes between runs. The other three are built on the same hash.
+`call_site` is the call's position within its expression, so two draws in one formula differ while each stays stable. `locals` are the names a comprehension, a lambda or a function holds at that point: without them, `list[float](random() for p in provinces)` would draw the same figure for every province. Inside a function, `value_path` is the function's line, and `called_from` is the place of the call that ran it (the calling value's path, call site and locals, chained through nested calls), so `roll() + roll()`, or two values calling `roll()`, draw differently. A counter of draws was rejected: one for the whole game makes a draw depend on how many came before it in the document, and one per value must be passed through every step of the evaluator. The one case a place cannot tell apart: a function looping over a list holding the same item twice, with nothing else changing, draws the same figure for both. The hash is fixed (FNV-1a, finished by SplitMix64), never the platform's own string hash, which changes between runs. The other three are built on the same hash.
 
 ```
 random()             uniform float in [0, 1)

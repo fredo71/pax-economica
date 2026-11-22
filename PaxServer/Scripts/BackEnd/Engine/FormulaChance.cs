@@ -12,27 +12,28 @@ public static class FormulaChance
     const ulong SplitMixFirstMultiplier = 0xbf58476d1ce4e5b9;
     const ulong SplitMixSecondMultiplier = 0x94d049bb133111eb;
 
-    // a draw in [0, 1). callSite is the call's position in the formula, so two draws in one formula differ.
-    // locals are a comprehension's or a lambda's names: without them, every item would get the same draw
-    public static double Draw(int seed, string valuePath, int turn, int callSite, IReadOnlyDictionary<string, Result> locals)
+    // a draw in [0, 1), at a place given by DescribePlace
+    public static double Draw(int seed, int turn, string place)
     {
-        string coordinates = DescribeCoordinates(seed, valuePath, turn, callSite, locals);
+        string coordinates = FormattableString.Invariant($"{seed}|{turn}|{place}");
         ulong hash = HashText(coordinates);
         ulong mixed = Mix(hash);
         ulong fraction = mixed >> (64 - FractionBits);
         return fraction / (double)(1UL << FractionBits);
     }
 
-    // sorted by name, so the same locals always read the same
-    static string DescribeCoordinates(int seed, string valuePath, int turn, int callSite, IReadOnlyDictionary<string, Result> locals)
+    // where a call stands: callSite is its position in the formula, so two draws in one formula differ, and locals are
+    // the names a comprehension, a lambda or a function holds, sorted so the same locals always read the same: without
+    // them, every item would get the same draw. calledFrom puts a function's draws under the call that ran it
+    public static string DescribePlace(string calledFrom, string valuePath, int callSite, IReadOnlyDictionary<string, Result> locals)
     {
-        StringBuilder coordinates = new();
-        coordinates.Append(CultureInfo.InvariantCulture, $"{seed}|{valuePath}|{turn}|{callSite}");
+        StringBuilder place = new(calledFrom);
+        place.Append(CultureInfo.InvariantCulture, $">{valuePath}|{callSite}");
         foreach (string name in locals.Keys.Order(StringComparer.Ordinal))
         {
-            coordinates.Append(CultureInfo.InvariantCulture, $"|{name}={locals[name]}");
+            place.Append(CultureInfo.InvariantCulture, $"|{name}={locals[name]}");
         }
-        return coordinates.ToString();
+        return place.ToString();
     }
 
     // FNV-1a over the text's UTF-8 bytes

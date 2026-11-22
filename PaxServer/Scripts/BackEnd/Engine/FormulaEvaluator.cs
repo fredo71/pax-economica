@@ -63,7 +63,8 @@ public static class FormulaEvaluator
         {
             arguments.Add(EvaluateNode(argument, scope));
         }
-        return FunctionRunner.Run(function, arguments, scope.GameState);
+        string calledFrom = FormulaChance.DescribePlace(scope.CalledFrom, scope.Value.Path, call.Position, scope.Locals);
+        return FunctionRunner.Run(function, arguments, scope.GameState, calledFrom);
     }
 
     // only what the holder itself carries counts, not what its template would give
@@ -90,7 +91,8 @@ public static class FormulaEvaluator
     // both ends; choice of an empty list gives its element type's default, and logs
     static Result EvaluateChance(CallNode call, string function, EvaluationScope scope)
     {
-        double draw = FormulaChance.Draw(scope.GameState.Seed, scope.Value.Path, scope.GameState.Turn, call.Position, scope.Locals);
+        string place = FormulaChance.DescribePlace(scope.CalledFrom, scope.Value.Path, call.Position, scope.Locals);
+        double draw = FormulaChance.Draw(scope.GameState.Seed, scope.GameState.Turn, place);
         if (function == FormulaNames.RandomFunction) return new NumberResult(draw);
         if (function == FormulaNames.ChoiceFunction) return Choose(call, draw, scope);
 
