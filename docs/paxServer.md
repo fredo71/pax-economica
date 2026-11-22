@@ -262,25 +262,31 @@ Steps chain, so a formula can go up, down, and up again: `@Province.institution_
 - The spec's ban on indexing lists: it guarded against lists whose order nobody could predict. Sorting every set by id, and composing modifiers by instance id, fixes the order instead.
 - `adjacent(p)` as a function, or borders built into provinces: the engine would then have to know what a border is. As an ordinary value declared by the scenario, borders need no mechanism of their own, a scenario without them declares none, and they can change in play (a bridge, a closed pass).
 
-**Decided without review.** Slices 4 and 5 were built in one long run without the user, who chose only `int` as its own type, the `Functions` block, institutions on entities, and the order. Each of these is written into engineSpec.md §2 or §3 as a rule, but none has been reviewed yet:
+**Reviewed after slices 4 and 5** (built in one long run without the user, then reviewed on 2026-11-22).
 
-- `2 ** 3` is a float, not an int: the type cannot depend on the exponent's sign.
-- A negative number to a fractional power gives 0 and logs.
-- An index must be an `int` (it used to be truncated).
-- `clamp(x, low, high)` with `low` above `high` gives `low`.
-- `@World` and `@Institution` are refused. `@Actor` on an entity's value gives the actor it is filed under.
-- The default entity is `nothing`, and the default actor `nobody`, which owns `nowhere`. engineSpec.md §6 also plans an `empty` actor owning unowned land; the two have not been reconciled.
-- The text type is spelt `str`, not `string`.
-- The seed is a top-level `Seed`, and a draw also hashes the local names, so `random() for p in provinces` differs per province.
-- `choice`, and `min`/`max` with `key=`, need a typed list, so an empty one knows its default.
-- `hasattr`'s name is written in quotes, must be declared by a template, and counts only what the holder itself carries, not its template.
-- In functions: a local lives in its block (unlike Python), assigning a list copies it (unlike Python), `break` and `continue` were added, the last statement must be a `return`, `xs[i] = ...` past either end changes the nearest item, the budget is 100,000 steps per call, and `range` is never built as a list.
-- Whether `X.owner` is a field or a step through a ref is decided by the writing alone.
-- In `europe.json`: a French army was added (Belgium has only two provinces, too few for a route), `crossing_cost` (2.0) lives only on the geography template, the destination is picked again when no route reaches it (Corse), and the Belgian army walks to a random neighbour instead of its richest.
+Kept as built:
+- An index must be an `int`; a float is turned into one with `int(x)`.
+- `clamp(x, low, high)` with `low` above `high` gives `low`: a badly made clamp is the scenario's problem, as long as the answer is a real number.
+- `@World` and `@Institution` are refused, so there is one way to write each thing. `@Actor` on an army's value is the army's owner.
+- `nobody` is the default actor, and replaces the `empty` actor engineSpec.md §6 planned for unowned land. `nothing` is the default entity.
+- The text type is spelt `str`, Python's way.
+- The document should always carry its `Seed`; one left out reads as 0.
+- Every list has a known type, always: `choice`, and `min`/`max` with `key=`, take only typed lists.
+- `hasattr` answers whether the holder itself carries the value.
+- In functions: a local lives in its block (stricter than Python, to keep the AI's code simple); `break`, `continue` and a `return` last are kept; the budget of 100,000 steps per call is kept.
+- Lists are values, never shared references: everything the AI reads must be visible where it reads it, and a hidden second name for the same list is not.
+- In `europe.json`: the French army, `crossing_cost` on the template, and picking again when no route exists.
 
-**Not built yet.** Tags and `get(tag)` (the document declares no tags); `dict[K, V]`; `==` between two lists and `in` on a list of lists; re-checking a formula after a write (no writes exist yet); the AI writing functions during play; showing actor and entity institutions on the page.
+Agreed, to build:
+- **`**` takes an `int` exponent.** It never needs a complex number, and a fractional power is not needed for now. A function that explicitly gives imaginary numbers may come much later.
+- **`xs[i] = item` past the end pads the list** with its element type's default up to `i`, then sets the item, and logs; past a size limit it logs and changes nothing. Any index out of range logs, when assigning as when reading. Appending stays the usual way to add.
+- **Chance draws with a counter** instead of the call's position and local names, once its shape is settled.
 
-**Not checked yet.** The page has not been opened since slice 3, so the moving French army, the "Nowhere" button and the new institutions in the province panel are unseen. A second copy of the server, started from a build folder on port 5058 for a smoke test, answered 404 on `/` while the API worked; most likely because it ran from the wrong folder, not investigated. The map scripts in `tools/map/` were edited to write neighbours into the geography institution, but never run.
+Still open: what a negative exponent gives; the size limit for padding; what an index before the start does when assigning; the counter's shape; whether a function's lists stay values; seeing the army's route on the page. Next after these: tests (docs/testing.md).
+
+**Not built yet.** Tags and `get(tag)` (the document declares no tags); `dict[K, V]`; `==` between two lists and `in` on a list of lists; re-checking a formula after a write (no writes exist yet); the AI writing functions during play; showing actor and entity institutions on the page. **A known flaw in chance:** inside a function, a draw is placed by the function's line, not by the value that called it, so two values calling the same function with the same arguments on the same turn get the same draw.
+
+**Not checked yet.** The French army was seen moving on the page, but nothing on the page shows its destination or route, so whether it follows the shortest route cannot be seen there. The "Nowhere" button and the new institutions in the province panel are unseen. A second copy of the server, started from a build folder on port 5058 for a smoke test, answered 404 on `/` while the API worked; most likely because it ran from the wrong folder, not investigated. The map scripts in `tools/map/` were edited to write neighbours into the geography institution, but never run.
 
 **How it was checked.** After every step: the 771 figures the game had before slice 4 stayed identical over 21 ticks; probe formulas were answered or refused as expected, none crashing; hand-made sums matched (the world's total gdp, all 55 nations' gdp, 30 French provinces, Russia the most with 51); `next_step`'s routes matched a separate search in JavaScript; chance drew an average of 0.48 and 64 sixes in 385 `randint(1, 6)`. The probe tools are kept, uncommitted, in `scratch/languageProbes/` (its README says how to run them). There is no test project yet (docs/testing.md), so none of this runs on its own.
 
