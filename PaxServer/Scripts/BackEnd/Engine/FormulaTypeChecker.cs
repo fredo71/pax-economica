@@ -518,10 +518,14 @@ public static class FormulaTypeChecker
         }
 
         CheckNumeric(left, $"the left side of {symbol}", binary.Left, scope, problems);
-        CheckNumeric(right, $"the right side of {symbol}", binary.Right, scope, problems);
+        bool isPower = binary.Operator == TokenKind.Power;
+        if (isPower) CheckInteger(right, "the exponent of **", binary.Right, scope, problems);
+        else CheckNumeric(right, $"the right side of {symbol}", binary.Right, scope, problems);
         bool bothNumbers = left != null && right != null && IsNumberType(left) && IsNumberType(right);
         if (!bothNumbers) return null;
-        bool alwaysGivesFloat = binary.Operator is TokenKind.Divide or TokenKind.Power;
+        bool exponentIsWrong = isPower && right is not IntegerType;
+        if (exponentIsWrong) return null;
+        bool alwaysGivesFloat = binary.Operator == TokenKind.Divide;
         if (alwaysGivesFloat) return new FloatType();
         return CombineNumbers(left, right);
     }

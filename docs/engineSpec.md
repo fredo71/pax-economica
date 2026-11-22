@@ -69,7 +69,7 @@ There is no built-in pathfinding, and no built-in adjacency: the engine does not
 
 ### Division, modulo and truncation
 
-**`int` and `float` are two types, with Python's rules.** A number written without a decimal point is an `int` (`3`), with one it is a `float` (`3.0`, `0.5`). `+ - * // %` of two ints give an int; `/` and `**` always give a float, so `int / int` does not truncate; anything mixed with a float gives a float. An int may go wherever a float is expected — stored in a `float` value, compared with `<` or `==` against a float, put in a `list[float]` — but never the reverse: a float stored in an `int` value is a type error, written `int(x)` or `round(x)` instead. `len` gives an int, and an index must be an int. `sum`, `min` and `max` of ints give an int, `avg` always a float. A stored `int` must hold a whole number. (Unlike Python, `2 ** 3` is a float: its type cannot depend on the exponent's sign, which is only known when it runs.)
+**`int` and `float` are two types, with Python's rules.** A number written without a decimal point is an `int` (`3`), with one it is a `float` (`3.0`, `0.5`). `+ - * // % **` of two ints give an int; `/` always gives a float, so `int / int` does not truncate; anything mixed with a float gives a float. An int may go wherever a float is expected — stored in a `float` value, compared with `<` or `==` against a float, put in a `list[float]` — but never the reverse: a float stored in an `int` value is a type error, written `int(x)` or `round(x)` instead. `len` gives an int, and an index must be an int. `sum`, `min` and `max` of ints give an int, `avg` always a float. A stored `int` must hold a whole number. **The exponent of `**` must be an int**, unlike Python: a fractional power is not needed yet, and it is the one way to reach a complex number. A function giving imaginary numbers explicitly may come much later.
 
 Both are carried as the same 64-bit figure while evaluating: every whole number up to `MAX_VALUE` is exact in it, so only the type check needs to tell them apart.
 
@@ -87,7 +87,8 @@ x % y   =  0                       when |y| < DIV_EPSILON
         =  remainder, sign following the DIVISOR, as in Python
 
 x ** y  =  x to the power y, saturated
-        =  0, and logs             when it has no real answer (a negative x to a fractional y)
+        =  0, and logs             when y is negative, since an int result cannot hold a fraction
+                                   (y is always an int)
 ```
 
 `DIV_EPSILON` and `MAX_VALUE` are engine constants (§15). The sign is preserved, so a negative numerator over zero returns negative. `0 / 0` is 0, because a saturating answer has no meaning when there is nothing to divide.

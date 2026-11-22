@@ -542,14 +542,18 @@ public static class FormulaEvaluator
         return Saturate(dividend - divisor * quotient);
     }
 
-    // a negative base to a fractional power has no real answer (Python gives a complex number): it gives 0 and logs
+    // the exponent is an int (the type check), so there is always a real answer. a negative one would turn an int
+    // result into a fraction: it gives 0 and logs
     static double Power(double baseFigure, double exponent, BinaryNode power, Value value)
     {
+        bool isNegativeExponent = exponent < 0;
+        if (isNegativeExponent)
+        {
+            PrintNotice(power, value, FormattableString.Invariant($"{baseFigure} ** {exponent} has a negative exponent, so it gives {DefaultFigure}"));
+            return DefaultFigure;
+        }
         double raised = Math.Pow(baseFigure, exponent);
-        bool hasNoRealAnswer = double.IsNaN(raised);
-        if (!hasNoRealAnswer) return Saturate(raised);
-        PrintNotice(power, value, FormattableString.Invariant($"{baseFigure} ** {exponent} has no real answer, so it gives {DefaultFigure}"));
-        return DefaultFigure;
+        return Saturate(raised);
     }
 
     // capping every step keeps figures finite, which the CalculatedValue setter requires
