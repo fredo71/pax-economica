@@ -55,7 +55,7 @@ public class FunctionTests
     [InlineData("function untyped, line 1 \"def untyped(x) -> int:\": each parameter is written name: type")]
     [InlineData("function loose_line, line 2 \"x + 1\": only name.append(item) can stand alone on a line; anything else is an assignment, a loop, an if or a return")]
     [InlineData("function bad_indent, line 3 \"z = 2\": is indented more than the line before it")]
-    [InlineData("functions.uses_sibling line 2: \"return growth\" at 7: growth is not a parameter or a local here: a local assigned inside a block (a loop, an if) lives only in that block, so assign it before the block to use it after")]
+    [InlineData("functions.uses_sibling line 2: \"return growth\" at 7: growth is not a parameter or a local: a function sits on no holder, so it reads the game through its parameters or from the roots (provinces, actors, entities, world)")]
     [InlineData("function sum: the name already means something")]
     [InlineData("function half_written, line 2 \"return x +\": at 10: expected a value, found the end of the formula")]
     [InlineData("function unclosed_text, line 2 \"return \"abc\": at 7: this text has no closing quote")]

@@ -1,6 +1,7 @@
 // what a formula is type-checked in: the game it reads, the value it belongs to (where its names start from),
-// and the local names a comprehension or a lambda brings, each with its type
-public record TypeScope(GameState GameState, Value Value, IReadOnlyDictionary<string, FormulaType> Locals)
+// and the local names a comprehension or a lambda brings, each with its type. FunctionLocalNames is every name the
+// function being checked assigns or loops over anywhere in its body, and null outside a function
+public record TypeScope(GameState GameState, Value Value, IReadOnlyDictionary<string, FormulaType> Locals, IReadOnlySet<string>? FunctionLocalNames = null)
 {
     public TypeScope WithLocal(string name, FormulaType type)
     {

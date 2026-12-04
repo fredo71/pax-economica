@@ -434,8 +434,12 @@ public static class FormulaTypeChecker
         bool startsWithNearestHolder = node is MemberNode { Target: NearestHolderNode };
         if (startsWithNearestHolder && FindNodeType(((MemberNode)node).Target, scope, problems) == null) return null;
         if (path == null) return AddProblem(problems, scope.Value, node, "only names joined by dots can be read, or a province followed by an institution and a value: p.institution_x.value");
-        bool isInFunction = scope.Value.Path.StartsWith(FormulaNames.FunctionsPathRoot + ".");
-        if (isInFunction && node is NameNode unknown) return AddProblem(problems, scope.Value, node, $"{unknown.Name} is not a parameter or a local here: a local assigned inside a block (a loop, an if) lives only in that block, so assign it before the block to use it after");
+        if (node is NameNode unknown && scope.FunctionLocalNames != null)
+        {
+            bool isLocalOutOfReach = scope.FunctionLocalNames.Contains(unknown.Name);
+            if (isLocalOutOfReach) return AddProblem(problems, scope.Value, node, $"{unknown.Name} is not a parameter or a local here: a local assigned inside a block (a loop, an if) lives only in that block, so assign it before the block to use it after");
+            return AddProblem(problems, scope.Value, node, $"{unknown.Name} is not a parameter or a local: a function sits on no holder, so it reads the game through its parameters or from the roots (provinces, actors, entities, world)");
+        }
         return AddProblem(problems, scope.Value, node, $"names nothing (looked for {path})");
     }
 

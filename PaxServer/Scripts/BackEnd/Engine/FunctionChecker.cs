@@ -4,8 +4,9 @@
 // so it can never be read before it is set. a function may call another, but never itself, even through others
 public static class FunctionChecker
 {
-    // what every statement of one function is checked against: the function, the game it reads, and its result's type
-    record FunctionContext(ScenarioFunction Function, GameState GameState, FormulaType? ResultType);
+    // what every statement of one function is checked against: the function, the game it reads, its result's type, and
+    // every name it assigns or loops over anywhere
+    record FunctionContext(ScenarioFunction Function, GameState GameState, FormulaType? ResultType, IReadOnlySet<string> LocalNames);
 
     // where a block sits: how many loops it is inside, and which names hold a list Python would share with someone
     // else (a parameter's, or a loop's item). such a list is never changed or returned bare, since Python would change
@@ -45,13 +46,34 @@ public static class FunctionChecker
 
         FormulaType? resultType = FormulaTypeChecker.ReadWrittenType(function.ResultType);
         if (resultType == null) problems.Add($"function {function.Name}: the result's type is not a type that is supported yet");
-        FunctionContext context = new(function, gameState, resultType);
+        HashSet<string> localNames = [];
+        AddAssignedNames(function.Body, localNames);
+        FunctionContext context = new(function, gameState, resultType, localNames);
         const int OutsideAnyLoop = 0;
         BlockContext body = new(OutsideAnyLoop, sharedLists);
         CheckBlock(context, function.Body, locals, body, problems);
 
         bool endsWithReturn = function.Body.Count > 0 && function.Body[^1] is ReturnStatement;
         if (!endsWithReturn) problems.Add($"function {function.Name}: its last statement must be a return, so no path can end without an answer");
+    }
+
+    // every name the body assigns or loops over, in any block: one of them that cannot be read is out of reach,
+    // not unknown
+    static void AddAssignedNames(IReadOnlyList<Statement> statements, HashSet<string> assigned)
+    {
+        foreach (Statement statement in statements)
+        {
+            if (statement is AssignStatement assign) assigned.Add(assign.Name);
+            if (statement is ForStatement loop)
+            {
+                assigned.Add(loop.VariableName);
+                AddAssignedNames(loop.Body, assigned);
+            }
+            if (statement is IfStatement choice)
+            {
+                foreach (IfBranch branch in choice.Branches) AddAssignedNames(branch.Body, assigned);
+            }
+        }
     }
 
     // the block sees the locals around it, and any it adds are forgotten at its end
@@ -204,7 +226,7 @@ public static class FunctionChecker
     static FormulaType? FindExpressionType(FunctionContext context, SyntaxNode expression, SourceLine source, Dictionary<string, FormulaType> locals, List<string> problems)
     {
         Value statement = FormulaNames.CreateStatementValue(context.Function.Name, source);
-        TypeScope scope = new(context.GameState, statement, locals);
+        TypeScope scope = new(context.GameState, statement, locals, context.LocalNames);
         return FormulaTypeChecker.FindNodeType(expression, scope, problems);
     }
 
