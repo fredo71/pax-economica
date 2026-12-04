@@ -510,6 +510,8 @@ public static class FormulaTypeChecker
             CheckBoolean(operand, "the operand of not", unary.Operand, scope, problems);
             return new BooleanType();
         }
+        bool isMinus = unary.Operator == TokenKind.Minus;
+        if (!isMinus) throw new InvalidOperationException($"{unary.Operator} is a unary operator with no type check yet");
         CheckNumeric(operand, "the operand of -", unary.Operand, scope, problems);
         bool isNumber = operand != null && IsNumberType(operand);
         if (!isNumber) return null;

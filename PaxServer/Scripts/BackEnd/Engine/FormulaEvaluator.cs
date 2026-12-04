@@ -413,7 +413,9 @@ public static class FormulaEvaluator
         Result operand = EvaluateNode(unary.Operand, scope);
         bool isNot = unary.Operator == TokenKind.Not;
         if (isNot) return new BooleanResult(!ReadAsBoolean(operand));
-        return new NumberResult(-ReadAsNumber(operand));
+        bool isMinus = unary.Operator == TokenKind.Minus;
+        if (isMinus) return new NumberResult(-ReadAsNumber(operand));
+        throw new InvalidOperationException($"{unary.Operator} is a unary operator with no evaluation yet");
     }
 
     static Result EvaluateBinary(BinaryNode binary, EvaluationScope scope)
