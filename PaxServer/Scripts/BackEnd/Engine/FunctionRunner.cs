@@ -33,7 +33,7 @@ public static class FunctionRunner
 
         FormulaType resultType = FormulaTypeChecker.ReadWrittenType(function.ResultType)!;
         Result fallback = FormulaEvaluator.FindDefault(resultType);
-        if (ending == Ending.OutOfSteps) NoticeLog.Write($"function {function.Name}: went over its budget of {StepBudget} steps, so it gives the default of its result type");
+        if (ending == Ending.OutOfSteps) NoticeLog.Write($"{FormulaNames.WriteFunctionPath(function.Name)}: went over its budget of {StepBudget} steps, so it gives the default of its result type");
         else throw new InvalidOperationException($"function {function.Name} ended without a return, yet it passed its check (its last statement is a return)");
         return fallback;
     }
@@ -93,7 +93,7 @@ public static class FunctionRunner
         int count = list.Items.Count;
         double fromStart = position < 0 ? position + count : position;
         string written = FormattableString.Invariant($"{itemAssign.ListName}[{position}]");
-        string notice = $"function {call.Function.Name}, line {itemAssign.Source.Number}: {written} is out of range for a list of {count}";
+        string notice = $"{FormulaNames.WriteStatementPath(call.Function.Name, itemAssign.Source)}: \"{itemAssign.Source.Text}\": {written} is out of range for a list of {count}";
 
         bool isBeforeStart = fromStart < 0;
         double padding = fromStart - count;

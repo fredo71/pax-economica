@@ -42,38 +42,38 @@ public class FunctionTests
     }
 
     [Theory]
-    [InlineData("function no_return: its last statement must be a return, so no path can end without an answer")]
-    [InlineData("function wrong_result, line 2 \"return x / 2\": the result must be an int, found a float")]
-    [InlineData("function changes_type, line 3 \"y = 0.5\": y must be an int, found a float")]
+    [InlineData("functions.no_return: its last statement must be a return, so no path can end without an answer")]
+    [InlineData("functions.wrong_result line 2: \"return x / 2\": the result must be an int, found a float")]
+    [InlineData("functions.changes_type line 3: \"y = 0.5\": y must be an int, found a float")]
     [InlineData("functions.reads_too_soon line 4: \"return y\" at 7: y is not a parameter or a local here: a local assigned inside a block (a loop, an if) lives only in that block, so assign it before the block to use it after")]
-    [InlineData("function loops_while, line 2 \"while x > 0:\": while is not allowed: loop over a list, or over range(n), which always ends")]
-    [InlineData("function stray_break, line 2 \"break\": break and continue are only written inside a for loop")]
-    [InlineData("function bad_condition, line 2 \"if x:\": a condition must be a bool, found an int")]
-    [InlineData("function bad_append, line 3 \"xs.append(0.5)\": an item of xs must be an int, found a float")]
-    [InlineData("function not_a_list, line 2 \"x.append(1)\": x is not a local list, so it cannot be changed")]
-    [InlineData("function misnamed, line 1 \"def other_name(x: int) -> int:\": the def names other_name, but the function is filed as misnamed")]
-    [InlineData("function untyped, line 1 \"def untyped(x) -> int:\": each parameter is written name: type")]
-    [InlineData("function loose_line, line 2 \"x + 1\": only name.append(item) can stand alone on a line; anything else is an assignment, a loop, an if or a return")]
-    [InlineData("function bad_indent, line 3 \"z = 2\": is indented more than the line before it")]
+    [InlineData("functions.loops_while line 2: \"while x > 0:\": while is not allowed: loop over a list, or over range(n), which always ends")]
+    [InlineData("functions.stray_break line 2: \"break\": break and continue are only written inside a for loop")]
+    [InlineData("functions.bad_condition line 2: \"if x:\": a condition must be a bool, found an int")]
+    [InlineData("functions.bad_append line 3: \"xs.append(0.5)\": an item of xs must be an int, found a float")]
+    [InlineData("functions.not_a_list line 2: \"x.append(1)\": x is not a local list, so it cannot be changed")]
+    [InlineData("functions.misnamed line 1: \"def other_name(x: int) -> int:\": the def names other_name, but the function is filed as misnamed")]
+    [InlineData("functions.untyped line 1: \"def untyped(x) -> int:\": each parameter is written name: type")]
+    [InlineData("functions.loose_line line 2: \"x + 1\": only name.append(item) can stand alone on a line; anything else is an assignment, a loop, an if or a return")]
+    [InlineData("functions.bad_indent line 3: \"z = 2\": is indented more than the line before it")]
     [InlineData("functions.uses_sibling line 2: \"return growth\" at 7: growth is not a parameter or a local: a function sits on no holder, so it reads the game through its parameters or from the roots (provinces, actors, entities, world)")]
-    [InlineData("function sum: the name already means something")]
-    [InlineData("function half_written, line 2 \"return x +\": at 10: expected a value, found the end of the formula")]
-    [InlineData("function unclosed_text, line 2 \"return \"abc\": at 7: this text has no closing quote")]
-    [InlineData("function alias, line 3 \"ys = xs\": ys would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ys = list[T](that list), T being the type of its items")]
-    [InlineData("function alias_declared, line 3 \"ys: list[int] = xs\": ys would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ys = list[T](that list), T being the type of its items")]
-    [InlineData("function alias_game, line 2 \"ns = provinces.be_vwv.institution_geography.neighbors\": ns would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ns = list[T](that list), T being the type of its items")]
+    [InlineData("functions.sum: the name already means something")]
+    [InlineData("functions.half_written line 2: \"return x +\" at 10: expected a value, found the end of the formula")]
+    [InlineData("functions.unclosed_text line 2: \"return \"abc\" at 7: this text has no closing quote")]
+    [InlineData("functions.alias line 3: \"ys = xs\": ys would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ys = list[T](that list), T being the type of its items")]
+    [InlineData("functions.alias_declared line 3: \"ys: list[int] = xs\": ys would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ys = list[T](that list), T being the type of its items")]
+    [InlineData("functions.alias_game line 2: \"ns = provinces.be_vwv.institution_geography.neighbors\": ns would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ns = list[T](that list), T being the type of its items")]
     [InlineData("functions.narrow line 3: \"return list[int](xs)\" at 17: an item of the copied list must be an int, found a float")]
     [InlineData("functions.copies_a_number line 2: \"return list[int](5)\" at 17: list[T](...) takes nothing, one list written [a, b], a comprehension, or a list to copy, found an int")]
-    [InlineData("function grow_parameter, line 2 \"xs.append(1)\": xs holds a list Python would share with the caller or the loop's list, and change there too: copy it into a new local first, with list[T](xs), and change the copy")]
-    [InlineData("function set_parameter, line 2 \"xs[0] = 1\": xs holds a list Python would share with the caller or the loop's list, and change there too: copy it into a new local first, with list[T](xs), and change the copy")]
-    [InlineData("function grow_row, line 4 \"row.append(1)\": row holds a list Python would share with the caller or the loop's list, and change there too: copy it into a new local first, with list[T](row), and change the copy")]
-    [InlineData("function keep_row, line 4 \"kept.append(row)\": a list put into kept would also stay under its own name, which Python shares and this language copies: to copy it openly, write list[T](that list), T being the type of its items")]
-    [InlineData("function keep_row, line 5 \"kept[0] = row\": a list put into kept would also stay under its own name, which Python shares and this language copies: to copy it openly, write list[T](that list), T being the type of its items")]
-    [InlineData("function return_parameter, line 2 \"return xs\": this list is shared with the caller or the loop's list in Python, so the caller would receive the original: return a copy, with list[T](...) around it")]
-    [InlineData("function return_row, line 3 \"return row\": this list is shared with the caller or the loop's list in Python, so the caller would receive the original: return a copy, with list[T](...) around it")]
-    [InlineData("function calls_itself calls itself, directly or through other functions: recursion is not allowed")]
-    [InlineData("function ping calls itself, directly or through other functions: recursion is not allowed")]
-    [InlineData("function pong calls itself, directly or through other functions: recursion is not allowed")]
+    [InlineData("functions.grow_parameter line 2: \"xs.append(1)\": xs holds a list Python would share with the caller or the loop's list, and change there too: copy it into a new local first, with list[T](xs), and change the copy")]
+    [InlineData("functions.set_parameter line 2: \"xs[0] = 1\": xs holds a list Python would share with the caller or the loop's list, and change there too: copy it into a new local first, with list[T](xs), and change the copy")]
+    [InlineData("functions.grow_row line 4: \"row.append(1)\": row holds a list Python would share with the caller or the loop's list, and change there too: copy it into a new local first, with list[T](row), and change the copy")]
+    [InlineData("functions.keep_row line 4: \"kept.append(row)\": a list put into kept would also stay under its own name, which Python shares and this language copies: to copy it openly, write list[T](that list), T being the type of its items")]
+    [InlineData("functions.keep_row line 5: \"kept[0] = row\": a list put into kept would also stay under its own name, which Python shares and this language copies: to copy it openly, write list[T](that list), T being the type of its items")]
+    [InlineData("functions.return_parameter line 2: \"return xs\": this list is shared with the caller or the loop's list in Python, so the caller would receive the original: return a copy, with list[T](...) around it")]
+    [InlineData("functions.return_row line 3: \"return row\": this list is shared with the caller or the loop's list in Python, so the caller would receive the original: return a copy, with list[T](...) around it")]
+    [InlineData("functions.calls_itself: calls itself, directly or through other functions: recursion is not allowed")]
+    [InlineData("functions.ping: calls itself, directly or through other functions: recursion is not allowed")]
+    [InlineData("functions.pong: calls itself, directly or through other functions: recursion is not allowed")]
     public void FunctionIsRefused(string expectedProblem)
     {
         string problems = TestWorlds.FindFunctionProblems("refused");
@@ -88,7 +88,7 @@ public class FunctionTests
         string answer = FormulaProbe.RequireAnswer(world, "int", "forever(1)");
         string notices = NoticeLog.ReadAll();
         Assert.Equal("0", answer);
-        Assert.Contains($"function forever: went over its budget of {FunctionRunner.StepBudget} steps, so it gives the default of its result type", notices);
+        Assert.Contains($"functions.forever: went over its budget of {FunctionRunner.StepBudget} steps, so it gives the default of its result type", notices);
     }
 
     [Fact]
@@ -98,6 +98,6 @@ public class FunctionTests
         NoticeLog.StartNew();
         FormulaProbe.RequireAnswer(world, "list[int]", "set_at(5)");
         string notices = NoticeLog.ReadAll();
-        Assert.Contains("function set_at, line 3: xs[5] is out of range for a list of 3, so 2 defaults are added before the item", notices);
+        Assert.Contains("functions.set_at line 3: \"xs[i] = 9\": xs[5] is out of range for a list of 3, so 2 defaults are added before the item", notices);
     }
 }

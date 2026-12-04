@@ -49,7 +49,11 @@ public static class FunctionReader
 
             List<string> readingProblems = [];
             List<Token>? tokens = TokenReader.ReadTokens(unindented, readingProblems);
-            if (tokens == null) return Refuse<List<CodeLine>>(problems, functionName, source, string.Join("; ", readingProblems));
+            if (tokens == null)
+            {
+                problems.Add($"{FormulaNames.WriteStatementPath(functionName, source)}: \"{source.Text}\" {string.Join("; ", readingProblems)}");
+                return null;
+            }
             int indent = text.Length - unindented.Length;
             lines.Add(new CodeLine(source, indent, tokens));
         }
@@ -241,7 +245,7 @@ public static class FunctionReader
         part.Add(new Token(TokenKind.End, "", tokens[end].Position));
         List<string> readingProblems = [];
         SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(part, readingProblems);
-        if (tree == null) return Refuse<SyntaxNode>(problems, functionName, source, string.Join("; ", readingProblems));
+        if (tree == null) problems.Add($"{FormulaNames.WriteStatementPath(functionName, source)}: \"{source.Text}\" {string.Join("; ", readingProblems)}");
         return tree;
     }
 
@@ -270,8 +274,8 @@ public static class FunctionReader
     // always null, so a failing step can return it directly
     static T? Refuse<T>(List<string> problems, string functionName, SourceLine? source, string reason) where T : class
     {
-        string where = source == null ? "" : $", line {source.Number} \"{source.Text}\"";
-        problems.Add($"function {functionName}{where}: {reason}");
+        string place = source == null ? FormulaNames.WriteFunctionPath(functionName) : $"{FormulaNames.WriteStatementPath(functionName, source)}: \"{source.Text}\"";
+        problems.Add($"{place}: {reason}");
         return null;
     }
 

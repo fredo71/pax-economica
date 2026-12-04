@@ -75,8 +75,21 @@ public static class FormulaNames
     {
         const string AnyNumberType = "float";
         Value statement = new(functionName, AnyNumberType, source.Text, new NumberResult(0));
-        statement.Path = $"{FunctionsPathRoot}.{functionName} line {source.Number}";
+        statement.Path = WriteStatementPath(functionName, source);
         return statement;
+    }
+
+    // functions.next_step line 7. a statement's problems and its draws of chance both use it, so changing it moves
+    // every seeded draw inside functions
+    public static string WriteStatementPath(string functionName, SourceLine source)
+    {
+        return $"{WriteFunctionPath(functionName)} line {source.Number}";
+    }
+
+    // functions.next_step: where a problem of the whole function is reported
+    public static string WriteFunctionPath(string functionName)
+    {
+        return $"{FunctionsPathRoot}.{functionName}";
     }
 
     // list[float](...): a call on list[...], so a list's type is written where the list is made (engineSpec.md §2)

@@ -20,7 +20,7 @@ public static class FunctionChecker
         Dictionary<string, ScenarioFunction> functions = [];
         foreach ((string functionName, List<string> sourceLines) in gameState.Functions)
         {
-            if (FormulaNames.IsReservedName(functionName)) problems.Add($"function {functionName}: the name already means something");
+            if (FormulaNames.IsReservedName(functionName)) problems.Add($"{FormulaNames.WriteFunctionPath(functionName)}: the name already means something");
             ScenarioFunction? function = FunctionReader.ReadFunction(functionName, sourceLines, problems);
             if (function == null) continue;
             functions[functionName] = function;
@@ -37,15 +37,15 @@ public static class FunctionChecker
         foreach (FunctionParameter parameter in function.Parameters)
         {
             FormulaType? parameterType = FormulaTypeChecker.ReadWrittenType(parameter.Type);
-            if (parameterType == null) problems.Add($"function {function.Name}: the type of {parameter.Name} is not a type that is supported yet");
-            if (FormulaNames.IsReservedName(parameter.Name)) problems.Add($"function {function.Name}: {parameter.Name} already means something, so it cannot name a parameter");
-            if (locals.ContainsKey(parameter.Name)) problems.Add($"function {function.Name}: two parameters are called {parameter.Name}");
+            if (parameterType == null) problems.Add($"{FormulaNames.WriteFunctionPath(function.Name)}: the type of {parameter.Name} is not a type that is supported yet");
+            if (FormulaNames.IsReservedName(parameter.Name)) problems.Add($"{FormulaNames.WriteFunctionPath(function.Name)}: {parameter.Name} already means something, so it cannot name a parameter");
+            if (locals.ContainsKey(parameter.Name)) problems.Add($"{FormulaNames.WriteFunctionPath(function.Name)}: two parameters are called {parameter.Name}");
             if (parameterType != null) locals[parameter.Name] = parameterType;
             if (parameterType is ListType) sharedLists.Add(parameter.Name);
         }
 
         FormulaType? resultType = FormulaTypeChecker.ReadWrittenType(function.ResultType);
-        if (resultType == null) problems.Add($"function {function.Name}: the result's type is not a type that is supported yet");
+        if (resultType == null) problems.Add($"{FormulaNames.WriteFunctionPath(function.Name)}: the result's type is not a type that is supported yet");
         HashSet<string> localNames = [];
         AddAssignedNames(function.Body, localNames);
         FunctionContext context = new(function, gameState, resultType, localNames);
@@ -54,7 +54,7 @@ public static class FunctionChecker
         CheckBlock(context, function.Body, locals, body, problems);
 
         bool endsWithReturn = function.Body.Count > 0 && function.Body[^1] is ReturnStatement;
-        if (!endsWithReturn) problems.Add($"function {function.Name}: its last statement must be a return, so no path can end without an answer");
+        if (!endsWithReturn) problems.Add($"{FormulaNames.WriteFunctionPath(function.Name)}: its last statement must be a return, so no path can end without an answer");
     }
 
     // every name the body assigns or loops over, in any block: one of them that cannot be read is out of reach,
@@ -250,7 +250,7 @@ public static class FunctionChecker
         foreach (string functionName in functions.Keys.Order(StringComparer.Ordinal))
         {
             bool callsItself = CanReach(functionName, functionName, calls, []);
-            if (callsItself) problems.Add($"function {functionName} calls itself, directly or through other functions: recursion is not allowed");
+            if (callsItself) problems.Add($"{FormulaNames.WriteFunctionPath(functionName)}: calls itself, directly or through other functions: recursion is not allowed");
         }
     }
 
@@ -335,6 +335,6 @@ public static class FunctionChecker
 
     static void AddProblem(FunctionContext context, SourceLine source, List<string> problems, string reason)
     {
-        problems.Add($"function {context.Function.Name}, line {source.Number} \"{source.Text}\": {reason}");
+        problems.Add($"{FormulaNames.WriteStatementPath(context.Function.Name, source)}: \"{source.Text}\": {reason}");
     }
 }
