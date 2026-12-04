@@ -46,10 +46,11 @@ public static class FormulaTypeChecker
         FormulaType? declared = ReadDeclaredType(value.Type);
         if (declared == null) problems.Add($"{value.Path}: type \"{value.Type}\" is not supported yet");
 
-        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula);
+        List<string> readingProblems = [];
+        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula, readingProblems);
         if (tree == null)
         {
-            problems.Add($"{value.Path}: \"{value.Formula}\" cannot be read");
+            foreach (string readingProblem in readingProblems) problems.Add($"{value.Path}: \"{value.Formula}\" {readingProblem}");
             return problems;
         }
 

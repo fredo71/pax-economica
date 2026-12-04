@@ -162,7 +162,9 @@ public class FormulaTests
     [InlineData("bool", "list[int]() == list[int]()", "== between two lists is not supported yet")]
     [InlineData("list[int]", "list[int](5)", "list[T](...) takes nothing, one list written [a, b], a comprehension, or a list to copy, found an int")]
     [InlineData("list[int]", "list[int](list[float]([1.5]))", "an item of the copied list must be an int, found a float")]
-    [InlineData("float", "1 +", "cannot be read")]
+    [InlineData("float", "1 +", "\"1 +\" at 3: expected a value, found the end of the formula")]
+    [InlineData("str", "\"abc", "\"\"abc\" at 0: this text has no closing quote")]
+    [InlineData("float", "1 $ 2", "\"1 $ 2\" at 2: '$' starts nothing this language knows")]
     [InlineData("float", "sum(x for p in provinces)", "names nothing (looked for provinces.be_vwv.institution_economy_province.x)")]
     [InlineData("ref(province)", "next_step(provinces.nl_nb)", "next_step takes 2 arguments, not 1")]
     public void FormulaIsRefused(string type, string formula, string expectedProblem)

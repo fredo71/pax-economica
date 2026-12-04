@@ -17,6 +17,8 @@
   "bad_indent": ["def bad_indent(x: int) -> int:","    y = 1","      z = 2","    return x"],
   "uses_sibling": ["def uses_sibling(x: float) -> float:","    return growth"],
   "sum": ["def sum(x: int) -> int:","    return x"],
+  "half_written": ["def half_written(x: int) -> int:","    return x +"],
+  "unclosed_text": ["def unclosed_text() -> str:","    return \"abc"],
   "alias": ["def alias() -> list[int]:","    xs = list[int]([1, 2])","    ys = xs","    return ys"],
   "alias_declared": ["def alias_declared() -> list[int]:","    xs = list[int]([1, 2])","    ys: list[int] = xs","    return ys"],
   "alias_game": ["def alias_game() -> int:","    ns = provinces.be_vwv.institution_geography.neighbors","    return len(ns)"],

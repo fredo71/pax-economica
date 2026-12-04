@@ -47,8 +47,9 @@ public static class FunctionReader
             if (isBlank) continue;
             if (text.Contains(Tab)) return Refuse<List<CodeLine>>(problems, functionName, source, "indents with a tab: use spaces");
 
-            List<Token>? tokens = TokenReader.ReadTokens(unindented);
-            if (tokens == null) return Refuse<List<CodeLine>>(problems, functionName, source, "cannot be cut into tokens");
+            List<string> readingProblems = [];
+            List<Token>? tokens = TokenReader.ReadTokens(unindented, readingProblems);
+            if (tokens == null) return Refuse<List<CodeLine>>(problems, functionName, source, string.Join("; ", readingProblems));
             int indent = text.Length - unindented.Length;
             lines.Add(new CodeLine(source, indent, tokens));
         }
@@ -238,8 +239,9 @@ public static class FunctionReader
         if (start >= end) return Refuse<SyntaxNode>(problems, functionName, source, "expects an expression here");
         List<Token> part = tokens.GetRange(start, end - start);
         part.Add(new Token(TokenKind.End, "", tokens[end].Position));
-        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(part);
-        if (tree == null) return Refuse<SyntaxNode>(problems, functionName, source, "cannot be read");
+        List<string> readingProblems = [];
+        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(part, readingProblems);
+        if (tree == null) return Refuse<SyntaxNode>(problems, functionName, source, string.Join("; ", readingProblems));
         return tree;
     }
 

@@ -57,6 +57,8 @@ public class FunctionTests
     [InlineData("function bad_indent, line 3 \"z = 2\": is indented more than the line before it")]
     [InlineData("functions.uses_sibling line 2: \"return growth\" at 7: growth is not a parameter or a local here: a local assigned inside a block (a loop, an if) lives only in that block, so assign it before the block to use it after")]
     [InlineData("function sum: the name already means something")]
+    [InlineData("function half_written, line 2 \"return x +\": at 10: expected a value, found the end of the formula")]
+    [InlineData("function unclosed_text, line 2 \"return \"abc\": at 7: this text has no closing quote")]
     [InlineData("function alias, line 3 \"ys = xs\": ys would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ys = list[T](that list), T being the type of its items")]
     [InlineData("function alias_declared, line 3 \"ys: list[int] = xs\": ys would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ys = list[T](that list), T being the type of its items")]
     [InlineData("function alias_game, line 2 \"ns = provinces.be_vwv.institution_geography.neighbors\": ns would be a second name for a list that already exists, which Python shares and this language copies: to copy it openly, write ns = list[T](that list), T being the type of its items")]

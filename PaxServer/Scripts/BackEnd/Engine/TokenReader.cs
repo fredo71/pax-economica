@@ -55,15 +55,15 @@ public static class TokenReader
         [':'] = TokenKind.Colon,
     };
 
-    // the tokens end with an End token. null when part of the formula starts no token; the problem is printed
-    public static List<Token>? ReadTokens(string formula)
+    // the tokens end with an End token. null when part of the formula starts no token; the reason is added to problems
+    public static List<Token>? ReadTokens(string formula, List<string> problems)
     {
         List<Token> tokens = [];
         int position = 0;
         SkipSpaces(formula, ref position);
         while (position < formula.Length)
         {
-            Token? token = ReadToken(formula, ref position);
+            Token? token = ReadToken(formula, ref position, problems);
             if (token == null) return null;
             tokens.Add(token);
             SkipSpaces(formula, ref position);
@@ -72,14 +72,14 @@ public static class TokenReader
         return tokens;
     }
 
-    static Token? ReadToken(string formula, ref int position)
+    static Token? ReadToken(string formula, ref int position, List<string> problems)
     {
         char first = formula[position];
         if (IsNameStart(first)) return ReadNameOrKeyword(formula, ref position);
         if (char.IsAsciiDigit(first)) return ReadNumber(formula, ref position);
-        if (IsQuote(first)) return ReadText(formula, ref position);
-        if (first == NearestHolderMarker) return ReadNearestHolder(formula, ref position);
-        return ReadSymbol(formula, ref position);
+        if (IsQuote(first)) return ReadText(formula, ref position, problems);
+        if (first == NearestHolderMarker) return ReadNearestHolder(formula, ref position, problems);
+        return ReadSymbol(formula, ref position, problems);
     }
 
     static Token ReadNameOrKeyword(string formula, ref int position)
@@ -110,13 +110,13 @@ public static class TokenReader
     }
 
     // the token holds the text without its quotes. either quote works, as in Python
-    static Token? ReadText(string formula, ref int position)
+    static Token? ReadText(string formula, ref int position, List<string> problems)
     {
         int start = position;
         char quote = formula[start];
         int closingQuote = formula.IndexOf(quote, start + 1);
         bool isClosed = closingQuote != -1;
-        if (!isClosed) return ReportProblem(formula, start, "this text has no closing quote");
+        if (!isClosed) return ReportProblem(start, "this text has no closing quote", problems);
 
         position = closingQuote + 1;
         string inside = formula[(start + 1)..closingQuote];
@@ -124,18 +124,18 @@ public static class TokenReader
     }
 
     // the token holds the kind without its @: "@Province" gives "Province"
-    static Token? ReadNearestHolder(string formula, ref int position)
+    static Token? ReadNearestHolder(string formula, ref int position, List<string> problems)
     {
         int start = position;
         position++;
         int kindStart = position;
         while (position < formula.Length && char.IsAsciiLetter(formula[position])) position++;
         bool hasKind = position > kindStart;
-        if (!hasKind) return ReportProblem(formula, start, "@ must be followed by a holder kind, such as @Province");
+        if (!hasKind) return ReportProblem(start, "@ must be followed by a holder kind, such as @Province", problems);
         return new Token(TokenKind.NearestHolder, formula[kindStart..position], start);
     }
 
-    static Token? ReadSymbol(string formula, ref int position)
+    static Token? ReadSymbol(string formula, ref int position, List<string> problems)
     {
         int start = position;
         bool hasTwoCharactersLeft = position + 1 < formula.Length;
@@ -152,15 +152,15 @@ public static class TokenReader
 
         char single = formula[position];
         bool isSingle = OneCharacterSymbols.TryGetValue(single, out TokenKind singleKind);
-        if (!isSingle) return ReportProblem(formula, start, $"'{single}' starts nothing this language knows");
+        if (!isSingle) return ReportProblem(start, $"'{single}' starts nothing this language knows", problems);
         position++;
         return new Token(singleKind, single.ToString(), start);
     }
 
     // always returns null, so a failing step can return this directly
-    static Token? ReportProblem(string formula, int problemPosition, string reason)
+    static Token? ReportProblem(int problemPosition, string reason, List<string> problems)
     {
-        NoticeLog.Write($"cannot read \"{formula}\" at {problemPosition}: {reason}");
+        problems.Add($"at {problemPosition}: {reason}");
         return null;
     }
 

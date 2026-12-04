@@ -10,8 +10,9 @@ public static class FormulaEvaluator
     // value is the one being calculated: its path is where names start from
     public static Result Evaluate(GameState previousGameState, Value value)
     {
-        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula);
-        if (tree == null) throw new InvalidOperationException($"{value.Path}: \"{value.Formula}\" cannot be read, yet it passed the type check");
+        List<string> readingProblems = [];
+        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula, readingProblems);
+        if (tree == null) throw new InvalidOperationException($"{value.Path}: \"{value.Formula}\" {string.Join("; ", readingProblems)}, yet it passed the type check");
         EvaluationScope scope = new(previousGameState, value, new Dictionary<string, Result>());
         return EvaluateNode(tree, scope);
     }
