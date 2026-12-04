@@ -446,14 +446,22 @@ public static class FormulaEvaluator
         double leftFigure = ReadAsNumber(left);
         double rightFigure = ReadAsNumber(right);
 
-        if (binary.Operator == TokenKind.Plus) return new NumberResult(Saturate(leftFigure + rightFigure));
-        if (binary.Operator == TokenKind.Minus) return new NumberResult(Saturate(leftFigure - rightFigure));
-        if (binary.Operator == TokenKind.Multiply) return new NumberResult(Saturate(leftFigure * rightFigure));
-        if (binary.Operator == TokenKind.Divide) return new NumberResult(Divide(leftFigure, rightFigure));
-        if (binary.Operator == TokenKind.FloorDivide) return new NumberResult(FloorDivide(leftFigure, rightFigure));
-        if (binary.Operator == TokenKind.Remainder) return new NumberResult(Remainder(leftFigure, rightFigure));
-        if (binary.Operator == TokenKind.Power) return new NumberResult(Power(leftFigure, rightFigure, binary, scope.Value));
-        throw DescribeTypeCheckBug(binary, scope.Value, "this is not supported yet");
+        double answer = binary.Operator switch
+        {
+            TokenKind.Plus => Saturate(leftFigure + rightFigure),
+            TokenKind.Minus => Saturate(leftFigure - rightFigure),
+            TokenKind.Multiply => Saturate(leftFigure * rightFigure),
+            TokenKind.Divide => Divide(leftFigure, rightFigure),
+            TokenKind.FloorDivide => FloorDivide(leftFigure, rightFigure),
+            TokenKind.Remainder => Remainder(leftFigure, rightFigure),
+            TokenKind.Power => Power(leftFigure, rightFigure, binary, scope.Value),
+            _ => throw DescribeTypeCheckBug(binary, scope.Value, "this is not supported yet"),
+        };
+
+        bool isDivision = binary.Operator is TokenKind.Divide or TokenKind.FloorDivide or TokenKind.Remainder;
+        bool dividesByZero = isDivision && Math.Abs(rightFigure) < NearZero;
+        if (dividesByZero) PrintNotice(binary, scope.Value, FormattableString.Invariant($"divides by zero, so it gives {answer}"));
+        return new NumberResult(answer);
     }
 
     // a chain stops at the first pair that is false, as in Python: the operands after it are never evaluated
