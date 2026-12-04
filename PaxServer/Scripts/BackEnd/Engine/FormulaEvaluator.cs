@@ -425,17 +425,18 @@ public static class FormulaEvaluator
         return EvaluateArithmetic(binary, scope);
     }
 
-    // the right side is only evaluated when the left side does not already decide, as in Python
+    // both sides are always evaluated, unlike Python: the answer is the same, but a right side that falls back to a
+    // default logs its notice even when the left side already decided (§2)
     static Result EvaluateLogical(BinaryNode binary, EvaluationScope scope)
     {
         Result left = EvaluateNode(binary.Left, scope);
-        bool leftIsTrue = ReadAsBoolean(left);
-        bool isAnd = binary.Operator == TokenKind.And;
-        bool leftDecides = isAnd ? !leftIsTrue : leftIsTrue;
-        if (leftDecides) return new BooleanResult(leftIsTrue);
-
         Result right = EvaluateNode(binary.Right, scope);
-        return new BooleanResult(ReadAsBoolean(right));
+        bool leftIsTrue = ReadAsBoolean(left);
+        bool rightIsTrue = ReadAsBoolean(right);
+
+        if (binary.Operator == TokenKind.And) return new BooleanResult(leftIsTrue && rightIsTrue);
+        if (binary.Operator == TokenKind.Or) return new BooleanResult(leftIsTrue || rightIsTrue);
+        throw DescribeTypeCheckBug(binary, scope.Value, "this is not supported yet");
     }
 
     static Result EvaluateArithmetic(BinaryNode binary, EvaluationScope scope)

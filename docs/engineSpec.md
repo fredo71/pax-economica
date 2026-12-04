@@ -125,7 +125,7 @@ ENGINE
 
 Two consequences worth stating, because both differ from C#: `not a == b` is `not (a == b)`, and `-2 ** 2` is `-4`. Comparisons chain: `0 < x < 10` is `0 < x and x < 10`.
 
-**They short-circuit, and that is observationally free here.** In Python, `and` skipping its right operand matters because evaluation can have effects or raise. In this engine an expression can do neither — §1 makes every operation total, and nothing in the function set writes — so skipping is a speed decision that no formula can detect. Even `random()` is unaffected, being a hash over coordinates rather than a draw from a stream.
+**They do not short-circuit: both sides are always evaluated.** In Python, `and` skipping its right operand matters because evaluation can have effects or raise. In this engine an expression can do neither — §1 makes every operation total, and nothing in the function set writes — so the answer is the same either way. Even `random()` is unaffected, being a hash over coordinates rather than a draw from a stream. The one visible difference is the notice log: in `len(xs) > 0 and xs[0] > 5`, an empty `xs` still logs its index notice, though the left side already gave False.
 
 **`and` is not multiplication.** `and` combines truth values; multiplication scales a magnitude. The two never mix, since a bool is not a number: a magnitude that applies only under a condition is a conditional, `-0.3 if winter_severity > 0.5 else 0`.
 
