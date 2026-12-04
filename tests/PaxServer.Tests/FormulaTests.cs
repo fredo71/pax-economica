@@ -158,6 +158,7 @@ public class FormulaTests
     [InlineData("bool", "hasattr(provinces.be_vwv, \"institution\" + \"_geography\")", "hasattr's name is written in quotes: \"institution_x.value\"")]
     [InlineData("int", "len(flatten(provinces))", "flatten needs a list of lists, found a list, each item a province")]
     [InlineData("list[int]", "[1, 2]", "a list is written with its type: list[float]([1, 2]), or list[float]() when empty")]
+    [InlineData("ref(province)", "None", "None does not exist: every type has its own empty figure, such as 0, False, \"\", list[float]() or provinces.nowhere")]
     [InlineData("bool", "list[int]() == list[int]()", "== between two lists is not supported yet")]
     [InlineData("list[int]", "list[int](5)", "list[T](...) takes nothing, one list written [a, b], a comprehension, or a list to copy, found an int")]
     [InlineData("list[int]", "list[int](list[float]([1.5]))", "an item of the copied list must be an int, found a float")]

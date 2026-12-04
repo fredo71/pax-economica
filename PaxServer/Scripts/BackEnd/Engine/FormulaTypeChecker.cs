@@ -118,6 +118,7 @@ public static class FormulaTypeChecker
         if (node is ConditionalNode conditional) return FindConditionalType(conditional, scope, problems);
         if (node is CallNode call) return FindCallType(call, scope, problems);
         if (node is IndexNode index) return FindIndexType(index, scope, problems);
+        if (node is NoneNode) return AddProblem(problems, scope.Value, node, "None does not exist: every type has its own empty figure, such as 0, False, \"\", list[float]() or provinces.nowhere");
         if (node is ListNode) return AddProblem(problems, scope.Value, node, "a list is written with its type: list[float]([1, 2]), or list[float]() when empty");
         if (node is ComprehensionNode) return AddProblem(problems, scope.Value, node, "a comprehension is written inside list[T](...) or a reducer: list[float](x for x in xs), sum(x for x in xs)");
         if (node is LambdaNode) return AddProblem(problems, scope.Value, node, "a lambda is only written as the key= of min or max");

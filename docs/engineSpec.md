@@ -44,7 +44,7 @@ membership      in, not in                               returning a bool
 logical         and, or, not                             bools in, a bool out
 selection       a if c else b, min, max, clamp, abs, sign, round, int
 chance          random(), uniform(a, b), randint(a, b), choice(xs)
-literals        0.5, "text", True, False, None, [a, b, c]
+literals        0.5, "text", True, False, [a, b, c]
 lists           xs[i], len(xs)
 comprehensions  <expr> for <name> in <set> if <condition>
 reducers        sum, len, avg, min, max, any, all
