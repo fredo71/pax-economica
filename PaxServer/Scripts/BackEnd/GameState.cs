@@ -1,3 +1,4 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using static GameStateChecks;
@@ -44,6 +45,7 @@ public class GameState
         CheckActorTags();
         Require(!Provinces.ContainsKey(NowhereId), $"no province may be called {NowhereId}: that id stands for no province at all");
         CheckEntitiesFollowTemplates();
+        CheckCreationRules();
         AssignPaths();
         CheckInstitutionsFollowTemplates();
         CheckStoredRefs();
@@ -78,10 +80,13 @@ public class GameState
             AssignPaths($"{ActorsPathRoot}.{actorTag}", actor.Institutions);
             foreach ((string entityId, Entity entity) in actor.Entities)
             {
-                string entityPath = $"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}";
-                entity.Location.Path = $"{entityPath}.{Entity.LocationName}";
-                if (entity.DestructionCheck != null) entity.DestructionCheck.Path = $"{entityPath}.{Entity.DestroyedWhenName}";
-                AssignPaths(entityPath, entity.Institutions);
+                AssignEntityPaths(actorTag, entityId, entity);
+            }
+            foreach ((string ruleName, CreationRule rule) in actor.Creates)
+            {
+                string rulePath = $"{ActorsPathRoot}.{actorTag}.{Actor.CreatesStep}.{ruleName}";
+                rule.CountValue.Path = $"{rulePath}.{CreationRule.CountName}";
+                rule.LocationValue.Path = $"{rulePath}.{CreationRule.LocationName}";
             }
         }
 
@@ -93,6 +98,14 @@ public class GameState
 
         AssignPaths(WorldPathRoot, World.Institutions);
         AssignPaths(TemplatesPathRoot, Templates);
+    }
+
+    static void AssignEntityPaths(string actorTag, string entityId, Entity entity)
+    {
+        string entityPath = $"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}";
+        entity.Location.Path = $"{entityPath}.{Entity.LocationName}";
+        if (entity.DestructionCheck != null) entity.DestructionCheck.Path = $"{entityPath}.{Entity.DestroyedWhenName}";
+        AssignPaths(entityPath, entity.Institutions);
     }
 
     static void AssignPaths(string holderPath, Dictionary<string, Institution> institutions)
@@ -297,6 +310,20 @@ public class GameState
         }
     }
 
+    // a rule's name becomes a step of its entities' paths (actors.bel.entities.army_2), so a formula must be able to read it
+    void CheckCreationRules()
+    {
+        foreach ((string actorTag, Actor actor) in Actors)
+        {
+            foreach ((string ruleName, CreationRule rule) in actor.Creates)
+            {
+                Require(IsPathStep(ruleName), $"the Creates rule \"{ruleName}\" of {actorTag} must be named with letters, digits and underscores only, starting with a letter");
+                bool hasTemplate = EntityTemplates.ContainsKey(rule.Template);
+                Require(hasTemplate, $"{ActorsPathRoot}.{actorTag}.{Actor.CreatesStep}.{ruleName} copies {rule.Template}, which has no template in the document's top-level Entity block");
+            }
+        }
+    }
+
     // engineSpec.md §7.3: every institution has a template, and every value it carries is declared there with the
     // same Type. an instance need not carry them all. after AssignPaths, so a problem can name the value
     void CheckInstitutionsFollowTemplates()
@@ -396,6 +423,35 @@ public class GameState
         Turn++;
     }
 
+    // a copy of the template, numbered after every entity that owner ever had under that name
+    public void AddEntity(string ownerTag, string ruleName, string entityType, Result location)
+    {
+        int number = FindNextEntityNumber(ownerTag, ruleName);
+        string entityId = $"{ruleName}_{number}";
+        string templateJson = JsonSerializer.Serialize(EntityTemplates[entityType], WebNames);
+        Entity copy = JsonSerializer.Deserialize<Entity>(templateJson, WebNames)!;
+        Entity entity = new($"{copy.Name} {number}", copy.Type, copy.Location, copy.Institutions, copy.DestroyedWhen);
+        entity.Location.CalculatedValue = location;
+        AssignEntityPaths(ownerTag, entityId, entity);
+        Actors[ownerTag].Entities[entityId] = entity;
+    }
+
+    // counts the destroyed ones too: a number used twice would make what remembers the old entity find the new one
+    int FindNextEntityNumber(string ownerTag, string ruleName)
+    {
+        int highest = 0;
+        string prefix = $"{ownerTag}.{ruleName}_";
+        List<string> usedIds = [.. ListEntityIds(), .. DestroyedEntities];
+        foreach (string usedId in usedIds)
+        {
+            if (!usedId.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            string suffix = usedId[prefix.Length..];
+            bool isNumbered = int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out int number);
+            if (isNumbered) highest = Math.Max(highest, number);
+        }
+        return highest + 1;
+    }
+
     // every stored ref to it becomes nothing, and every list loses it, since a stored entity must exist (CheckStoredRef)
     public void RemoveEntity(string entityId)
     {
@@ -449,7 +505,7 @@ public class GameState
         return entityIds.Order(StringComparer.Ordinal).ToList();
     }
 
-    // every value of every actor (its institutions, then its entities), then of every province, then of the world,
+    // every value of every actor (its institutions, its entities, then its creation rules), then of every province, then of the world,
     // each in order of its key so the order never varies
     public List<Value> GetValues()
     {
@@ -465,6 +521,11 @@ public class GameState
                 values.Add(entity.Location);
                 if (entity.DestructionCheck != null) values.Add(entity.DestructionCheck);
                 AddValues(entity.Institutions, values);
+            }
+            foreach (string ruleName in actor.Creates.Keys.Order(StringComparer.Ordinal))
+            {
+                values.Add(actor.Creates[ruleName].CountValue);
+                values.Add(actor.Creates[ruleName].LocationValue);
             }
         }
 
@@ -500,9 +561,11 @@ public class Actor
     public Dictionary<string, Institution> Institutions { get; }           // keyed by institution name
     [JsonPropertyName("Entity")]
     public Dictionary<string, Entity> Entities { get; }                     // keyed by entity id, unique within this actor
+    // the entities it creates on its own. keyed by the name they are numbered under: "army" gives army_1, army_2
+    public Dictionary<string, CreationRule> Creates { get; }
 
     [JsonConstructor]
-    public Actor(string name, string colour, Dictionary<string, Institution>? institutions = null, Dictionary<string, Entity>? entities = null)
+    public Actor(string name, string colour, Dictionary<string, Institution>? institutions = null, Dictionary<string, Entity>? entities = null, Dictionary<string, CreationRule>? creates = null)
     {
         Require(IsNonEmpty(name), "an actor has no name");
         Require(IsColour(colour), $"colour of actor {name} must look like #b426cf, not \"{colour}\"");
@@ -510,10 +573,15 @@ public class Actor
         Colour = colour;
         Institutions = institutions ?? [];
         Entities = entities ?? [];
+        Creates = creates ?? [];
     }
 
     // the step of a path that leads into this actor's entities ("actors.bel.entities.army_1.location")
     public const string EntitiesStep = "entities";
+
+    // the same for its creation rules ("actors.bel.creates.army.count"), only for naming them in messages: FindValue does
+    // not know it, so no formula can read a rule
+    public const string CreatesStep = "creates";
 
     // steps start at an institution name ("institution_economy_province.gdp") or at "entities" ("entities.army_1.location").
     // null when any step is missing
@@ -528,6 +596,38 @@ public class Actor
         }
         Institution? institution = Institutions.GetValueOrDefault(steps[0]);
         return institution?.FindValue(steps[1..]);
+    }
+}
+
+// what a nation creates each turn: Count copies of an entity template, standing at Location. both are formulas
+public class CreationRule
+{
+    public string Count { get; }                                            // an int formula: 0 creates nothing
+    public string Template { get; }                                         // a key into EntityTemplates
+    public string Location { get; }                                         // a ref(province) formula
+    // the two formulas as values, so they are type-checked and evaluated like every other one
+    [JsonIgnore]
+    public Value CountValue { get; }
+    [JsonIgnore]
+    public Value LocationValue { get; }
+
+    // the last step of each value's path
+    public const string CountName = "count";
+    public const string LocationName = "location";
+    const string CountType = "int";
+    const string LocationType = "ref(province)";
+
+    [JsonConstructor]
+    public CreationRule(string? count, string? template, string? location)
+    {
+        Require(count != null, "a Creates rule has no count");
+        Require(template != null, "a Creates rule has no template");
+        Require(location != null, "a Creates rule has no location");
+        Count = count;
+        Template = template;
+        Location = location;
+        CountValue = new Value(CountName, CountType, count, new NumberResult(0));
+        LocationValue = new Value(LocationName, LocationType, location, new ProvinceResult(GameState.NowhereId));
     }
 }
 

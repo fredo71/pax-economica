@@ -27,6 +27,13 @@ public static class GameStateChecks
         return text.Length == ActorTagLength && text.All(char.IsAsciiLetterLower);
     }
 
+    // a name a formula can write between two dots ("army", "heavy_tank")
+    public static bool IsPathStep(string text)
+    {
+        bool startsWithLetter = text.Length > 0 && char.IsAsciiLetter(text[0]);
+        return startsWithLetter && text.All(letter => char.IsAsciiLetterOrDigit(letter) || letter == '_');
+    }
+
     // "#b426cf". Stricter than the page, which accepts any colour the browser can draw (names included)
     public static bool IsColour(string text)
     {

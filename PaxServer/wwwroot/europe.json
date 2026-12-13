@@ -301,6 +301,13 @@
                     }
                 }
             },
+            "Creates": {
+                "army": {
+                    "Count": "1 if len(e for e in entities if e.owner == @Actor) < 3 else 0",
+                    "Template": "entity_army",
+                    "Location": "provinces.be_vwv"
+                }
+            },
             "Entity": {
                 "army_1": {
                     "Name": "Belgian Army",
@@ -575,6 +582,13 @@
                             "Description": "the gdp of every province this nation owns, read from the turn before."
                         }
                     }
+                }
+            },
+            "Creates": {
+                "army": {
+                    "Count": "1 if len(e for e in entities if e.owner == @Actor) < 3 else 0",
+                    "Template": "entity_army",
+                    "Location": "provinces.fr_45"
                 }
             },
             "Entity": {

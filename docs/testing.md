@@ -18,6 +18,7 @@
 |---|---|
 | `LoadingTests` | each world loads, and the small one ticks; a province whose owner is missing, of the wrong type or no actor is refused |
 | `EntityTests` | an army goes when its `Destroyed_when` holds, what pointed at it reads `nothing`, and bad conditions are refused; entity templates stay out of the game, and an entity or a template that does not fit is refused |
+| `CreationTests` | a `Creates` rule gives as many entities as its count, with their template's figures, at its location, numbered without reusing a dead one's number; a negative count and the maximum log; bad rules are refused |
 | `FormulaTests` | two tables. A formula as a value of a given type on the small world, with its answer (110 rows: arithmetic, int rules, bools, number functions, lists, comprehensions, reducers, `key=lambda`, `@Kind`, actors, entities, chance, `str`, `hasattr`, `flatten`, calling `next_step`), and formulas that must be refused, with the heart of the message (43 rows) |
 | `NoticeTests` | a formula that answers instead of failing writes its notice to `notices.log`, and one with nothing to say writes nothing |
 | `FunctionTests` | the functions of `working.json` called from a formula (31 rows: loops, padding a list, copies, chance, the budget), and the 30 problems `refused.json` must give |

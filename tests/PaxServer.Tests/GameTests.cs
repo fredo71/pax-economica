@@ -135,8 +135,22 @@ public class GameTests
         Assert.Equal(expectedTag, nextOwner);
     }
 
-    // one army of each nation at most, so a province changes hands exactly when a foreign army stands there without
-    // the owner's. the Belgian army wanders over the borders, so the run must see at least one conquest
+    // Belgium and France each raise one army a turn until they hold three
+    [Fact]
+    public void NationsRaiseArmiesUpToTheirLimit()
+    {
+        GameState state = TestWorlds.LoadEurope();
+        for (int tick = 0; tick < TicksToRun; tick++)
+        {
+            state = TickRunner.RunTick(state);
+            int expectedCount = Math.Min(2 * (state.Turn + 1), 6);
+            Assert.Equal(expectedCount, state.ListEntityIds().Count);
+        }
+        Assert.Equal(["bel.army_1", "bel.army_2", "bel.army_3", "fra.army_1", "fra.army_2", "fra.army_3"], state.ListEntityIds());
+    }
+
+    // a province changes hands exactly when foreign armies stand there without one of the owner's. most armies wander
+    // over the borders, so the run must see at least one conquest
     [Fact]
     public void ProvincesChangeHandsOnlyUnderAForeignArmy()
     {

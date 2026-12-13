@@ -1130,6 +1130,28 @@ If it costs money and can be created or destroyed, it is an entity. If it is a p
 
 A ministry is an entity — "no occupation authority exists, so capacity is zero" is correct semantics, where a scalar defaulting to some figure is a fiction, and an entity gets transactions and blocks for free. War weariness is a value; it is not a thing you build.
 
+### 10.8 Creation
+
+A nation may create entities on its own, without the player or the AI, through `Creates`:
+
+```json
+ENGINE — as built
+
+"Creates": {
+    "army": { "Count": "1 if len(e for e in entities if e.owner == @Actor) < 3 else 0",
+              "Template": "entity_army",
+              "Location": "provinces.be_vwv" }
+}
+```
+
+`Count` says both whether and how many: 0 creates nothing, and a negative count creates nothing and logs. It is evaluated every tick, so a count that does not go back to 0 creates again each time, up to a maximum per nation.
+
+**Creation is the last thing a tick does**, after destruction. The new entity is a copy of its template, owned by the nation, and its own formulas first run the tick after: at birth it holds its template's figures, since no previous state holds it yet. Only its location comes from the rule.
+
+**Its id is the rule's name and the next number that nation never used for it** (`fra.army_4`), the destroyed ones counted, so nothing that remembers a dead entity can find a new one under its id.
+
+**Nations only.** An entity belongs to a nation (§10.2), so a nation's rule leaves no question of whose it is.
+
 ---
 
 ## 11. Agency
