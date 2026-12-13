@@ -13,6 +13,11 @@ export function showGame(game: Game): void {
   const isSameGame = game === shownGame;
   if (isSameGame) return;
   shownGame = game;
+  const isDestroyed: boolean = selectedEntityId !== null && !game.entities.has(selectedEntityId);
+  if (isDestroyed) {
+    selectedEntityId = null;
+    sidePanel.hideEntity();
+  }
   drawPanel();
 }
 

@@ -1,6 +1,6 @@
 // the game as the page sees it: the two validated files joined by province id, then only read.
 // readonly marks that intent for the compiler; nothing enforces it at runtime
-import { CheckedFiles, GameState, Institution, nowhereId, ProvinceOutline, validateFiles } from "./validator.js";
+import { CheckedFiles, GameState, Institution, nobodyTag, nowhereId, ProvinceOutline, validateFiles } from "./validator.js";
 export type { Institution, Value } from "./validator.js";
 
 export type ShapeGeometry = GeoJSON.Polygon | GeoJSON.MultiPolygon;
@@ -10,6 +10,9 @@ export interface Actor {
   readonly name: string;     // "France"
   readonly colour: string;   // "#b426cf"
 }
+
+// the owner of every province that belongs to no nation. not one of the game's actors
+const nobody: Actor = { tag: nobodyTag, name: "Nobody", colour: "#9a9a9a" };
 
 export interface Province {
   readonly id: string;                      // "fr_18", the same id as in provinces.geojson
@@ -74,13 +77,15 @@ function buildActors(gameState: GameState): ReadonlyMap<string, Actor> {
 }
 
 // validateFiles already confirmed every outline has a province, every province an outline,
-// and every owner a real actor, so this join cannot fail
+// and every owner a real actor or nobody, so this join cannot fail
 function buildProvinces(outlines: readonly ProvinceOutline[], gameState: GameState, actors: ReadonlyMap<string, Actor>): ReadonlyMap<string, Province> {
   const provinces = new Map<string, Province>();
   for (const outline of outlines) {
     const id: string = outline.properties.id;
     const source = gameState.provinces[id];
-    const owner: Actor = actorOf(actors, source.owner);
+    const ownerTag: string = source.owner.calculated_value;
+    const isUnowned: boolean = ownerTag === nobodyTag;
+    const owner: Actor = isUnowned ? nobody : actorOf(actors, ownerTag);
     provinces.set(id, { id, name: source.name, owner, outline: outline.geometry, institutions: source.Institution });
   }
   return provinces;

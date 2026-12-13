@@ -405,7 +405,7 @@ Defaults come from the type, not the declaration.
 | `list[T]`, `dict[K, V]` | empty |
 | `str` | `""` |
 
-**Reading a value a holder does not carry returns its template's figure** (§7.3): the `calculated_value` the template declares, chosen by the scenario, never a default the engine invents. Not an error, halts nothing. Reading a value no template declares is a load error. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer and no destruction has to invalidate anything.
+**Reading a value a holder does not carry returns its template's figure** (§7.3): the `calculated_value` the template declares, chosen by the scenario, never a default the engine invents. Not an error, halts nothing. Reading a value no template declares is a load error. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer. As built, destroying an entity also clears the stored refs to it: each becomes `nothing`, and a list loses the item.
 
 Reducers **skip** elements of a `list[ref(…)]` that no longer resolve, rather than counting them as present zeroes. §6's aggregation rule gives the reason: a zero and an absence are different facts, and a dangling id is an absence.
 

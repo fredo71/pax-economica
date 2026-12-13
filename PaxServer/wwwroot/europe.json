@@ -145,6 +145,43 @@
             }
         }
     },
+    "Entity": {
+        "entity_army": {
+            "Name": "Army",
+            "Type": "entity_army",
+            "Destroyed_when": "@Entity.institution_army.strength <= 0",
+            "Location": {
+                "DisplayName": "Location",
+                "Type": "ref(province)",
+                "Formula": "choice(prev.base.institution_geography.neighbors) if len(prev.base.institution_geography.neighbors) > 0 else prev.base",
+                "calculated_value": "nowhere",
+                "Description": "walks each turn to one of its province's neighbours, picked at random, and stays put where there is none."
+            },
+            "Institution": {
+                "institution_army": {
+                    "DisplayName": "Army",
+                    "Values": {
+                        "strength": {
+                            "DisplayName": "Strength",
+                            "Type": "int",
+                            "Formula": "prev.base",
+                            "calculated_value": 10000,
+                            "Unit": " men",
+                            "Description": "how many soldiers it holds; unchanged until battles exist."
+                        },
+                        "wealth_here": {
+                            "DisplayName": "Wealth here",
+                            "Type": "float",
+                            "Formula": "@Entity.location.institution_economy_province.gdp",
+                            "calculated_value": 0,
+                            "Unit": " M$",
+                            "Description": "the gdp of the province it stands on, read from the turn before."
+                        }
+                    }
+                }
+            }
+        }
+    },
     "Actor": {
         "alb": {
             "Name": "Albania",
@@ -268,6 +305,7 @@
                 "army_1": {
                     "Name": "Belgian Army",
                     "Type": "entity_army",
+                    "Destroyed_when": "@Entity.institution_army.strength <= 0",
                     "Location": {
                         "DisplayName": "Location",
                         "Type": "ref(province)",
@@ -543,6 +581,7 @@
                 "army_1": {
                     "Name": "French Army",
                     "Type": "entity_army",
+                    "Destroyed_when": "@Entity.institution_army.strength <= 0",
                     "Location": {
                         "DisplayName": "Location",
                         "Type": "ref(province)",
@@ -1344,7 +1383,12 @@
     "Provinces": {
         "ad_06": {
             "Name": "Andorra",
-            "owner": "and",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "and"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1393,7 +1437,12 @@
         },
         "al_06": {
             "Name": "Korçë",
-            "owner": "alb",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "alb"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1442,7 +1491,12 @@
         },
         "al_10": {
             "Name": "Shkodër",
-            "owner": "alb",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "alb"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1492,7 +1546,12 @@
         },
         "am_gr": {
             "Name": "Gegharkunik",
-            "owner": "arm",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "arm"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1542,7 +1601,12 @@
         },
         "am_lo": {
             "Name": "Lori",
-            "owner": "arm",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "arm"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1593,7 +1657,12 @@
         },
         "at_3": {
             "Name": "Niederösterreich",
-            "owner": "aut",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aut"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1645,7 +1714,12 @@
         },
         "at_4": {
             "Name": "Oberösterreich",
-            "owner": "aut",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aut"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1697,7 +1771,12 @@
         },
         "at_6": {
             "Name": "Steiermark",
-            "owner": "aut",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aut"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1748,7 +1827,12 @@
         },
         "at_7": {
             "Name": "Tirol",
-            "owner": "aut",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aut"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1802,7 +1886,12 @@
         },
         "az_bab": {
             "Name": "Naxçıvan Autonomous Republic",
-            "owner": "aze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1850,7 +1939,12 @@
         },
         "az_hac": {
             "Name": "Hajigabul",
-            "owner": "aze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1898,7 +1992,12 @@
         },
         "az_imi": {
             "Name": "Şəki",
-            "owner": "aze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -1949,7 +2048,12 @@
         },
         "az_kal": {
             "Name": "Ganja-Gazakh Economic Region",
-            "owner": "aze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2000,7 +2104,12 @@
         },
         "az_qba": {
             "Name": "Guba-Khachmaz Economic Region",
-            "owner": "aze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "aze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2049,7 +2158,12 @@
         },
         "ba_x02": {
             "Name": "Banja Luka",
-            "owner": "bih",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bih"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2101,7 +2215,12 @@
         },
         "ba_x07": {
             "Name": "Trebinje",
-            "owner": "bih",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bih"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2153,7 +2272,12 @@
         },
         "be_vwv": {
             "Name": "Flemish",
-            "owner": "bel",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bel"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2202,7 +2326,12 @@
         },
         "be_wlx": {
             "Name": "Walloon",
-            "owner": "bel",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bel"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2257,7 +2386,12 @@
         },
         "bg_02": {
             "Name": "Burgas",
-            "owner": "bgr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bgr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2307,7 +2441,12 @@
         },
         "bg_04": {
             "Name": "Veliko Tarnovo",
-            "owner": "bgr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bgr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2358,7 +2497,12 @@
         },
         "bg_15": {
             "Name": "Pleven",
-            "owner": "bgr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bgr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2412,7 +2556,12 @@
         },
         "bg_16": {
             "Name": "Plovdiv",
-            "owner": "bgr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bgr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2463,7 +2612,12 @@
         },
         "bg_23": {
             "Name": "Sofia",
-            "owner": "bgr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bgr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2515,7 +2669,12 @@
         },
         "bih_2228": {
             "Name": "Federacija Bosna i Hercegovina",
-            "owner": "bih",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "bih"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2564,7 +2723,12 @@
         },
         "by_br": {
             "Name": "Brest",
-            "owner": "blr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "blr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2617,7 +2781,12 @@
         },
         "by_ho": {
             "Name": "Gomel",
-            "owner": "blr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "blr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2671,7 +2840,12 @@
         },
         "by_hr": {
             "Name": "Grodno",
-            "owner": "blr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "blr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2722,7 +2896,12 @@
         },
         "by_ma": {
             "Name": "Mogilev",
-            "owner": "blr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "blr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2773,7 +2952,12 @@
         },
         "by_mi": {
             "Name": "Minsk",
-            "owner": "blr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "blr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2824,7 +3008,12 @@
         },
         "by_vi": {
             "Name": "Vitebsk",
-            "owner": "blr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "blr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2877,7 +3066,12 @@
         },
         "ch_be": {
             "Name": "Bern",
-            "owner": "che",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "che"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2930,7 +3124,12 @@
         },
         "ch_gr": {
             "Name": "Graubünden",
-            "owner": "che",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "che"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -2983,7 +3182,12 @@
         },
         "cy_01": {
             "Name": "Cyprus",
-            "owner": "cyp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "cyp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3028,7 +3232,12 @@
         },
         "cz_jc": {
             "Name": "Jihočeský",
-            "owner": "cze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "cze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3082,7 +3291,12 @@
         },
         "cz_mo": {
             "Name": "Moravskoslezský",
-            "owner": "cze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "cze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3134,7 +3348,12 @@
         },
         "cz_pl": {
             "Name": "Plzeňský",
-            "owner": "cze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "cze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3184,7 +3403,12 @@
         },
         "cz_st": {
             "Name": "Středočeský",
-            "owner": "cze",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "cze"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3234,7 +3458,12 @@
         },
         "de_bb": {
             "Name": "Brandenburg",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3286,7 +3515,12 @@
         },
         "de_bw": {
             "Name": "Baden-Württemberg",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3339,7 +3573,12 @@
         },
         "de_by": {
             "Name": "Bayern",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3393,7 +3632,12 @@
         },
         "de_he": {
             "Name": "Hessen",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3445,7 +3689,12 @@
         },
         "de_mv": {
             "Name": "Mecklenburg-Vorpommern",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3495,7 +3744,12 @@
         },
         "de_ni": {
             "Name": "Niedersachsen",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3550,7 +3804,12 @@
         },
         "de_nw": {
             "Name": "Nordrhein-Westfalen",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3602,7 +3861,12 @@
         },
         "de_rp": {
             "Name": "Rheinland-Pfalz",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3654,7 +3918,12 @@
         },
         "de_sh": {
             "Name": "Schleswig-Holstein",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3703,7 +3972,12 @@
         },
         "de_sn": {
             "Name": "Sachsen",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3758,7 +4032,12 @@
         },
         "de_st": {
             "Name": "Sachsen-Anhalt",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3808,7 +4087,12 @@
         },
         "de_th": {
             "Name": "Thüringen",
-            "owner": "deu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "deu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3859,7 +4143,12 @@
         },
         "dk_82": {
             "Name": "Midtjylland",
-            "owner": "dnk",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "dnk"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3906,7 +4195,12 @@
         },
         "dk_83": {
             "Name": "Syddanmark",
-            "owner": "dnk",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "dnk"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3954,7 +4248,12 @@
         },
         "dk_85": {
             "Name": "Sjaælland",
-            "owner": "dnk",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "dnk"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -3999,7 +4298,12 @@
         },
         "ee_37": {
             "Name": "Harju",
-            "owner": "est",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "est"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4048,7 +4352,12 @@
         },
         "ee_67": {
             "Name": "Pärnu",
-            "owner": "est",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "est"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4098,7 +4407,12 @@
         },
         "ee_74": {
             "Name": "Saare",
-            "owner": "est",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "est"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4143,7 +4457,12 @@
         },
         "es_ab": {
             "Name": "Albacete",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4194,7 +4513,12 @@
         },
         "es_b": {
             "Name": "Barcelona",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4242,7 +4566,12 @@
         },
         "es_ba": {
             "Name": "Badajoz",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4295,7 +4624,12 @@
         },
         "es_bu": {
             "Name": "Burgos",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4346,7 +4680,12 @@
         },
         "es_ca": {
             "Name": "Cádiz",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4396,7 +4735,12 @@
         },
         "es_cc": {
             "Name": "Cáceres",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4448,7 +4792,12 @@
         },
         "es_co": {
             "Name": "Córdoba",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4500,7 +4849,12 @@
         },
         "es_cr": {
             "Name": "Ciudad Real",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4552,7 +4906,12 @@
         },
         "es_cu": {
             "Name": "Cuenca",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4603,7 +4962,12 @@
         },
         "es_gr": {
             "Name": "Granada",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4653,7 +5017,12 @@
         },
         "es_hu": {
             "Name": "Huesca",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4704,7 +5073,12 @@
         },
         "es_j": {
             "Name": "Jaén",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4754,7 +5128,12 @@
         },
         "es_l": {
             "Name": "Lérida",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4808,7 +5187,12 @@
         },
         "es_le": {
             "Name": "León",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4861,7 +5245,12 @@
         },
         "es_lu": {
             "Name": "Lugo",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4910,7 +5299,12 @@
         },
         "es_o": {
             "Name": "Asturias",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -4959,7 +5353,12 @@
         },
         "es_or": {
             "Name": "Orense",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5008,7 +5407,12 @@
         },
         "es_pm": {
             "Name": "Baleares",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5053,7 +5457,12 @@
         },
         "es_sa": {
             "Name": "Salamanca",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5105,7 +5514,12 @@
         },
         "es_se": {
             "Name": "Sevilla",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5155,7 +5569,12 @@
         },
         "es_so": {
             "Name": "Soria",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5207,7 +5626,12 @@
         },
         "es_te": {
             "Name": "Teruel",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5260,7 +5684,12 @@
         },
         "es_to": {
             "Name": "Toledo",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5313,7 +5742,12 @@
         },
         "es_v": {
             "Name": "Valenciana",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5363,7 +5797,12 @@
         },
         "es_va": {
             "Name": "Valladolid",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5415,7 +5854,12 @@
         },
         "es_z": {
             "Name": "Zaragoza",
-            "owner": "esp",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "esp"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5465,7 +5909,12 @@
         },
         "fi_02": {
             "Name": "South Karelia",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5516,7 +5965,12 @@
         },
         "fi_03": {
             "Name": "Southern Ostrobothnia",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5565,7 +6019,12 @@
         },
         "fi_04": {
             "Name": "Southern Savonia",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5616,7 +6075,12 @@
         },
         "fi_05": {
             "Name": "Kainuu",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5666,7 +6130,12 @@
         },
         "fi_08": {
             "Name": "Central Finland",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5718,7 +6187,12 @@
         },
         "fi_10": {
             "Name": "Lapland",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5770,7 +6244,12 @@
         },
         "fi_11": {
             "Name": "Pirkanmaa",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5820,7 +6299,12 @@
         },
         "fi_13": {
             "Name": "North Karelia",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5871,7 +6355,12 @@
         },
         "fi_14": {
             "Name": "Northern Ostrobothnia",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5923,7 +6412,12 @@
         },
         "fi_15": {
             "Name": "Northern Savonia",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -5974,7 +6468,12 @@
         },
         "fi_18": {
             "Name": "Uusimaa",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6025,7 +6524,12 @@
         },
         "fi_19": {
             "Name": "Finland Proper",
-            "owner": "fin",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fin"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6073,7 +6577,12 @@
         },
         "fo_x00": {
             "Name": "Faroe Islands",
-            "owner": "fro",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fro"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6118,7 +6627,12 @@
         },
         "fr_01": {
             "Name": "Ain",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6171,7 +6685,12 @@
         },
         "fr_02": {
             "Name": "Hauts-de-France",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6223,7 +6742,12 @@
         },
         "fr_04": {
             "Name": "Provence-Alpes-Côte-d'Azur",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6274,7 +6798,12 @@
         },
         "fr_11": {
             "Name": "Aude",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6326,7 +6855,12 @@
         },
         "fr_12": {
             "Name": "Aveyron",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6378,7 +6912,12 @@
         },
         "fr_17": {
             "Name": "Charente-Maritime",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6428,7 +6967,12 @@
         },
         "fr_18": {
             "Name": "Cher",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6479,7 +7023,12 @@
         },
         "fr_19": {
             "Name": "Corrèze",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6531,7 +7080,12 @@
         },
         "fr_21": {
             "Name": "Côte-d'Or",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6582,7 +7136,12 @@
         },
         "fr_22": {
             "Name": "Côtes-d'Armor",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6629,7 +7188,12 @@
         },
         "fr_2b": {
             "Name": "Corse",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6674,7 +7238,12 @@
         },
         "fr_31": {
             "Name": "Haute-Garonne",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6727,7 +7296,12 @@
         },
         "fr_33": {
             "Name": "Gironde",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6778,7 +7352,12 @@
         },
         "fr_34": {
             "Name": "Hérault",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6829,7 +7408,12 @@
         },
         "fr_38": {
             "Name": "Isère",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6879,7 +7463,12 @@
         },
         "fr_40": {
             "Name": "Landes",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6930,7 +7519,12 @@
         },
         "fr_45": {
             "Name": "Centre-Val de Loire",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -6983,7 +7577,12 @@
         },
         "fr_49": {
             "Name": "Pays de la Loire",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7033,7 +7632,12 @@
         },
         "fr_51": {
             "Name": "Marne",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7085,7 +7689,12 @@
         },
         "fr_55": {
             "Name": "Meuse",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7135,7 +7744,12 @@
         },
         "fr_56": {
             "Name": "Bretagne",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7185,7 +7799,12 @@
         },
         "fr_57": {
             "Name": "Moselle",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7239,7 +7858,12 @@
         },
         "fr_61": {
             "Name": "Normandie",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7288,7 +7912,12 @@
         },
         "fr_62": {
             "Name": "Pas-de-Calais",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7337,7 +7966,12 @@
         },
         "fr_63": {
             "Name": "Puy-de-Dôme",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7390,7 +8024,12 @@
         },
         "fr_70": {
             "Name": "Haute-Saône",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7441,7 +8080,12 @@
         },
         "fr_73": {
             "Name": "Savoie",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7492,7 +8136,12 @@
         },
         "fr_76": {
             "Name": "Seine-Maritime",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7542,7 +8191,12 @@
         },
         "fr_86": {
             "Name": "Vienne",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7593,7 +8247,12 @@
         },
         "fr_89": {
             "Name": "Yonne",
-            "owner": "fra",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "fra"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7646,7 +8305,12 @@
         },
         "gb_abd": {
             "Name": "Aberdeenshire",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7694,7 +8358,12 @@
         },
         "gb_agb": {
             "Name": "Eastern",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7745,7 +8414,12 @@
         },
         "gb_cma": {
             "Name": "North West",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7797,7 +8471,12 @@
         },
         "gb_dev": {
             "Name": "South West",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7846,7 +8525,12 @@
         },
         "gb_dgy": {
             "Name": "South Western",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7894,7 +8578,12 @@
         },
         "gb_fer": {
             "Name": "Northern Ireland",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7941,7 +8630,12 @@
         },
         "gb_ham": {
             "Name": "South East",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -7991,7 +8685,12 @@
         },
         "gb_hld": {
             "Name": "Highland",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8039,7 +8738,12 @@
         },
         "gb_lin": {
             "Name": "East Midlands",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8090,7 +8794,12 @@
         },
         "gb_nfk": {
             "Name": "East",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8138,7 +8847,12 @@
         },
         "gb_nyk": {
             "Name": "Yorkshire and the Humber",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8187,7 +8901,12 @@
         },
         "gb_pow": {
             "Name": "East Wales",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8236,7 +8955,12 @@
         },
         "gb_shr": {
             "Name": "West Midlands",
-            "owner": "gbr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gbr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8287,7 +9011,12 @@
         },
         "ge_ab": {
             "Name": "Abkhazia",
-            "owner": "geo",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "geo"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8338,7 +9067,12 @@
         },
         "ge_ka": {
             "Name": "Kakheti",
-            "owner": "geo",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "geo"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8391,7 +9125,12 @@
         },
         "ge_sj": {
             "Name": "Samtskhe-Javakheti",
-            "owner": "geo",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "geo"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8442,7 +9181,12 @@
         },
         "gg_x01": {
             "Name": "Guernsey",
-            "owner": "ggy",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ggy"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8487,7 +9231,12 @@
         },
         "gi_x01": {
             "Name": "Gibraltar",
-            "owner": "gib",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "gib"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8534,7 +9283,12 @@
         },
         "gr_a": {
             "Name": "Anatoliki Makedonia kai Thraki",
-            "owner": "grc",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "grc"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8584,7 +9338,12 @@
         },
         "gr_b": {
             "Name": "Kentriki Makedonia",
-            "owner": "grc",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "grc"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8635,7 +9394,12 @@
         },
         "gr_c": {
             "Name": "Dytiki Makedonia",
-            "owner": "grc",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "grc"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8686,7 +9450,12 @@
         },
         "gr_e": {
             "Name": "Thessalia",
-            "owner": "grc",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "grc"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8735,7 +9504,12 @@
         },
         "gr_h": {
             "Name": "Stereá Elláda",
-            "owner": "grc",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "grc"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8784,7 +9558,12 @@
         },
         "gr_j": {
             "Name": "Peloponnisos",
-            "owner": "grc",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "grc"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8831,7 +9610,12 @@
         },
         "gr_l": {
             "Name": "Notio Aigaio",
-            "owner": "grc",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "grc"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8876,7 +9660,12 @@
         },
         "gr_m": {
             "Name": "Kriti",
-            "owner": "grc",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "grc"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8921,7 +9710,12 @@
         },
         "hr_03": {
             "Name": "Sisacko-Moslavacka",
-            "owner": "hrv",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "hrv"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -8973,7 +9767,12 @@
         },
         "hr_13": {
             "Name": "Zadarska",
-            "owner": "hrv",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "hrv"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9024,7 +9823,12 @@
         },
         "hr_14": {
             "Name": "Osjecko-Baranjska",
-            "owner": "hrv",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "hrv"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9076,7 +9880,12 @@
         },
         "hu_bk": {
             "Name": "Great Southern Plain",
-            "owner": "hun",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "hun"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9131,7 +9940,12 @@
         },
         "hu_bz": {
             "Name": "Northern Hungary",
-            "owner": "hun",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "hun"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9183,7 +9997,12 @@
         },
         "hu_hb": {
             "Name": "Northern Great Plain",
-            "owner": "hun",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "hun"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9234,7 +10053,12 @@
         },
         "hu_so": {
             "Name": "Southern Transdanubia",
-            "owner": "hun",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "hun"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9284,7 +10108,12 @@
         },
         "hu_ve": {
             "Name": "Central Transdanubia",
-            "owner": "hun",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "hun"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9336,7 +10165,12 @@
         },
         "ie_ce": {
             "Name": "South-East",
-            "owner": "irl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "irl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9385,7 +10219,12 @@
         },
         "ie_ky": {
             "Name": "South-West",
-            "owner": "irl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "irl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9432,7 +10271,12 @@
         },
         "ie_mh": {
             "Name": "Midlands",
-            "owner": "irl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "irl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9480,7 +10324,12 @@
         },
         "ie_mo": {
             "Name": "West",
-            "owner": "irl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "irl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9529,7 +10378,12 @@
         },
         "im_x01": {
             "Name": "Isle of Man",
-            "owner": "imn",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "imn"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9574,7 +10428,12 @@
         },
         "is_3": {
             "Name": "Vesturland",
-            "owner": "isl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "isl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9622,7 +10481,12 @@
         },
         "is_5": {
             "Name": "Norðurland vestra",
-            "owner": "isl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "isl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9671,7 +10535,12 @@
         },
         "is_6": {
             "Name": "Norðurland eystra",
-            "owner": "isl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "isl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9720,7 +10589,12 @@
         },
         "is_7": {
             "Name": "Austurland",
-            "owner": "isl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "isl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9768,7 +10642,12 @@
         },
         "is_8": {
             "Name": "Suðurland",
-            "owner": "isl",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "isl"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9818,7 +10697,12 @@
         },
         "it_aq": {
             "Name": "Abruzzo",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9867,7 +10751,12 @@
         },
         "it_bo": {
             "Name": "Emilia-Romagna",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9919,7 +10808,12 @@
         },
         "it_bs": {
             "Name": "Lombardia",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -9971,7 +10865,12 @@
         },
         "it_bz": {
             "Name": "Trentino-Alto Adige",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10022,7 +10921,12 @@
         },
         "it_ca": {
             "Name": "Sardegna",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10067,7 +10971,12 @@
         },
         "it_cn": {
             "Name": "Cuneo",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10118,7 +11027,12 @@
         },
         "it_cs": {
             "Name": "Calabria",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10166,7 +11080,12 @@
         },
         "it_fg": {
             "Name": "Apulia",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10214,7 +11133,12 @@
         },
         "it_gr": {
             "Name": "Toscana",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10264,7 +11188,12 @@
         },
         "it_pa": {
             "Name": "Sicily",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10309,7 +11238,12 @@
         },
         "it_pg": {
             "Name": "Marche",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10360,7 +11294,12 @@
         },
         "it_rm": {
             "Name": "Lazio",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10411,7 +11350,12 @@
         },
         "it_sa": {
             "Name": "Campania",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10461,7 +11405,12 @@
         },
         "it_to": {
             "Name": "Turin",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10513,7 +11462,12 @@
         },
         "it_ud": {
             "Name": "Veneto",
-            "owner": "ita",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ita"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10565,7 +11519,12 @@
         },
         "je_x01": {
             "Name": "Jersey",
-            "owner": "jey",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "jey"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10610,7 +11569,12 @@
         },
         "li_09": {
             "Name": "Liechtenstein",
-            "owner": "lie",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "lie"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10658,7 +11622,12 @@
         },
         "lt_kl": {
             "Name": "Klaipedos",
-            "owner": "ltu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ltu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10708,7 +11677,12 @@
         },
         "lt_ku": {
             "Name": "Kauno",
-            "owner": "ltu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ltu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10760,7 +11734,12 @@
         },
         "lt_sa": {
             "Name": "Šiauliai",
-            "owner": "ltu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ltu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10812,7 +11791,12 @@
         },
         "lt_vl": {
             "Name": "Vilniaus",
-            "owner": "ltu",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ltu"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10864,7 +11848,12 @@
         },
         "lu_d": {
             "Name": "Luxembourg",
-            "owner": "lux",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "lux"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10913,7 +11902,12 @@
         },
         "lv_047": {
             "Name": "Latgale",
-            "owner": "lva",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "lva"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -10965,7 +11959,12 @@
         },
         "lv_050": {
             "Name": "Kurzeme",
-            "owner": "lva",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "lva"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11014,7 +12013,12 @@
         },
         "lv_054": {
             "Name": "Zemgale",
-            "owner": "lva",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "lva"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11065,7 +12069,12 @@
         },
         "lv_059": {
             "Name": "Vidzeme",
-            "owner": "lva",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "lva"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11115,7 +12124,12 @@
         },
         "mc_x01": {
             "Name": "Monaco",
-            "owner": "mco",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "mco"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11162,7 +12176,12 @@
         },
         "md_fa": {
             "Name": "Făleşti",
-            "owner": "mda",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "mda"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11214,7 +12233,12 @@
         },
         "md_ga": {
             "Name": "Comrat",
-            "owner": "mda",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "mda"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11263,7 +12287,12 @@
         },
         "me_12": {
             "Name": "Montenegro",
-            "owner": "mne",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "mne"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11314,7 +12343,12 @@
         },
         "mk_62": {
             "Name": "Macedonia",
-            "owner": "mkd",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "mkd"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11367,7 +12401,12 @@
         },
         "mt_30": {
             "Name": "Malta",
-            "owner": "mlt",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "mlt"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11412,7 +12451,12 @@
         },
         "nl_fr": {
             "Name": "Friesland",
-            "owner": "nld",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nld"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11460,7 +12504,12 @@
         },
         "nl_ge": {
             "Name": "Gelderland",
-            "owner": "nld",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nld"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11510,7 +12559,12 @@
         },
         "nl_nb": {
             "Name": "Noord-Brabant",
-            "owner": "nld",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nld"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11560,7 +12614,12 @@
         },
         "no_04": {
             "Name": "Hedmark",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11612,7 +12671,12 @@
         },
         "no_05": {
             "Name": "Oppland",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11663,7 +12727,12 @@
         },
         "no_06": {
             "Name": "Buskerud",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11716,7 +12785,12 @@
         },
         "no_08": {
             "Name": "Telemark",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11765,7 +12839,12 @@
         },
         "no_09": {
             "Name": "Aust-Agder",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11813,7 +12892,12 @@
         },
         "no_12": {
             "Name": "Hordaland",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11863,7 +12947,12 @@
         },
         "no_14": {
             "Name": "Sogn og Fjordane",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11913,7 +13002,12 @@
         },
         "no_15": {
             "Name": "Møre og Romsdal",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -11962,7 +13056,12 @@
         },
         "no_16": {
             "Name": "Sør-Trøndelag",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12013,7 +13112,12 @@
         },
         "no_17": {
             "Name": "Nord-Trøndelag",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12062,7 +13166,12 @@
         },
         "no_18": {
             "Name": "Nordland",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12113,7 +13222,12 @@
         },
         "no_19": {
             "Name": "Troms",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12163,7 +13277,12 @@
         },
         "no_20": {
             "Name": "Finnmark",
-            "owner": "nor",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "nor"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12212,7 +13331,12 @@
         },
         "pl_ds": {
             "Name": "Lower Silesian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12263,7 +13387,12 @@
         },
         "pl_kp": {
             "Name": "Kuyavian-Pomeranian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12314,7 +13443,12 @@
         },
         "pl_lb": {
             "Name": "Lubusz",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12365,7 +13499,12 @@
         },
         "pl_ld": {
             "Name": "Łódź",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12416,7 +13555,12 @@
         },
         "pl_lu": {
             "Name": "Lublin",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12469,7 +13613,12 @@
         },
         "pl_ma": {
             "Name": "Lesser Poland",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12522,7 +13671,12 @@
         },
         "pl_mz": {
             "Name": "Masovian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12574,7 +13728,12 @@
         },
         "pl_pd": {
             "Name": "Podlachian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12627,7 +13786,12 @@
         },
         "pl_pk": {
             "Name": "Subcarpathian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12678,7 +13842,12 @@
         },
         "pl_pm": {
             "Name": "Pomeranian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12729,7 +13898,12 @@
         },
         "pl_sl": {
             "Name": "Silesian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12781,7 +13955,12 @@
         },
         "pl_wn": {
             "Name": "Warmian-Masurian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12833,7 +14012,12 @@
         },
         "pl_wp": {
             "Name": "Greater Poland",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12886,7 +14070,12 @@
         },
         "pl_zp": {
             "Name": "West Pomeranian",
-            "owner": "pol",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "pol"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12937,7 +14126,12 @@
         },
         "pt_02": {
             "Name": "Beja",
-            "owner": "prt",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "prt"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -12987,7 +14181,12 @@
         },
         "pt_04": {
             "Name": "Norte",
-            "owner": "prt",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "prt"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13037,7 +14236,12 @@
         },
         "pt_05": {
             "Name": "Castelo Branco",
-            "owner": "prt",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "prt"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13087,7 +14291,12 @@
         },
         "pt_07": {
             "Name": "Évora",
-            "owner": "prt",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "prt"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13137,7 +14346,12 @@
         },
         "pt_09": {
             "Name": "Guarda",
-            "owner": "prt",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "prt"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13187,7 +14401,12 @@
         },
         "ro_ag": {
             "Name": "Arges",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13240,7 +14459,12 @@
         },
         "ro_ar": {
             "Name": "Arad",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13291,7 +14515,12 @@
         },
         "ro_bc": {
             "Name": "Bacau",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13340,7 +14569,12 @@
         },
         "ro_cj": {
             "Name": "Cluj",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13392,7 +14626,12 @@
         },
         "ro_ct": {
             "Name": "Constanta",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13441,7 +14680,12 @@
         },
         "ro_dj": {
             "Name": "Dolj",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13492,7 +14736,12 @@
         },
         "ro_gj": {
             "Name": "Gorj",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13543,7 +14792,12 @@
         },
         "ro_hd": {
             "Name": "Hunedoara",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13596,7 +14850,12 @@
         },
         "ro_is": {
             "Name": "Iasi",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13649,7 +14908,12 @@
         },
         "ro_sv": {
             "Name": "Suceava",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13702,7 +14966,12 @@
         },
         "ro_tl": {
             "Name": "Tulcea",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13753,7 +15022,12 @@
         },
         "ro_tm": {
             "Name": "Timis",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13805,7 +15079,12 @@
         },
         "ro_tr": {
             "Name": "Teleorman",
-            "owner": "rou",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rou"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13858,7 +15137,12 @@
         },
         "rs_06": {
             "Name": "Južno-Backi",
-            "owner": "srb",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "srb"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13908,7 +15192,12 @@
         },
         "rs_11": {
             "Name": "Branicevski",
-            "owner": "srb",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "srb"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -13963,7 +15252,12 @@
         },
         "rs_15": {
             "Name": "Zajecarski",
-            "owner": "srb",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "srb"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14015,7 +15309,12 @@
         },
         "rs_16": {
             "Name": "Zlatiborski",
-            "owner": "srb",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "srb"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14066,7 +15365,12 @@
         },
         "ru_ark": {
             "Name": "Arkhangel'sk",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14117,7 +15421,12 @@
         },
         "ru_ast": {
             "Name": "Astrakhan'",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14165,7 +15474,12 @@
         },
         "ru_ba": {
             "Name": "Bashkortostan",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14215,7 +15529,12 @@
         },
         "ru_bel": {
             "Name": "Belgorod",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14266,7 +15585,12 @@
         },
         "ru_bry": {
             "Name": "Bryansk",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14320,7 +15644,12 @@
         },
         "ru_ce": {
             "Name": "Chechnya",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14370,7 +15699,12 @@
         },
         "ru_cu": {
             "Name": "Chuvash",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14421,7 +15755,12 @@
         },
         "ru_da": {
             "Name": "Dagestan",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14473,7 +15812,12 @@
         },
         "ru_iva": {
             "Name": "Ivanovo",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14523,7 +15867,12 @@
         },
         "ru_kb": {
             "Name": "Kabardin-Balkar",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14574,7 +15923,12 @@
         },
         "ru_kc": {
             "Name": "Karachay-Cherkess",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14624,7 +15978,12 @@
         },
         "ru_kda": {
             "Name": "Krasnodar",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14674,7 +16033,12 @@
         },
         "ru_kgd": {
             "Name": "Kaliningrad",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14724,7 +16088,12 @@
         },
         "ru_kir": {
             "Name": "Kirov",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14779,7 +16148,12 @@
         },
         "ru_kl": {
             "Name": "Kalmyk",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14830,7 +16204,12 @@
         },
         "ru_klu": {
             "Name": "Kaluga",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14881,7 +16260,12 @@
         },
         "ru_ko": {
             "Name": "Komi",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14931,7 +16315,12 @@
         },
         "ru_kos": {
             "Name": "Kostroma",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -14982,7 +16371,12 @@
         },
         "ru_kr": {
             "Name": "Karelia",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15037,7 +16431,12 @@
         },
         "ru_krs": {
             "Name": "Kursk",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15089,7 +16488,12 @@
         },
         "ru_len": {
             "Name": "Leningrad",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15141,7 +16545,12 @@
         },
         "ru_lip": {
             "Name": "Lipetsk",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15193,7 +16602,12 @@
         },
         "ru_me": {
             "Name": "Mariy-El",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15243,7 +16657,12 @@
         },
         "ru_mo": {
             "Name": "Mordovia",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15294,7 +16713,12 @@
         },
         "ru_mow": {
             "Name": "Moskovskaya",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15347,7 +16771,12 @@
         },
         "ru_mur": {
             "Name": "Murmansk",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15396,7 +16825,12 @@
         },
         "ru_nen": {
             "Name": "Nenets",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15444,7 +16878,12 @@
         },
         "ru_ngr": {
             "Name": "Novgorod",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15494,7 +16933,12 @@
         },
         "ru_niz": {
             "Name": "Nizhegorod",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15548,7 +16992,12 @@
         },
         "ru_ore": {
             "Name": "Orenburg",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15597,7 +17046,12 @@
         },
         "ru_orl": {
             "Name": "Orel",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15648,7 +17102,12 @@
         },
         "ru_per": {
             "Name": "Perm'",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15698,7 +17157,12 @@
         },
         "ru_pnz": {
             "Name": "Penza",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15749,7 +17213,12 @@
         },
         "ru_psk": {
             "Name": "Pskov",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15804,7 +17273,12 @@
         },
         "ru_ros": {
             "Name": "Rostov",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15857,7 +17331,12 @@
         },
         "ru_rya": {
             "Name": "Ryazan'",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15911,7 +17390,12 @@
         },
         "ru_sam": {
             "Name": "Samara",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -15961,7 +17445,12 @@
         },
         "ru_sar": {
             "Name": "Saratov",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16013,7 +17502,12 @@
         },
         "ru_smo": {
             "Name": "Smolensk",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16066,7 +17560,12 @@
         },
         "ru_sta": {
             "Name": "Stavropol'",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16119,7 +17618,12 @@
         },
         "ru_ta": {
             "Name": "Tatarstan",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16173,7 +17677,12 @@
         },
         "ru_tam": {
             "Name": "Tambov",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16224,7 +17733,12 @@
         },
         "ru_tul": {
             "Name": "Tula",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16275,7 +17789,12 @@
         },
         "ru_tve": {
             "Name": "Tver'",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16327,7 +17846,12 @@
         },
         "ru_ud": {
             "Name": "Udmurt",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16377,7 +17901,12 @@
         },
         "ru_uly": {
             "Name": "Ul'yanovsk",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16429,7 +17958,12 @@
         },
         "ru_vgg": {
             "Name": "Volgograd",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16480,7 +18014,12 @@
         },
         "ru_vla": {
             "Name": "Vladimir",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16531,7 +18070,12 @@
         },
         "ru_vlg": {
             "Name": "Vologda",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16585,7 +18129,12 @@
         },
         "ru_vor": {
             "Name": "Voronezh",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16639,7 +18188,12 @@
         },
         "ru_yar": {
             "Name": "Yaroslavl'",
-            "owner": "rus",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "rus"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16691,7 +18245,12 @@
         },
         "se_ac": {
             "Name": "Västerbotten",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16741,7 +18300,12 @@
         },
         "se_bd": {
             "Name": "Norrbotten",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16791,7 +18355,12 @@
         },
         "se_c": {
             "Name": "Uppsala",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16839,7 +18408,12 @@
         },
         "se_e": {
             "Name": "Östergötland",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16889,7 +18463,12 @@
         },
         "se_g": {
             "Name": "Kronoberg",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16939,7 +18518,12 @@
         },
         "se_h": {
             "Name": "Kalmar",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -16987,7 +18571,12 @@
         },
         "se_m": {
             "Name": "Skåne",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17034,7 +18623,12 @@
         },
         "se_o": {
             "Name": "Västra Götaland",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17085,7 +18679,12 @@
         },
         "se_s": {
             "Name": "Värmland",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17136,7 +18735,12 @@
         },
         "se_t": {
             "Name": "Orebro",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17188,7 +18792,12 @@
         },
         "se_w": {
             "Name": "Dalarna",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17239,7 +18848,12 @@
         },
         "se_x": {
             "Name": "Gävleborg",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17290,7 +18904,12 @@
         },
         "se_y": {
             "Name": "Västernorrland",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17339,7 +18958,12 @@
         },
         "se_z": {
             "Name": "Jämtland",
-            "owner": "swe",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "swe"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17393,7 +19017,12 @@
         },
         "si_048": {
             "Name": "Slovenia",
-            "owner": "svn",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "svn"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17444,7 +19073,12 @@
         },
         "sk_bc": {
             "Name": "Banskobystrický",
-            "owner": "svk",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "svk"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17497,7 +19131,12 @@
         },
         "sk_ni": {
             "Name": "Nitriansky",
-            "owner": "svk",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "svk"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17549,7 +19188,12 @@
         },
         "sk_pv": {
             "Name": "Prešov",
-            "owner": "svk",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "svk"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17600,7 +19244,12 @@
         },
         "sm_06": {
             "Name": "San Marino",
-            "owner": "smr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "smr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17648,7 +19297,12 @@
         },
         "tr_01": {
             "Name": "Adana",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17697,7 +19351,12 @@
         },
         "tr_03": {
             "Name": "Afyonkarahisar",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17749,7 +19408,12 @@
         },
         "tr_04": {
             "Name": "Agri",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17802,7 +19466,12 @@
         },
         "tr_06": {
             "Name": "Ankara",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17853,7 +19522,12 @@
         },
         "tr_07": {
             "Name": "Antalya",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17903,7 +19577,12 @@
         },
         "tr_10": {
             "Name": "Balikesir",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -17954,7 +19633,12 @@
         },
         "tr_13": {
             "Name": "Bitlis",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18006,7 +19690,12 @@
         },
         "tr_14": {
             "Name": "Bolu",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18057,7 +19746,12 @@
         },
         "tr_16": {
             "Name": "Bursa",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18108,7 +19802,12 @@
         },
         "tr_21": {
             "Name": "Diyarbakir",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18159,7 +19858,12 @@
         },
         "tr_23": {
             "Name": "Elazig",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18210,7 +19914,12 @@
         },
         "tr_24": {
             "Name": "Erzincan",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18261,7 +19970,12 @@
         },
         "tr_25": {
             "Name": "Erzurum",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18313,7 +20027,12 @@
         },
         "tr_26": {
             "Name": "Eskisehir",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18365,7 +20084,12 @@
         },
         "tr_28": {
             "Name": "Giresun",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18416,7 +20140,12 @@
         },
         "tr_32": {
             "Name": "Isparta",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18466,7 +20195,12 @@
         },
         "tr_33": {
             "Name": "Mersin",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18516,7 +20250,12 @@
         },
         "tr_34": {
             "Name": "Istanbul",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18565,7 +20304,12 @@
         },
         "tr_35": {
             "Name": "Izmir",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18614,7 +20358,12 @@
         },
         "tr_36": {
             "Name": "Kars",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18665,7 +20414,12 @@
         },
         "tr_37": {
             "Name": "Kastamonu",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18716,7 +20470,12 @@
         },
         "tr_38": {
             "Name": "Kayseri",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18769,7 +20528,12 @@
         },
         "tr_42": {
             "Name": "Konya",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18823,7 +20587,12 @@
         },
         "tr_43": {
             "Name": "Kütahya",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18874,7 +20643,12 @@
         },
         "tr_44": {
             "Name": "Malatya",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18926,7 +20700,12 @@
         },
         "tr_45": {
             "Name": "Manisa",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -18977,7 +20756,12 @@
         },
         "tr_46": {
             "Name": "K. Maras",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19028,7 +20812,12 @@
         },
         "tr_47": {
             "Name": "Mardin",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19078,7 +20867,12 @@
         },
         "tr_48": {
             "Name": "Mugla",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19129,7 +20923,12 @@
         },
         "tr_55": {
             "Name": "Samsun",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19178,7 +20977,12 @@
         },
         "tr_58": {
             "Name": "Sivas",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19231,7 +21035,12 @@
         },
         "tr_59": {
             "Name": "Tekirdag",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19283,7 +21092,12 @@
         },
         "tr_60": {
             "Name": "Tokat",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19333,7 +21147,12 @@
         },
         "tr_63": {
             "Name": "Sanliurfa",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19383,7 +21202,12 @@
         },
         "tr_65": {
             "Name": "Van",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19432,7 +21256,12 @@
         },
         "tr_66": {
             "Name": "Yozgat",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19484,7 +21313,12 @@
         },
         "tr_68": {
             "Name": "Aksaray",
-            "owner": "tur",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "tur"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19535,7 +21369,12 @@
         },
         "ua_05": {
             "Name": "Vinnytsya",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19589,7 +21428,12 @@
         },
         "ua_07": {
             "Name": "Volyn",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19639,7 +21483,12 @@
         },
         "ua_09": {
             "Name": "Luhans'k",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19690,7 +21539,12 @@
         },
         "ua_12": {
             "Name": "Dnipropetrovs'k",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19743,7 +21597,12 @@
         },
         "ua_14": {
             "Name": "Donets'k",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19794,7 +21653,12 @@
         },
         "ua_18": {
             "Name": "Zhytomyr",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19845,7 +21709,12 @@
         },
         "ua_21": {
             "Name": "Transcarpathia",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19898,7 +21767,12 @@
         },
         "ua_23": {
             "Name": "Zaporizhzhya",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -19947,7 +21821,12 @@
         },
         "ua_26": {
             "Name": "Ivano-Frankivs'k",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20001,7 +21880,12 @@
         },
         "ua_32": {
             "Name": "Kiev",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20053,7 +21937,12 @@
         },
         "ua_35": {
             "Name": "Kirovohrad",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20105,7 +21994,12 @@
         },
         "ua_43": {
             "Name": "Crimea",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20152,7 +22046,12 @@
         },
         "ua_46": {
             "Name": "L'viv",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20205,7 +22104,12 @@
         },
         "ua_48": {
             "Name": "Mykolayiv",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20255,7 +22159,12 @@
         },
         "ua_51": {
             "Name": "Odessa",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20308,7 +22217,12 @@
         },
         "ua_53": {
             "Name": "Poltava",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20361,7 +22275,12 @@
         },
         "ua_56": {
             "Name": "Rivne",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20414,7 +22333,12 @@
         },
         "ua_59": {
             "Name": "Sumy",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20466,7 +22390,12 @@
         },
         "ua_61": {
             "Name": "Ternopil'",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20516,7 +22445,12 @@
         },
         "ua_63": {
             "Name": "Kharkiv",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20568,7 +22502,12 @@
         },
         "ua_65": {
             "Name": "Kherson",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20618,7 +22557,12 @@
         },
         "ua_68": {
             "Name": "Khmel'nyts'kyy",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20669,7 +22613,12 @@
         },
         "ua_71": {
             "Name": "Cherkasy",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20719,7 +22668,12 @@
         },
         "ua_74": {
             "Name": "Chernihiv",
-            "owner": "ukr",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "ukr"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20770,7 +22724,12 @@
         },
         "va_x01": {
             "Name": "Vatican",
-            "owner": "vat",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "vat"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20817,7 +22776,12 @@
         },
         "xk_x18": {
             "Name": "Kosovo",
-            "owner": "kos",
+            "Owner": {
+                "DisplayName": "Owner",
+                "Type": "ref(actor)",
+                "Formula": "occupier(@Province, prev.base)",
+                "calculated_value": "kos"
+            },
             "Modifier": {},
             "Institution": {
                 "institution_economy_province": {
@@ -20939,6 +22903,16 @@
             "            return step",
             "        step = parent",
             "    return start"
+        ],
+        "occupier": [
+            "def occupier(here: ref(province), holder: ref(actor)) -> ref(actor):",
+            "    # who owns the province next: the strongest army's nation when the holder has none there, or else the holder",
+            "    armies = list[ref(entity)](e for e in entities if e.location == here)",
+            "    is_defended = any(e.owner == holder for e in armies)",
+            "    if is_defended or len(armies) == 0:",
+            "        return holder",
+            "    strongest = max(armies, key=lambda e: e.institution_army.strength)",
+            "    return strongest.owner"
         ]
     }
 }

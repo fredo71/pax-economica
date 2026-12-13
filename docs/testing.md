@@ -16,11 +16,12 @@
 
 | Tests | What they check |
 |---|---|
-| `LoadingTests` | each world loads, and the small one ticks |
+| `LoadingTests` | each world loads, and the small one ticks; a province whose owner is missing, of the wrong type or no actor is refused |
+| `EntityTests` | an army goes when its `Destroyed_when` holds, what pointed at it reads `nothing`, and bad conditions are refused; entity templates stay out of the game, and an entity or a template that does not fit is refused |
 | `FormulaTests` | two tables. A formula as a value of a given type on the small world, with its answer (110 rows: arithmetic, int rules, bools, number functions, lists, comprehensions, reducers, `key=lambda`, `@Kind`, actors, entities, chance, `str`, `hasattr`, `flatten`, calling `next_step`), and formulas that must be refused, with the heart of the message (43 rows) |
 | `NoticeTests` | a formula that answers instead of failing writes its notice to `notices.log`, and one with nothing to say writes nothing |
 | `FunctionTests` | the functions of `working.json` called from a formula (31 rows: loops, padding a list, copies, chance, the budget), and the 30 problems `refused.json` must give |
-| `GameTests` | `europe.json` ticked: the same seed gives the same game; saving and reloading between ticks changes nothing; every nation's gdp is the sum of its provinces; `next_step` gives a neighbour one closer to its goal, measured by a separate search written in the test (from two starts, to every eighth province, itself and Cyprus); both armies only ever walk to a neighbour |
+| `GameTests` | `europe.json` ticked: the same seed gives the same game; saving and reloading between ticks changes nothing; every nation's gdp is the sum of its provinces; `next_step` gives a neighbour one closer to its goal, measured by a separate search written in the test (from two starts, to every eighth province, itself and Cyprus); both armies only ever walk to a neighbour; a province's owner follows its formula, and changes hands only under a foreign army the owner's does not face |
 
 **Every answer in a table was worked out by hand before it was written in**, as §AI-Driven Exploration asks: the engine agreeing with itself proves nothing. `GameTests` check properties instead, so none of their answers comes from the engine. A deliberately broken `%` (C#'s sign rule instead of Python's) failed exactly its two rows.
 

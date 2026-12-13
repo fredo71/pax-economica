@@ -8,6 +8,9 @@ const gameStateFileLabel = "game state";
 // the location of something that stands nowhere: an id naming no province, with no outline (GameState.NowhereId)
 export const nowhereId = "nowhere";
 
+// the owner of a province that belongs to no nation: a tag naming no actor (GameState.NobodyTag)
+export const nobodyTag = "nobody";
+
 // ---- schemas: the outline of each piece on its own ----
 
 const nonEmptyText = z.string().min(1);
@@ -48,9 +51,13 @@ const actorSchema = z.object({
   Entity: z.record(z.string(), entitySchema),               // keyed by entity id, unique within this actor
 });
 
+const ownerSchema = valueSchema.extend({
+  calculated_value: nonEmptyText,                           // a key into Actor, or nobody
+});
+
 const provinceSchema = z.object({
   name: nonEmptyText,
-  owner: nonEmptyText,                                      // a key into Actor
+  owner: ownerSchema,
   Institution: institutionsByName,
 });
 
@@ -160,8 +167,9 @@ function findProvincesWithoutOutline(outlines: readonly ProvinceOutline[], gameS
 function findUnknownProvinceOwners(gameState: GameState): string[] {
   const problems: string[] = [];
   for (const [id, province] of Object.entries(gameState.provinces)) {
-    const ownerExists = Object.hasOwn(gameState.Actor, province.owner);
-    if (!ownerExists) problems.push(`province ${id} is owned by ${province.owner}, which is not an actor`);
+    const ownerTag: string = province.owner.calculated_value;
+    const ownerExists = ownerTag === nobodyTag || Object.hasOwn(gameState.Actor, ownerTag);
+    if (!ownerExists) problems.push(`province ${id} is owned by ${ownerTag}, which is not an actor`);
   }
   return problems;
 }

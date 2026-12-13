@@ -25,6 +25,12 @@ export function hide(): void {
   drawPanelVisibility();
 }
 
+// the selected entity is gone. a province panel opened since then stays
+export function hideEntity(): void {
+  const isEntityShown = shownContent === "entity";
+  if (isEntityShown) hide();
+}
+
 export function selectEntity(entityId: string): void {
   shownContent = "entity";
   entityPanel.selectEntity(entityId);
