@@ -22,7 +22,7 @@ const valueSchema = z.object({
   displayName: nonEmptyText,                                // "GDP", what the player reads
   type: nonEmptyText,                                       // "float"
   formula: nonEmptyText,                                    // "prev.base + growth*prev.base"
-  calculated_value: z.union([z.number(), z.boolean(), z.string(), z.array(z.string())]),   // what a string means (a province id) is said by type
+  calculated_value: z.union([z.number(), z.boolean(), z.string(), z.array(z.union([z.number(), z.boolean(), z.string()]))]),   // what a string means (a province id) is said by type
   unit: z.string(),                                         // " M$": put right after the figure, so it carries its own leading space if it wants one
   description: z.string(),
 });
