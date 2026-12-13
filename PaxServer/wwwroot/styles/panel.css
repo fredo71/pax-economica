@@ -45,6 +45,9 @@
     cursor: pointer;
 }
 .panel-button:hover { background-color: #e4e4e4; }
+/* a switched-off button (an entity standing nowhere has no province to open) must not look clickable */
+.panel-button:disabled { cursor: default; color: #777; }
+.panel-button:disabled:hover { background-color: #f2f2f2; }
 
 .entity-row {
     display: flex;

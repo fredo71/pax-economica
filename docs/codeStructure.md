@@ -107,7 +107,7 @@ The engine never pauses mid-tick. It finishes, then reports. An answer arrives a
 | Class | Purpose | Spec |
 |---|---|---|
 | `Diagnostics` | collects notices during a run, with a cap so logging cannot exhaust memory | §15 |
-| `DeclaredType` | the type language: `int`, `float`, `bool`, `string`, `ref(kind)`, `enum(name)`, `list<T>`, `map<K,V>`. carries its own target, so nothing else declares shape | §3 |
+| `DeclaredType` | the type language: `int`, `float`, `bool`, `string`, `ref(kind)`, `enum(name)`, `list[T]`, `map<K,V>`. carries its own target, so nothing else declares shape | §3 |
 | `Value` | a runtime figure. every accessor answers for every kind — no read is undefined | §1 line 26 |
 | `Constants` | `DIV_EPSILON`, `MAX_VALUE`, `WORLD_SEED`, `wake_budget`, `liveliness`, read from the document's `Settings` | §15 lines 1366-1373 |
 | `Chance` | `random()` as a hash over `(seed, holder, path, tick, call site)` — never a stream, so a formula read twice in one phase gives the same figure | §2 line 124, §1 line 22 |
@@ -118,10 +118,10 @@ The engine never pauses mid-tick. It finishes, then reports. An answer arrives a
 |---|---|---|
 | `Token` | one lexical item | §2 |
 | `Lexer` | text to tokens | §2 |
-| `SyntaxNode` | the node types: literal, name, unary, binary, member, call, set pipeline | §2 |
-| `Parser` | tokens to `SyntaxNode`. precedence exactly C#'s: `not` > `* / %` > `+ -` > `< > <= >=` > `== !=` > `and` > `or` | §2 line 100 |
+| `SyntaxNode` | the node types: literal, name, unary, binary, member, call, index, list, conditional, comprehension, lambda | §2 |
+| `Parser` | tokens to `SyntaxNode`. precedence exactly Python's: `**` > unary `-` > `* / // %` > `+ -` > `in`, comparisons > `not` > `and` > `or` > `if-else` > `lambda` | §2 Logical operators |
 | `Evaluator` | walks a `SyntaxNode` against a context and a world. reads, never writes | §2 |
-| `Functions` | the closed function set — arithmetic, comparison, logical, `if/min/max/clamp/abs/sign/trunc`, `random`, `as/where/apply`, `sum/count/avg/min/max`, roots, `adjacent`, `provinces_within`, `has`, `get`, `flatten` | §2 lines 37-48 |
+| `Functions` | the closed function set — arithmetic, comparison, logical, `min/max/clamp/abs/sign/round/int`, `random/uniform/randint/choice`, `sum/len/avg/min/max/any/all`, roots, `hasattr`, `get`, `flatten` | §2 function set |
 
 `Evaluator` takes the world as a parameter. It is never part of the world, and it holds nothing between calls.
 

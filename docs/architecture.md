@@ -163,7 +163,7 @@ From spec §16. Each stage is playable, or at least inspectable, before the next
 | 1 | **Numbers** | expressions, sets, functions, values, kinds, types, defaults, bounds, division, modulo, truncation, coercion, randomness, phase freezing. one province, one actor, an economy that compounds |
 | 2 | **Holders and declaration** | the seven kinds, templates, find-or-create, the registry, reserved names (§14), runtime declaration |
 | 3 | **Change** | transactions, two-sided flows, modifiers, instances, composition, permissions. test the phase barrier here |
-| 4 | **Entities and the map** | types, blocks, movement, adjacency, encounters, emissions, destruction |
+| 4 | **Entities and the map** | types, blocks, movement, encounters, emissions, destruction |
 | 5 | **Actions and authority** | the vocabulary, `requires`, `approval`, implicit actions, the player's seat, ownership via `valid` |
 | 6 | **Hooks** | `becomes`, `crosses`, latching, `respond`, the unpayable-transaction hook. nothing consumes them — log and read the log |
 | 7 | **The AI** | director, actor AIs, the plan, waking, structural change, the inbox, the budget |
@@ -183,7 +183,7 @@ The only stage designed in detail here. Later stages get their section when reac
 | Layer | Type | Role |
 |---|---|---|
 | Core | `Diagnostics` | the three tiers, with a tick number per entry |
-| Core | `DeclaredType` | §3 type language: `int`, `float`, `bool`, `string`, `ref(kind)`, `enum(name)`, `list<T>`, `map<K,V>`. the type carries its own target, so nothing else declares shape |
+| Core | `DeclaredType` | §3 type language: `int`, `float`, `bool`, `string`, `ref(kind)`, `enum(name)`, `list[T]`, `map<K,V>`. the type carries its own target, so nothing else declares shape |
 | Core | `Value` | a runtime figure. every accessor answers for every kind (§1) |
 | Expressions | `Lexer`, `Parser`, `SyntaxNode` | §2 grammar, precedence climbing |
 | Expressions | `Evaluator` | walks a syntax tree against a context. reads, never writes |

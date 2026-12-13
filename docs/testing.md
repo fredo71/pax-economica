@@ -1,5 +1,35 @@
 # Testing
 
+## What exists now
+
+`tests/PaxServer.Tests/`, an xUnit project, tests PaxServer's game code. Run it with `dotnet test` from that folder; it takes about 20 seconds. Everything after this section is the plan for the engine described in docs/architecture.md, still on hold: there is no CLI and no golden files yet.
+
+**It compiles the server's own files** (`PaxServer/Scripts/BackEnd/`, without `api.cs` and `GameManager.cs`, the web part) instead of referencing the PaxServer project: a reference would build into `PaxServer/bin`, which a running server locks, so the tests could not build while it runs.
+
+**Every world goes through `GameStateBuilder.Build(gameStatePath, mapPath)`**, so through every check the server makes when a game is created. `TestWorlds` loads them:
+
+| World | What it is |
+|---|---|
+| `Fixtures/smallWorld.json` and `.geojson` | four provinces (Flemish `be_vwv` 100, Walloon `be_wlx` 50, Pas-de-Calais `fr_62` 80, Noord-Brabant `nl_nb` 120, with their borders), Belgium, France and the Netherlands, one Belgian army in Flemish, and `next_step`. Small enough to work every answer out by hand |
+| the small world plus `Fixtures/Functions/<name>.json` | the functions of that file added to it: `working.json` (functions with answers), `refused.json` (one function per refusal) |
+| `europe.json` | the real game, copied from `PaxServer/wwwroot/` at each build |
+
+| Tests | What they check |
+|---|---|
+| `LoadingTests` | each world loads, and the small one ticks |
+| `FormulaTests` | two tables. A formula as a value of a given type on the small world, with its answer (110 rows: arithmetic, int rules, bools, number functions, lists, comprehensions, reducers, `key=lambda`, `@Kind`, actors, entities, chance, `str`, `hasattr`, `flatten`, calling `next_step`), and formulas that must be refused, with the heart of the message (43 rows) |
+| `NoticeTests` | a formula that answers instead of failing writes its notice to `notices.log`, and one with nothing to say writes nothing |
+| `FunctionTests` | the functions of `working.json` called from a formula (31 rows: loops, padding a list, copies, chance, the budget), and the 30 problems `refused.json` must give |
+| `GameTests` | `europe.json` ticked: the same seed gives the same game; saving and reloading between ticks changes nothing; every nation's gdp is the sum of its provinces; `next_step` gives a neighbour one closer to its goal, measured by a separate search written in the test (from two starts, to every eighth province, itself and Cyprus); both armies only ever walk to a neighbour |
+
+**Every answer in a table was worked out by hand before it was written in**, as §AI-Driven Exploration asks: the engine agreeing with itself proves nothing. `GameTests` check properties instead, so none of their answers comes from the engine. A deliberately broken `%` (C#'s sign rule instead of Python's) failed exactly its two rows.
+
+**One test at a time** (`TestSettings.cs`): the notices all go to one file, and a test reading it must see only its own.
+
+**Adding a test:** a formula is one more `InlineData` row in `FormulaTests`; a function goes into `working.json` or `refused.json` with its row in `FunctionTests`. A bug found is a failing row first, then the fix.
+
+---
+
 Two modes, one surface.
 
 - **Automatic** — runs with no human and no AI. Finds out that something which used to work has stopped.
@@ -58,7 +88,7 @@ The densest tests in the project, and the ones to write most of.
 [InlineData("2 + 3 * 4",  14)]
 [InlineData("10 / 0",      0)]   // §2 DIV_EPSILON
 [InlineData("7 % 3",       1)]
-[InlineData("trunc(3.9)",  3)]
+[InlineData("int(3.9)",    3)]
 public void Arithmetic(string expr, double expected) =>
     Assert.Equal(expected, Eval(expr), precision: 9);
 ```
