@@ -39,7 +39,7 @@ jobs:
           name: site
           path: publishedSite
 
-  # only main reaches Azure; every other push and pull request just proves the build works
+  # there is one server, the dev one: it runs whichever branch was pushed last. a pull request only proves the build works
   deploy:
     needs: build
     if: github.event_name != 'pull_request'
