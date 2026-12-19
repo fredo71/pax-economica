@@ -32,14 +32,10 @@
       <div id="province-entities"></div>
       <div id="institution-panel"></div>
     </aside>              <!-- last: painted on top -->
-    <button id="tick-button" class="tick-button">Next turn</button>
+    <button id="tick-button" class="tick-button" disabled>Next turn</button>
     <pre id="province-text" class="text-box"></pre>
     <pre id="error-text" class="text-box"></pre>
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <!-- compiled modules keep `from "zod"` as written; this tells the browser where that is. same version as package.json -->
-    <script type="importmap">
-      { "imports": { "zod": "https://cdn.jsdelivr.net/npm/zod@4.6.5/+esm" } }
-    </script>
     <script type="module" src="main.js"></script>
 <template id="dropdown-template">
   <details class="dropdown">

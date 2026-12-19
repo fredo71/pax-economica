@@ -1,4 +1,4 @@
-import { Actor, Entity, Game, Province } from "./game.js";
+import { Entity, Game, Owner, Province } from "./game.js";
 import { findElement } from "./page.js";
 import * as sidePanel from "./sidePanel.js";
 
@@ -13,7 +13,7 @@ export function showGame(game: Game): void {
   const isSameGame = game === shownGame;
   if (isSameGame) return;
   shownGame = game;
-  const isDestroyed: boolean = selectedEntityId !== null && !game.entities.has(selectedEntityId);
+  const isDestroyed: boolean = selectedEntityId !== null && !game.entities.some(entity => entity.id === selectedEntityId);
   if (isDestroyed) {
     selectedEntityId = null;
     sidePanel.hideEntity();
@@ -34,12 +34,16 @@ function drawPanel(): void {
 
   fillName(entity.name);
   fillOwner(entity.owner);
-  fillLocation(entity.location);
+  fillLocation(findProvince(entity.location));
 }
 
 function findSelectedEntity(): Entity | null {
   if (selectedEntityId === null) return null;
-  return shownGame?.entities.get(selectedEntityId) ?? null;
+  return shownGame?.entities.find(entity => entity.id === selectedEntityId) ?? null;
+}
+
+function findProvince(provinceId: string | null): Province | null {
+  return shownGame?.provinces.find(province => province.id === provinceId) ?? null;
 }
 
 function fillName(entityName: string): void {
@@ -47,7 +51,7 @@ function fillName(entityName: string): void {
 }
 
 // the panel's top border is the strip that ties the window to the owner, as on the province panel
-function fillOwner(owner: Actor): void {
+function fillOwner(owner: Owner): void {
   findElement(panelElementId).style.borderTopColor = owner.colour;
   findElement("entity-owner-swatch").style.backgroundColor = owner.colour;
   findElement("entity-owner-name").textContent = owner.name;

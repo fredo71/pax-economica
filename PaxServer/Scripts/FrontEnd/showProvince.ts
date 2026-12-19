@@ -1,4 +1,4 @@
-import { Actor, Entity, Game, Institution, Province, Value } from "./game.js";
+import { Entity, Game, Institution, Owner, Province, Value } from "./game.js";
 import { findElement } from "./page.js";
 import * as sidePanel from "./sidePanel.js";
 
@@ -53,7 +53,7 @@ function drawPanel(): void {
 
 function findSelectedProvince(): Province | null {
   if (selectedProvinceId === null) return null;
-  return shownGame?.provinces.get(selectedProvinceId) ?? null;
+  return shownGame?.provinces.find(province => province.id === selectedProvinceId) ?? null;
 }
 
 function fillName(provinceName: string): void {
@@ -61,7 +61,7 @@ function fillName(provinceName: string): void {
 }
 
 // the panel's top border is the strip that ties the window to the owner
-function fillOwner(owner: Actor): void {
+function fillOwner(owner: Owner): void {
   findElement(panelElementId).style.borderTopColor = owner.colour;
   findElement("owner-swatch").style.backgroundColor = owner.colour;
   findElement("owner-name").textContent = owner.name;
@@ -80,8 +80,8 @@ function fillEntities(province: Province): void {
 function findEntitiesIn(province: Province): Entity[] {
   const entitiesHere: Entity[] = [];
   if (shownGame === null) return entitiesHere;
-  for (const entity of shownGame.entities.values()) {
-    const isHere = entity.location?.id === province.id;
+  for (const entity of shownGame.entities) {
+    const isHere = entity.location === province.id;
     if (isHere) entitiesHere.push(entity);
   }
   return entitiesHere;
@@ -111,25 +111,25 @@ function buildEntityRow(entity: Entity): DocumentFragment {
   return row;
 }
 
-function fillInstitutions(institutions: Readonly<Record<string, Institution>>): void {
+function fillInstitutions(institutions: readonly Institution[]): void {
   const panel: HTMLElement = findElement("institution-panel");
   panel.replaceChildren();
-  for (const [institutionName, institution] of Object.entries(institutions)) {
-    panel.append(buildInstitutionBlock(institutionName, institution));
+  for (const institution of institutions) {
+    panel.append(buildInstitutionBlock(institution));
   }
 }
 
-function buildInstitutionBlock(institutionName: string, institution: Institution): DocumentFragment {
+function buildInstitutionBlock(institution: Institution): DocumentFragment {
   const block: DocumentFragment = cloneTemplate("dropdown-template");
   findIn(block, ".dropdown-title").textContent = institution.displayName;
 
   const details: HTMLElement = findIn(block, ".dropdown");
   if (!(details instanceof HTMLDetailsElement)) throw new Error("the dropdown template's .dropdown is not a <details>");
-  details.open = openInstitutions.has(institutionName);
-  details.addEventListener("toggle", () => setInstitutionOpen(institutionName, details.open));
+  details.open = openInstitutions.has(institution.name);
+  details.addEventListener("toggle", () => setInstitutionOpen(institution.name, details.open));
 
   const valuesContainer: HTMLElement = findIn(block, ".dropdown-content");
-  for (const value of Object.values(institution.values)) {
+  for (const value of institution.values) {
     valuesContainer.append(buildValueRow(value));
   }
   return block;
@@ -138,7 +138,7 @@ function buildInstitutionBlock(institutionName: string, institution: Institution
 function buildValueRow(value: Value): DocumentFragment {
   const row: DocumentFragment = cloneTemplate("value-row-template");
   findIn(row, ".value-name").textContent = value.displayName;
-  findIn(row, ".value-figure").textContent = `${value.calculated_value}${value.unit}`;
+  findIn(row, ".value-figure").textContent = `${value.figure}${value.unit}`;
 
   // the browser's own tooltip on hover; an empty description shows none. phones have no hover, so they never see it
   findIn(row, ".value-row").title = value.description;
