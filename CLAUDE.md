@@ -21,6 +21,7 @@ this file holds only general rules. what the project looks like right now -- its
   - the code is self-commenting through its names: variables, functions, classes and constants say what they are for
   - explicit does not mean long -- variable names should be as short as possible while staying self-explanatory, the same short-but-self-explanatory principle that applies to function names (e.g. DeclaredType, not DeclaredValueTypeAsParsedFromDocument)
   - name a variable or function by its purpose -- what it does or represents in the logic -- not by its technical/mechanical nature (its type, which JSON key it was read from, or how it's implemented). a long name that just restates the technical source (e.g. calculatedValueStringFromJsonObject) is not better than a short meaningless one (e.g. val) -- both fail to say what the value is for. prefer names like effectiveReading/baseFigure over value1/value2 when a value is one of several conceptually distinct roles.
+  - a name can only be read one way. if a reader could take it for two different things, it is wrong, even when both are in different files (e.g. `destination`: the province an army marches to, or the place its dot slides to on screen?)
   - variables must never be a single letter or a short letter cluster, even as part of a compound name (e.g. v, vPrev, vNext are not acceptable) -- spell out what the variable actually represents (e.g. frozenFigure, writtenFigure)
   - the same rule applies to every name in the project, not just variables: classes, types, methods, files and folders. no truncation and no acronyms -- write EnumDeclaration not EnumDecl, Expressions/ not Expr/, SyntaxNode not Ast, DeclaredType not VType, DocumentPath not DocPath. a reader who has not seen the word before must be able to say it out loud and guess what it is.
   - an acronym is only allowed when the user already uses it in conversation about this project (AI, JSON, CLI). a name invented for the code never gets one.
@@ -33,7 +34,7 @@ this file holds only general rules. what the project looks like right now -- its
   - every rule in this file applies to every language in the repo -- C#, TypeScript, and local scripts alike
   - one operation per line: give each intermediate result a named variable instead of chaining lookups, calls and object-building into one expression. the names are the explanation (e.g. `bool wasStillPending = pending.Remove(item);` then `if (!wasStillPending && ...)`). a single lookup that is immediately set counts as one operation and may stay on one line (`findElement("owner-name").textContent = owner.name`): splitting it adds a line without explaining anything
   - no magic values inline: a number, colour or string that means something gets a named constant (e.g. `MinimumInstanceCapacity = 64`, not a bare 64). a value already labelled by the key it sits under (`weight: 1` inside a named style object) counts as named
-  - show types the reader cannot see at a glance. in TypeScript, annotate every declaration whose type is not obvious from its own line, and never let `any` spread: check untyped data (parsed JSON) where it arrives and give it a real type there
+  - show types the reader cannot see at a glance. in TypeScript, annotate every declaration whose type is not obvious from its own line, and never let `any` spread: give untyped data (parsed JSON) a real type where it arrives. it needs no checks when our own server built it: a C# test pins the fields it sends
   - exception, TypeScript: a condition saved to narrow a type (`const hasActors = isRecord(actors);` then `if (hasActors) ...`) takes no type annotation. writing `: boolean` on it silently stops TypeScript narrowing through it, and the code then needs a cast to compile
 
 ### Comments
@@ -55,10 +56,11 @@ this file holds only general rules. what the project looks like right now -- its
   - a class that owns its state and the logic over it (a tick runner with its current tick) is fine as it is; the split above is for data structures that other code passes around.
   - code that does not need to remember anything is static. an instance exists only to remember something between calls (a game state, a game kept under its token). a calculation that only works out an answer from its inputs remembers nothing, so it is a static class: each function takes what it reads as arguments and what it changes by `ref`. giving it fields anyway (`new FormulaEvaluator(state, value)`, so its helpers need not take arguments) hides every input and every change behind state it never needed.
   - organize code like a tree: entry point at the top, followed by the functions it calls, followed by the functions those call, etc. this allows reading top-to-bottom without jumping around -- the control flow becomes visible at a glance.
-  - the tree spans files, not just one file: the entry point reads as a short list of steps, one call per module (e.g. main.ts: fetch, buildGame, drawGame). each module has one entry function that does its whole job, including its own checks and setup -- buildGame validates its own input, drawGame creates the map and its click handlers. the caller never assembles a module's internals.
+  - the tree spans files, not just one file: the entry point reads as a short list of steps, one call per module (e.g. main.ts: createMap, then showCurrentGame). each module's entry function does its whole job, including its own setup -- createMap downloads the outlines and sets up the clicks. the caller never assembles a module's internals.
   - no hidden side effects to coordinate code. prefer a check that only reads (does the clicked element carry the "province" class?) over switching off library behaviour (stopPropagation, bubblingMouseEvents) or a flag one handler sets and another reads and resets.
-  - do not optimise until the plain version is measurably too slow. in the page, that means rebuilding the
-    whole view from its state every time, not updating only what changed.
+  - do not optimise until the plain version is measurably too slow. in the page, that means rebuilding a
+    panel from its state every time, not updating only what changed. the map is the exception: its shapes and
+    dots are created once and matched by id each turn, because a dot rebuilt mid-move would lose its movement.
 
 ### State in the page
 
@@ -83,6 +85,7 @@ this file holds only general rules. what the project looks like right now -- its
 ### Process
 
   - always give your plan before any change -- except changes trivial enough to be obviously correct on sight (a typo fix, a rename, a single-line correction to an already-diagnosed bug), which can be implemented directly.
+  - the user reviews all code in their IDE before it is committed: leave changes uncommitted in the project, and commit only after a yes.
   - before making any architecture change, always ask first -- do not break existing logic or interfaces without confirming.
   - stick to the scope of what was asked -- do not bundle in adjacent renames, reordering, or other "while I'm at it" changes just because they seem like natural improvements. if something adjacent seems worth changing too, mention it or ask instead of just doing it.
   - one step at a time. never start the next step while the current one does not build or does not pass its tests.
