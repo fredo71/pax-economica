@@ -385,7 +385,7 @@ public static class FormulaEvaluator
         if (holder is EntityResult entity && field.FieldName == FormulaNames.LocationField) return scope.GameState.FindEntityLocation(entity.EntityId);
         if (holder is EntityResult owned) return new ActorResult(scope.GameState.FindEntityOwner(owned.EntityId));
         string provinceId = ReadAsProvince(holder);
-        return new ActorResult(scope.GameState.FindProvinceOwner(provinceId));
+        return scope.GameState.FindProvinceOwner(provinceId);
     }
 
     // prev.base.institution_geography.neighbors: the province is only known now, and the value is read on it,
@@ -396,7 +396,7 @@ public static class FormulaEvaluator
         Value? reached;
         if (holder is ActorResult actor) reached = scope.GameState.FindActorValue(actor.ActorTag, step.InstitutionName, step.ValueName);
         else if (holder is EntityResult entity) reached = scope.GameState.FindEntityValue(entity.EntityId, [step.InstitutionName, step.ValueName]);
-        else reached = scope.GameState.FindProvinceValue(ReadAsProvince(holder), step.InstitutionName, step.ValueName);
+        else reached = scope.GameState.FindProvinceValue(ReadAsProvince(holder), [step.InstitutionName, step.ValueName]);
         if (reached == null) throw DescribeTypeCheckBug(step.Holder, scope.Value, $"{holder} has no {step.InstitutionName}.{step.ValueName}, nor its template");
         return reached.CalculatedValue;
     }

@@ -1,70 +1,69 @@
 import * as debugPanel from "./debugPanel.js";
-import { createGame, fetchGameState, runTick } from "./gameApi.js";
-import { Game, buildGame } from "./game.js";
-import { drawGame } from "./map.js";
-import { findElement } from "./page.js";
+import { Game } from "./game.js";
+import { createGame, fetchGame, runTick } from "./gameApi.js";
+import { createMap, updateMap } from "./map.js";
+import { clearProblems, findElement, reportProblem } from "./page.js";
 import * as sidePanel from "./sidePanel.js";
 
-const mapFileUrl = "provinces.geojson";
-const errorTextElementId = "error-text";   // the <pre> in index.html
-const tickButtonElementId = "tick-button";   // the <button> in index.html
+const tickButtonElementId = "tick-button";   // the <button> in index.html, switched off until the first game is shown
 const tokenStorageKey = "gameToken";   // sessionStorage: one per tab, kept through a refresh
 
 start();
 
-// any failure, from a missing file to bad data, ends here: nothing is drawn and the page says why
+// any failure ends here, and the page says why
 async function start(): Promise<void> {
   try {
-    findElement(tickButtonElementId).addEventListener("click", runTickAndRedraw);
-    await loadAndDraw();
+    await createMap();
+    await showCurrentGame();
+    findElement(tickButtonElementId).addEventListener("click", runTurn);
+    setTickButtonEnabled(true);
   } catch (error) {
-    showError(error);
+    reportError(error);
   }
 }
 
-async function runTickAndRedraw(): Promise<void> {
+// the button is off meanwhile: the answers to two quick clicks could arrive in the wrong order
+async function runTurn(): Promise<void> {
+  setTickButtonEnabled(false);
+  clearProblems();
   try {
     const token: string | null = sessionStorage.getItem(tokenStorageKey);
     if (token === null) throw new Error("there is no game to run a turn on: reload the page");
     const tickRan: boolean = await runTick(token);
     if (!tickRan) throw new Error("this game has expired: reload the page to start a new one");
-    await loadAndDraw();
+    await showCurrentGame();
   } catch (error) {
-    showError(error);
+    reportError(error);
   }
+  setTickButtonEnabled(true);
 }
 
-async function loadAndDraw(): Promise<void> {
-  // both files download at the same time
-  const [mapFile, gameState] = await Promise.all([fetchJson(mapFileUrl), fetchCurrentGameState()]);
-  const game: Game = buildGame({ mapFile, gameState });
-  drawGame(game);
+async function showCurrentGame(): Promise<void> {
+  const game: Game = await fetchCurrentGame();
+  updateMap(game);
   sidePanel.showGame(game);
   debugPanel.showGame(game);
 }
 
 // the tab's game, or a new one when the tab has none yet or its game has expired
-async function fetchCurrentGameState(): Promise<unknown> {
+async function fetchCurrentGame(): Promise<Game> {
   const storedToken: string | null = sessionStorage.getItem(tokenStorageKey);
   if (storedToken !== null) {
-    const gameState: unknown = await fetchGameState(storedToken);
-    const gameHasExpired = gameState === null;
-    if (!gameHasExpired) return gameState;
+    const storedGame: Game | null = await fetchGame(storedToken);
+    if (storedGame !== null) return storedGame;
   }
   const newToken: string = await createGame();
   sessionStorage.setItem(tokenStorageKey, newToken);
-  return fetchGameState(newToken);
+  const newGame: Game | null = await fetchGame(newToken);
+  if (newGame === null) throw new Error("the server lost the game it just created");
+  return newGame;
 }
 
-async function fetchJson(path: string): Promise<unknown> {
-  const response = await fetch(path);
-  if (!response.ok) throw new Error(`${path}: ${response.status}`);
-  return response.json();
+function setTickButtonEnabled(isEnabled: boolean): void {
+  findElement(tickButtonElementId).toggleAttribute("disabled", !isEnabled);
 }
 
-function showError(error: unknown): void {
+function reportError(error: unknown): void {
   const message: string = error instanceof Error ? error.message : String(error);
-  const errorBox: HTMLElement = findElement(errorTextElementId);
-  errorBox.textContent = message;
-  console.error(error);
+  reportProblem(message);
 }

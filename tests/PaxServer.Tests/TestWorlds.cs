@@ -21,6 +21,27 @@ public static class TestWorlds
         return GameStateBuilder.Build(EuropePath, EuropeMapPath);
     }
 
+    // the small world with be_vwv's owner replaced, or left out when ownerJson is null
+    public static GameState LoadSmallWorldOwnedBy(string? ownerJson)
+    {
+        return LoadChangedSmallWorld(world =>
+        {
+            JsonObject province = world["Provinces"]!["be_vwv"]!.AsObject();
+            province.Remove("Owner");
+            if (ownerJson != null) province["Owner"] = JsonNode.Parse(ownerJson);
+        });
+    }
+
+    // the small world with its document changed before it is loaded, so it goes through every check changed
+    public static GameState LoadChangedSmallWorld(Action<JsonNode> change)
+    {
+        const string changedPath = "smallWorld.changed.json";
+        JsonNode world = JsonNode.Parse(File.ReadAllText(SmallWorldPath))!;
+        change(world);
+        File.WriteAllText(changedPath, world.ToJsonString());
+        return GameStateBuilder.Build(changedPath, SmallMapPath);
+    }
+
     // the small world with the functions of Fixtures/Functions/<name>.json added to its own. throws, listing every
     // problem, when one fails its check
     public static GameState LoadSmallWorldWith(string functionsName)

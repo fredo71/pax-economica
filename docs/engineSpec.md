@@ -405,7 +405,7 @@ Defaults come from the type, not the declaration.
 | `list[T]`, `dict[K, V]` | empty |
 | `str` | `""` |
 
-**Reading a value a holder does not carry returns its template's figure** (§7.3): the `calculated_value` the template declares, chosen by the scenario, never a default the engine invents. Not an error, halts nothing. Reading a value no template declares is a load error. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer and no destruction has to invalidate anything.
+**Reading a value a holder does not carry returns its template's figure** (§7.3): the `calculated_value` the template declares, chosen by the scenario, never a default the engine invents. Not an error, halts nothing. Reading a value no template declares is a load error. A `ref` holds an **id**, resolved through an index, and an id that resolves to nothing returns the target type's default — so nothing holds a live pointer. As built, destroying an entity also clears the stored refs to it: each becomes `nothing`, and a list loses the item.
 
 Reducers **skip** elements of a `list[ref(…)]` that no longer resolve, rather than counting them as present zeroes. §6's aggregation rule gives the reason: a zero and an absence are different facts, and a dangling id is an absence.
 
@@ -1129,6 +1129,28 @@ Destruction while an owner is eliminated still leaves those decisions to the AI 
 If it costs money and can be created or destroyed, it is an entity. If it is a property of something that already exists, it is a value.
 
 A ministry is an entity — "no occupation authority exists, so capacity is zero" is correct semantics, where a scalar defaulting to some figure is a fiction, and an entity gets transactions and blocks for free. War weariness is a value; it is not a thing you build.
+
+### 10.8 Creation
+
+A nation may create entities on its own, without the player or the AI, through `Creates`:
+
+```json
+ENGINE — as built
+
+"Creates": {
+    "army": { "Count": "1 if len(e for e in entities if e.owner == @Actor) < 3 else 0",
+              "Template": "entity_army",
+              "Location": "provinces.be_vwv" }
+}
+```
+
+`Count` says both whether and how many: 0 creates nothing, and a negative count creates nothing and logs. It is evaluated every tick, so a count that does not go back to 0 creates again each time, up to a maximum per nation.
+
+**Creation is the last thing a tick does**, after destruction. The new entity is a copy of its template, owned by the nation, and its own formulas first run the tick after: at birth it holds its template's figures, since no previous state holds it yet. Only its location comes from the rule.
+
+**Its id is the rule's name and the next number that nation never used for it** (`fra.army_4`), the destroyed ones counted, so nothing that remembers a dead entity can find a new one under its id.
+
+**Nations only.** An entity belongs to a nation (§10.2), so a nation's rule leaves no question of whose it is.
 
 ---
 

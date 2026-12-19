@@ -1,8 +1,9 @@
+using System.Globalization;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using static GameStateChecks;
 
-// the game document, read from wwwroot/europe.json and sent to the page as it is by GET /api/game/{token}.
+// the game document, read from wwwroot/europe.json. the page never sees it, only the GameView built from it.
 // every constructor is what the deserializer calls: its parameter names are the property names, and each
 // property's JSON key is its own name unless [JsonPropertyName] says otherwise
 public class GameState
@@ -13,6 +14,10 @@ public class GameState
     // never ticked: a template only says what an instance may carry, and what it reads as when absent
     [JsonPropertyName("Institution")]
     public Dictionary<string, Institution> Templates { get; }              // keyed by institution name
+    // what a new entity is copied from: a whole entity standing nowhere, one per type. never ticked, and no entity of
+    // the game
+    [JsonPropertyName("Entity")]
+    public Dictionary<string, Entity> EntityTemplates { get; }              // keyed by entity type ("entity_army")
     // the scenario's functions (engineSpec.md §2, Functions), each its Python source as a list of lines, keyed by name.
     // read and checked by FunctionReader and FunctionChecker when a game is created, and read again for every call
     public Dictionary<string, List<string>> Functions { get; }
@@ -20,9 +25,12 @@ public class GameState
     public Dictionary<string, Actor> Actors { get; }                        // keyed by actor tag
     public Dictionary<string, Province> Provinces { get; }                  // keyed by province id
     public World World { get; }
+    // the ids of every entity that is gone ("bel.army_1"). a formula may still name one by its path: it then reads
+    // the empty entity, where an id that never existed is refused as a typo
+    public List<string> DestroyedEntities { get; }
 
     [JsonConstructor]
-    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world, int seed = 0, Dictionary<string, List<string>>? functions = null)
+    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world, int seed = 0, Dictionary<string, List<string>>? functions = null, List<string>? destroyedEntities = null, Dictionary<string, Entity>? entityTemplates = null)
     {
         Require(IsNotNegative(turn), $"turn cannot be negative, not {turn}");
         Turn = turn;
@@ -32,9 +40,12 @@ public class GameState
         Actors = actors;
         Provinces = provinces;
         World = world;
+        DestroyedEntities = destroyedEntities ?? [];
+        EntityTemplates = entityTemplates ?? [];
         CheckActorTags();
         Require(!Provinces.ContainsKey(NowhereId), $"no province may be called {NowhereId}: that id stands for no province at all");
-        CheckProvinceOwners();
+        CheckEntitiesFollowTemplates();
+        CheckCreationRules();
         AssignPaths();
         CheckInstitutionsFollowTemplates();
         CheckStoredRefs();
@@ -69,18 +80,32 @@ public class GameState
             AssignPaths($"{ActorsPathRoot}.{actorTag}", actor.Institutions);
             foreach ((string entityId, Entity entity) in actor.Entities)
             {
-                entity.Location.Path = $"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}.{Entity.LocationName}";
-                AssignPaths($"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}", entity.Institutions);
+                AssignEntityPaths(actorTag, entityId, entity);
+            }
+            foreach ((string ruleName, CreationRule rule) in actor.Creates)
+            {
+                string rulePath = $"{ActorsPathRoot}.{actorTag}.{Actor.CreatesStep}.{ruleName}";
+                rule.CountValue.Path = $"{rulePath}.{CreationRule.CountName}";
+                rule.LocationValue.Path = $"{rulePath}.{CreationRule.LocationName}";
             }
         }
 
         foreach ((string provinceId, Province province) in Provinces)
         {
+            province.Owner.Path = $"{ProvincesPathRoot}.{provinceId}.{Province.OwnerName}";
             AssignPaths($"{ProvincesPathRoot}.{provinceId}", province.Institutions);
         }
 
         AssignPaths(WorldPathRoot, World.Institutions);
         AssignPaths(TemplatesPathRoot, Templates);
+    }
+
+    static void AssignEntityPaths(string actorTag, string entityId, Entity entity)
+    {
+        string entityPath = $"{ActorsPathRoot}.{actorTag}.{Actor.EntitiesStep}.{entityId}";
+        entity.Location.Path = $"{entityPath}.{Entity.LocationName}";
+        if (entity.DestructionCheck != null) entity.DestructionCheck.Path = $"{entityPath}.{Entity.DestroyedWhenName}";
+        AssignPaths(entityPath, entity.Institutions);
     }
 
     static void AssignPaths(string holderPath, Dictionary<string, Institution> institutions)
@@ -116,9 +141,7 @@ public class GameState
                 Value? carriedByActor = actor.FindValue(steps[2..]);
                 return carriedByActor ?? FindTemplateValue(steps[2..]);
             case ProvincesPathRoot:
-                bool isProvinceValuePath = steps.Length == 4;
-                if (!isProvinceValuePath) return null;
-                return FindProvinceValue(steps[1], steps[2], steps[3]);
+                return FindProvinceValue(steps[1], steps[2..]);
             default:
                 return null;
         }
@@ -135,11 +158,11 @@ public class GameState
     }
 
     // the engine's own field on a province (engineSpec.md §6). nowhere is owned by nobody
-    public string FindProvinceOwner(string provinceId)
+    public Result FindProvinceOwner(string provinceId)
     {
         bool isNowhere = provinceId == NowhereId;
-        if (isNowhere) return NobodyTag;
-        return Provinces[provinceId].Owner;
+        if (isNowhere) return new ActorResult(NobodyTag);
+        return Provinces[provinceId].Owner.CalculatedValue;
     }
 
     // steps are an institution, or an institution and a value. only what the holder itself carries counts, never its
@@ -159,11 +182,12 @@ public class GameState
     }
 
     // steps are "location", or an institution and a value. what the entity carries, or else its template's value;
-    // the empty entity carries nothing. null when the entity does not exist, or no template declares the value
+    // the empty entity and a destroyed one carry nothing. null when the entity never existed, or no template declares
+    // the value
     public Value? FindEntityValue(string entityId, string[] steps)
     {
         Entity? entity = FindEntity(entityId);
-        bool isNothing = entityId == NothingId;
+        bool isNothing = entityId == NothingId || DestroyedEntities.Contains(entityId);
         if (entity == null && !isNothing) return null;
         Value? carriedByEntity = entity?.FindValue(steps);
         return carriedByEntity ?? FindTemplateValue(steps);
@@ -179,13 +203,16 @@ public class GameState
         return owner?.Entities.GetValueOrDefault(parts[1]);
     }
 
-    // "actors.bel.entities.army_1" gives "bel.army_1". null when the path does not stop at an entity that exists
+    // "actors.bel.entities.army_1" gives "bel.army_1", or nothing once that army is destroyed. null when the path does
+    // not stop at an entity, or at one that never existed
     public string? FindEntityId(string path)
     {
         string[] steps = path.Split('.');
         bool isEntityPath = steps.Length == 4 && steps[0] == ActorsPathRoot && steps[2] == Actor.EntitiesStep;
         if (!isEntityPath) return null;
         string entityId = $"{steps[1]}.{steps[3]}";
+        bool isDestroyed = DestroyedEntities.Contains(entityId);
+        if (isDestroyed) return NothingId;
         return FindEntity(entityId) == null ? null : entityId;
     }
 
@@ -218,11 +245,10 @@ public class GameState
         return carriedByActor ?? FindTemplateValue(steps);
     }
 
-    // what a province carries, or else its template's value. nowhere carries nothing, so it always reads the
-    // template's. null when the province does not exist, or no template declares the value
-    public Value? FindProvinceValue(string provinceId, string institutionName, string valueName)
+    // steps are "owner", or an institution and a value. what the province carries, or else its template's value;
+    // nowhere carries nothing. null when the province does not exist, or no template declares the value
+    public Value? FindProvinceValue(string provinceId, string[] steps)
     {
-        string[] steps = [institutionName, valueName];
         bool isNowhere = provinceId == NowhereId;
         if (isNowhere) return FindTemplateValue(steps);
         Province? province = Provinces.GetValueOrDefault(provinceId);
@@ -260,12 +286,41 @@ public class GameState
         }
     }
 
-    void CheckProvinceOwners()
+    // every entity has a template of its type and carries no institution that template lacks, though it need not carry
+    // them all. a template is filed under the type it gives its copies
+    void CheckEntitiesFollowTemplates()
     {
-        foreach ((string provinceId, Province province) in Provinces)
+        foreach ((string entityType, Entity template) in EntityTemplates)
         {
-            bool ownerExists = Actors.ContainsKey(province.Owner);
-            Require(ownerExists, $"province {provinceId} is owned by {province.Owner}, which is not an actor");
+            Require(template.Type == entityType, $"the entity template {entityType} says its type is {template.Type}");
+        }
+
+        foreach ((string actorTag, Actor actor) in Actors)
+        {
+            foreach ((string entityId, Entity entity) in actor.Entities)
+            {
+                Entity? template = EntityTemplates.GetValueOrDefault(entity.Type);
+                Require(template != null, $"{actorTag}.{entityId} is of type {entity.Type}, which has no template in the document's top-level Entity block");
+                foreach (string institutionName in entity.Institutions.Keys)
+                {
+                    bool isInTemplate = template.Institutions.ContainsKey(institutionName);
+                    Require(isInTemplate, $"{actorTag}.{entityId} carries {institutionName}, which its template {entity.Type} does not");
+                }
+            }
+        }
+    }
+
+    // a rule's name becomes a step of its entities' paths (actors.bel.entities.army_2), so a formula must be able to read it
+    void CheckCreationRules()
+    {
+        foreach ((string actorTag, Actor actor) in Actors)
+        {
+            foreach ((string ruleName, CreationRule rule) in actor.Creates)
+            {
+                Require(IsPathStep(ruleName), $"the Creates rule \"{ruleName}\" of {actorTag} must be named with letters, digits and underscores only, starting with a letter");
+                bool hasTemplate = EntityTemplates.ContainsKey(rule.Template);
+                Require(hasTemplate, $"{ActorsPathRoot}.{actorTag}.{Actor.CreatesStep}.{ruleName} copies {rule.Template}, which has no template in the document's top-level Entity block");
+            }
         }
     }
 
@@ -368,6 +423,62 @@ public class GameState
         Turn++;
     }
 
+    // a copy of the template, numbered after every entity that owner ever had under that name
+    public void AddEntity(string ownerTag, string ruleName, string entityType, Result location)
+    {
+        int number = FindNextEntityNumber(ownerTag, ruleName);
+        string entityId = $"{ruleName}_{number}";
+        string templateJson = JsonSerializer.Serialize(EntityTemplates[entityType], WebNames);
+        Entity copy = JsonSerializer.Deserialize<Entity>(templateJson, WebNames)!;
+        Entity entity = new($"{copy.Name} {number}", copy.Type, copy.Location, copy.Institutions, copy.DestroyedWhen);
+        entity.Location.CalculatedValue = location;
+        AssignEntityPaths(ownerTag, entityId, entity);
+        Actors[ownerTag].Entities[entityId] = entity;
+    }
+
+    // counts the destroyed ones too: a number used twice would make what remembers the old entity find the new one
+    int FindNextEntityNumber(string ownerTag, string ruleName)
+    {
+        int highest = 0;
+        string prefix = $"{ownerTag}.{ruleName}_";
+        List<string> usedIds = [.. ListEntityIds(), .. DestroyedEntities];
+        foreach (string usedId in usedIds)
+        {
+            if (!usedId.StartsWith(prefix, StringComparison.Ordinal)) continue;
+            string suffix = usedId[prefix.Length..];
+            bool isNumbered = int.TryParse(suffix, NumberStyles.None, CultureInfo.InvariantCulture, out int number);
+            if (isNumbered) highest = Math.Max(highest, number);
+        }
+        return highest + 1;
+    }
+
+    // every stored ref to it becomes nothing, and every list loses it, since a stored entity must exist (CheckStoredRef)
+    public void RemoveEntity(string entityId)
+    {
+        string[] parts = entityId.Split('.');
+        Actors[parts[0]].Entities.Remove(parts[1]);
+        DestroyedEntities.Add(entityId);
+        foreach (Value value in GetValues())
+        {
+            value.CalculatedValue = ForgetEntity(value.CalculatedValue, entityId);
+        }
+    }
+
+    static Result ForgetEntity(Result stored, string entityId)
+    {
+        bool isTheEntity = stored is EntityResult entity && entity.EntityId == entityId;
+        if (isTheEntity) return new EntityResult(NothingId);
+        if (stored is not ListResult list) return stored;
+
+        List<Result> kept = [];
+        foreach (Result item in list.Items)
+        {
+            bool isForgotten = item is EntityResult listed && listed.EntityId == entityId;
+            if (!isForgotten) kept.Add(ForgetEntity(item, entityId));
+        }
+        return new ListResult(list.Element, kept);
+    }
+
     // sorted, so the root `provinces` walks in the same order on every run (engineSpec.md §2: every set comes out sorted by id)
     public List<string> ListProvinceIds()
     {
@@ -394,7 +505,7 @@ public class GameState
         return entityIds.Order(StringComparer.Ordinal).ToList();
     }
 
-    // every value of every actor (its institutions, then its entities), then of every province, then of the world,
+    // every value of every actor (its institutions, its entities, then its creation rules), then of every province, then of the world,
     // each in order of its key so the order never varies
     public List<Value> GetValues()
     {
@@ -408,13 +519,21 @@ public class GameState
             {
                 Entity entity = actor.Entities[entityId];
                 values.Add(entity.Location);
+                if (entity.DestructionCheck != null) values.Add(entity.DestructionCheck);
                 AddValues(entity.Institutions, values);
+            }
+            foreach (string ruleName in actor.Creates.Keys.Order(StringComparer.Ordinal))
+            {
+                values.Add(actor.Creates[ruleName].CountValue);
+                values.Add(actor.Creates[ruleName].LocationValue);
             }
         }
 
         foreach (string provinceId in Provinces.Keys.Order(StringComparer.Ordinal))
         {
-            AddValues(Provinces[provinceId].Institutions, values);
+            Province province = Provinces[provinceId];
+            values.Add(province.Owner);
+            AddValues(province.Institutions, values);
         }
 
         AddValues(World.Institutions, values);
@@ -442,9 +561,11 @@ public class Actor
     public Dictionary<string, Institution> Institutions { get; }           // keyed by institution name
     [JsonPropertyName("Entity")]
     public Dictionary<string, Entity> Entities { get; }                     // keyed by entity id, unique within this actor
+    // the entities it creates on its own. keyed by the name they are numbered under: "army" gives army_1, army_2
+    public Dictionary<string, CreationRule> Creates { get; }
 
     [JsonConstructor]
-    public Actor(string name, string colour, Dictionary<string, Institution>? institutions = null, Dictionary<string, Entity>? entities = null)
+    public Actor(string name, string colour, Dictionary<string, Institution>? institutions = null, Dictionary<string, Entity>? entities = null, Dictionary<string, CreationRule>? creates = null)
     {
         Require(IsNonEmpty(name), "an actor has no name");
         Require(IsColour(colour), $"colour of actor {name} must look like #b426cf, not \"{colour}\"");
@@ -452,10 +573,15 @@ public class Actor
         Colour = colour;
         Institutions = institutions ?? [];
         Entities = entities ?? [];
+        Creates = creates ?? [];
     }
 
     // the step of a path that leads into this actor's entities ("actors.bel.entities.army_1.location")
     public const string EntitiesStep = "entities";
+
+    // the same for its creation rules ("actors.bel.creates.army.count"), only for naming them in messages: FindValue does
+    // not know it, so no formula can read a rule
+    public const string CreatesStep = "creates";
 
     // steps start at an institution name ("institution_economy_province.gdp") or at "entities" ("entities.army_1.location").
     // null when any step is missing
@@ -473,26 +599,65 @@ public class Actor
     }
 }
 
+// what a nation creates each turn: Count copies of an entity template, standing at Location. both are formulas
+public class CreationRule
+{
+    public string Count { get; }                                            // an int formula: 0 creates nothing
+    public string Template { get; }                                         // a key into EntityTemplates
+    public string Location { get; }                                         // a ref(province) formula
+    // the two formulas as values, so they are type-checked and evaluated like every other one
+    [JsonIgnore]
+    public Value CountValue { get; }
+    [JsonIgnore]
+    public Value LocationValue { get; }
+
+    // the last step of each value's path
+    public const string CountName = "count";
+    public const string LocationName = "location";
+    const string CountType = "int";
+    const string LocationType = "ref(province)";
+
+    [JsonConstructor]
+    public CreationRule(string? count, string? template, string? location)
+    {
+        Require(count != null, "a Creates rule has no count");
+        Require(template != null, "a Creates rule has no template");
+        Require(location != null, "a Creates rule has no location");
+        Count = count;
+        Template = template;
+        Location = location;
+        CountValue = new Value(CountName, CountType, count, new NumberResult(0));
+        LocationValue = new Value(LocationName, LocationType, location, new ProvinceResult(GameState.NowhereId));
+    }
+}
+
 public class Province
 {
     public string Name { get; }
-    public string Owner { get; }                                            // a key into Actors
+    public Value Owner { get; }                                             // its result is a key into Actors, or nobody
     [JsonPropertyName("Institution")]
     public Dictionary<string, Institution> Institutions { get; }           // keyed by institution name
 
+    // the name a formula uses for it, and the last step of its path
+    public const string OwnerName = "owner";
+    const string OwnerType = "ref(actor)";
+
     [JsonConstructor]
-    public Province(string name, string owner, Dictionary<string, Institution>? institutions = null)
+    public Province(string name, Value? owner, Dictionary<string, Institution>? institutions = null)
     {
         Require(IsNonEmpty(name), "a province has no name");
-        Require(IsActorTag(owner), $"owner of province {name} must be {ActorTagLength} lowercase letters, not \"{owner}\"");
+        Require(owner != null, $"province {name} has no owner");
+        Require(owner.Type == OwnerType, $"owner of province {name} must be of type {OwnerType}, not \"{owner.Type}\"");
         Name = name;
         Owner = owner;
         Institutions = institutions ?? [];
     }
 
-    // steps start at an institution name ("institution_economy_province.gdp"). null when any step is missing
+    // steps are "owner", or an institution and a value ("institution_economy_province.gdp"). null when any step is missing
     public Value? FindValue(string[] steps)
     {
+        bool isOwner = steps.Length == 1 && steps[0] == OwnerName;
+        if (isOwner) return Owner;
         if (steps.Length == 0) return null;
         Institution? institution = Institutions.GetValueOrDefault(steps[0]);
         return institution?.FindValue(steps[1..]);
@@ -503,8 +668,13 @@ public class Province
 public class Entity
 {
     public string Name { get; }                                             // "Belgian Army"
-    public string Type { get; }                                             // "entity_army", not checked: templates do not exist yet
+    public string Type { get; }                                             // "entity_army", a key into EntityTemplates
     public Value Location { get; }                                          // its result is a key into Provinces (§10.2)
+    [JsonPropertyName("Destroyed_when")]
+    public string? DestroyedWhen { get; }                                   // a bool formula (§10.6). null: nothing can destroy it
+    // DestroyedWhen as a value, so it is type-checked and evaluated like every other formula
+    [JsonIgnore]
+    public Value? DestructionCheck { get; }
     [JsonPropertyName("Institution")]
     public Dictionary<string, Institution> Institutions { get; }           // keyed by institution name, like any holder's
 
@@ -512,8 +682,13 @@ public class Entity
     public const string LocationName = "location";
     const string LocationType = "ref(province)";
 
+    // the last step of DestructionCheck's path, only for naming it in messages: FindValue does not know it, so no
+    // formula can read it
+    public const string DestroyedWhenName = "destroyed_when";
+    const string DestroyedWhenType = "bool";
+
     [JsonConstructor]
-    public Entity(string name, string type, Value? location, Dictionary<string, Institution>? institutions = null)
+    public Entity(string name, string type, Value? location, Dictionary<string, Institution>? institutions = null, string? destroyedWhen = null)
     {
         Require(IsNonEmpty(name), "an entity has no name");
         Require(IsNonEmpty(type), $"entity {name} has no type");
@@ -523,6 +698,8 @@ public class Entity
         Type = type;
         Location = location;
         Institutions = institutions ?? [];
+        DestroyedWhen = destroyedWhen;
+        if (destroyedWhen != null) DestructionCheck = new Value(DestroyedWhenName, DestroyedWhenType, destroyedWhen, new BooleanResult(false));
     }
 
     // steps are "location", or an institution and a value ("institution_army.strength"). null when any step is missing

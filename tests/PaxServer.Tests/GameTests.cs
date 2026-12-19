@@ -45,12 +45,26 @@ public class GameTests
             double expected = 0;
             foreach (string provinceId in start.ListProvinceIds())
             {
-                bool isOwned = start.FindProvinceOwner(provinceId) == actorTag;
+                string ownerTag = ((ActorResult)start.FindProvinceOwner(provinceId)).ActorTag;
+                bool isOwned = ownerTag == actorTag;
                 if (isOwned) expected += ReadFigure(start, $"provinces.{provinceId}.institution_economy_province.gdp");
             }
             double nationGdp = ReadFigure(next, $"actors.{actorTag}.institution_nation.gdp");
             Assert.Equal(expected, nationGdp, FigurePrecision);
         }
+    }
+
+    [Theory]
+    [InlineData("nobody", "prev.base", "nobody")]
+    [InlineData("bel", "actors.fra", "fra")]
+    [InlineData("bel", "actors.fra if prev.base == actors.bel else prev.base", "fra")]
+    public void OwnerFormulaDecidesTheNextOwner(string startTag, string formula, string expectedTag)
+    {
+        string ownerJson = $$"""{ "DisplayName": "Owner", "Type": "ref(actor)", "Formula": "{{formula}}", "calculated_value": "{{startTag}}" }""";
+        GameState start = TestWorlds.LoadSmallWorldOwnedBy(ownerJson);
+        GameState next = TickRunner.RunTick(start);
+        Assert.Equal(startTag, FormulaProbe.RequireAnswer(start, "ref(actor)", "provinces.be_vwv.owner"));
+        Assert.Equal(expectedTag, FormulaProbe.RequireAnswer(next, "ref(actor)", "provinces.be_vwv.owner"));
     }
 
     // against a breadth-first search written here: the step is a neighbour one closer to the goal, or the start itself
@@ -99,6 +113,70 @@ public class GameTests
             }
             state = next;
         }
+    }
+
+    // the two armies of europe.json are put on be_vwv (or the French one is left in France), then the rule is asked
+    // who owns it next. the Belgian army is made the stronger one
+    [Theory]
+    [InlineData("be_vwv", "fr_45", "fra", "bel")]
+    [InlineData("be_vwv", "fr_45", "bel", "bel")]
+    [InlineData("be_vwv", "be_vwv", "bel", "bel")]
+    [InlineData("be_vwv", "be_vwv", "fra", "fra")]
+    [InlineData("be_vwv", "be_vwv", "nld", "bel")]
+    [InlineData("fr_45", "fr_45", "nld", "nld")]
+    public void AProvinceGoesToTheArmyNobodyDefendsItFrom(string belgianLocation, string frenchLocation, string ownerTag, string expectedTag)
+    {
+        GameState europe = TestWorlds.LoadEurope();
+        europe.FindEntity("bel.army_1")!.Location.CalculatedValue = new ProvinceResult(belgianLocation);
+        europe.FindEntity("fra.army_1")!.Location.CalculatedValue = new ProvinceResult(frenchLocation);
+        europe.FindValue("actors.bel.entities.army_1.institution_army.strength")!.CalculatedValue = new NumberResult(20000);
+        europe.FindValue("actors.fra.entities.army_1.institution_army.strength")!.CalculatedValue = new NumberResult(10000);
+        string nextOwner = FormulaProbe.RequireAnswer(europe, "ref(actor)", $"occupier(provinces.be_vwv, actors.{ownerTag})");
+        Assert.Equal(expectedTag, nextOwner);
+    }
+
+    // Belgium and France each raise one army a turn until they hold three
+    [Fact]
+    public void NationsRaiseArmiesUpToTheirLimit()
+    {
+        GameState state = TestWorlds.LoadEurope();
+        for (int tick = 0; tick < TicksToRun; tick++)
+        {
+            state = TickRunner.RunTick(state);
+            int expectedCount = Math.Min(2 * (state.Turn + 1), 6);
+            Assert.Equal(expectedCount, state.ListEntityIds().Count);
+        }
+        Assert.Equal(["bel.army_1", "bel.army_2", "bel.army_3", "fra.army_1", "fra.army_2", "fra.army_3"], state.ListEntityIds());
+    }
+
+    // a province changes hands exactly when foreign armies stand there without one of the owner's. most armies wander
+    // over the borders, so the run must see at least one conquest
+    [Fact]
+    public void ProvincesChangeHandsOnlyUnderAForeignArmy()
+    {
+        GameState state = TestWorlds.LoadEurope();
+        int conquests = 0;
+        for (int tick = 0; tick < TicksToRun; tick++)
+        {
+            GameState next = TickRunner.RunTick(state);
+            foreach (string provinceId in state.ListProvinceIds())
+            {
+                List<string> armyOwners = [.. state.ListEntityIds().Where(entityId => IsStandingOn(state, entityId, provinceId)).Select(state.FindEntityOwner)];
+                string before = ((ActorResult)state.FindProvinceOwner(provinceId)).ActorTag;
+                string after = ((ActorResult)next.FindProvinceOwner(provinceId)).ActorTag;
+                bool isInvaded = armyOwners.Count > 0 && !armyOwners.Contains(before);
+                if (isInvaded) Assert.Contains(after, armyOwners);
+                else Assert.Equal(before, after);
+                if (after != before) conquests++;
+            }
+            state = next;
+        }
+        Assert.True(conquests > 0, $"no province changed hands in {TicksToRun} turns");
+    }
+
+    static bool IsStandingOn(GameState state, string entityId, string provinceId)
+    {
+        return ((ProvinceResult)state.FindEntityLocation(entityId)).ProvinceId == provinceId;
     }
 
     // every province would take most of a minute, each search running in the formula language: every eighth one

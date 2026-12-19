@@ -21,6 +21,7 @@ public static class GameStateBuilder
         ConfirmOutlinesMatch(gameState, gameStatePath, mapPath);
         ConfirmFunctions(gameState, gameStatePath);
         ConfirmFormulaTypes(gameState, gameStatePath);
+        ConfirmEntityTemplates(gameState, gameStatePath);
         return gameState;
     }
 
@@ -44,6 +45,33 @@ public static class GameStateBuilder
 
         bool hasProblems = problems.Count > 0;
         if (hasProblems) throw new InvalidDataException($"{gameStatePath} has formulas that fail their type check:\n{string.Join("\n", problems)}");
+    }
+
+    // a template's formulas only mean something on a real entity (@Entity, @Actor), so one of each is given to a nation
+    // in a copy of the game, thrown away after. throws listing every problem of every template
+    static void ConfirmEntityTemplates(GameState gameState, string gameStatePath)
+    {
+        string? ownerTag = gameState.ListActorTags().FirstOrDefault();
+        if (ownerTag == null) return;
+
+        GameState trial = gameState.Copy();
+        foreach ((string entityType, Entity template) in trial.EntityTemplates)
+        {
+            trial.Actors[ownerTag].Entities[entityType] = template;
+        }
+        // copied again because only the constructor gives values their paths, and checks them against the institution templates
+        trial = trial.Copy();
+
+        string trialPath = $"{GameState.ActorsPathRoot}.{ownerTag}.{Actor.EntitiesStep}.";
+        List<string> problems = [];
+        foreach (Value value in trial.GetValues())
+        {
+            bool isOnTemplate = value.Path.StartsWith(trialPath);
+            if (isOnTemplate) problems.AddRange(FormulaTypeChecker.CheckFormula(value, trial));
+        }
+
+        bool hasProblems = problems.Count > 0;
+        if (hasProblems) throw new InvalidDataException($"{gameStatePath} has entity templates that fail their type check, each tried as an entity of {ownerTag}:\n{string.Join("\n", problems)}");
     }
 
     // throws naming the first province without an outline, or the first outline without a province

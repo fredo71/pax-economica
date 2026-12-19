@@ -1,5 +1,5 @@
 // the raw data of a clicked province, printed as text: a tool for building the real panel, not something players see
-import { Game, Province, SerializedProvince, serializeProvince } from "./game.js";
+import { Game, Province } from "./game.js";
 import { findElement } from "./page.js";
 
 const debugTextElementId = "province-text";   // the <pre> in index.html
@@ -42,11 +42,10 @@ function drawDebugText(): void {
     textBox.textContent = "";
     return;
   }
-  const printable: SerializedProvince = serializeProvince(province);
-  textBox.textContent = JSON.stringify(printable, null, jsonIndentSpaces);
+  textBox.textContent = JSON.stringify(province, null, jsonIndentSpaces);
 }
 
 function findSelectedProvince(): Province | null {
   if (selectedProvinceId === null) return null;
-  return shownGame?.provinces.get(selectedProvinceId) ?? null;
+  return shownGame?.provinces.find(province => province.id === selectedProvinceId) ?? null;
 }

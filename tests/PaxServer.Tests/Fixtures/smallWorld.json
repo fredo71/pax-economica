@@ -87,6 +87,37 @@
       }
     }
   },
+  "Entity": {
+    "entity_army": {
+      "Name": "Army",
+      "Type": "entity_army",
+      "Location": {
+        "DisplayName": "Location",
+        "Type": "ref(province)",
+        "Formula": "prev.base",
+        "calculated_value": "nowhere"
+      },
+      "Institution": {
+        "institution_army": {
+          "DisplayName": "Army",
+          "Values": {
+            "strength": {
+              "DisplayName": "Strength",
+              "Type": "int",
+              "Formula": "prev.base",
+              "calculated_value": 10000
+            },
+            "destination": {
+              "DisplayName": "Destination",
+              "Type": "ref(province)",
+              "Formula": "prev.base",
+              "calculated_value": "nowhere"
+            }
+          }
+        }
+      }
+    }
+  },
   "Actor": {
     "bel": {
       "Name": "Belgium",
@@ -174,7 +205,12 @@
   "Provinces": {
     "be_vwv": {
       "Name": "Flemish",
-      "owner": "bel",
+      "Owner": {
+        "DisplayName": "Owner",
+        "Type": "ref(actor)",
+        "Formula": "prev.base",
+        "calculated_value": "bel"
+      },
       "Institution": {
         "institution_economy_province": {
           "DisplayName": "Economy",
@@ -212,7 +248,12 @@
     },
     "be_wlx": {
       "Name": "Walloon",
-      "owner": "bel",
+      "Owner": {
+        "DisplayName": "Owner",
+        "Type": "ref(actor)",
+        "Formula": "prev.base",
+        "calculated_value": "bel"
+      },
       "Institution": {
         "institution_economy_province": {
           "DisplayName": "Economy",
@@ -249,7 +290,12 @@
     },
     "fr_62": {
       "Name": "Pas-de-Calais",
-      "owner": "fra",
+      "Owner": {
+        "DisplayName": "Owner",
+        "Type": "ref(actor)",
+        "Formula": "prev.base",
+        "calculated_value": "fra"
+      },
       "Institution": {
         "institution_economy_province": {
           "DisplayName": "Economy",
@@ -286,7 +332,12 @@
     },
     "nl_nb": {
       "Name": "Noord-Brabant",
-      "owner": "nld",
+      "Owner": {
+        "DisplayName": "Owner",
+        "Type": "ref(actor)",
+        "Formula": "prev.base",
+        "calculated_value": "nld"
+      },
       "Institution": {
         "institution_economy_province": {
           "DisplayName": "Economy",
