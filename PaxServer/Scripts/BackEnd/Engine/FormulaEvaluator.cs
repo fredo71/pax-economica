@@ -10,10 +10,17 @@ public static class FormulaEvaluator
     // value is the one being calculated: its path is where names start from
     public static Result Evaluate(GameState previousGameState, Value value)
     {
-        List<string> readingProblems = [];
-        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula, readingProblems);
-        if (tree == null) throw new InvalidOperationException($"{value.Path}: \"{value.Formula}\" {string.Join("; ", readingProblems)}, yet it passed the type check");
         EvaluationScope scope = new(previousGameState, value, new Dictionary<string, Result>());
+        return Evaluate(scope);
+    }
+
+    // the same for a formula with names of its own, such as an action's parameters: they are the scope's locals
+    public static Result Evaluate(EvaluationScope scope)
+    {
+        Value value = scope.Value;
+        List<string> readingProblems = [];
+        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula!, readingProblems);
+        if (tree == null) throw new InvalidOperationException($"{value.Path}: \"{value.Formula}\" {string.Join("; ", readingProblems)}, yet it passed the type check");
         return EvaluateNode(tree, scope);
     }
 

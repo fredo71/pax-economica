@@ -10,7 +10,7 @@
 
 | World | What it is |
 |---|---|
-| `Fixtures/smallWorld.json` and `.geojson` | four provinces (Flemish `be_vwv` 100, Walloon `be_wlx` 50, Pas-de-Calais `fr_62` 80, Noord-Brabant `nl_nb` 120, with their borders), Belgium, France and the Netherlands, one Belgian army in Flemish, and `next_step`. Small enough to work every answer out by hand |
+| `Fixtures/smallWorld.json` and `.geojson` | four provinces (Flemish `be_vwv` 100, Walloon `be_wlx` 50, Pas-de-Calais `fr_62` 80, Noord-Brabant `nl_nb` 120, with their borders), Belgium, France and the Netherlands, one Belgian army in Flemish, `next_step`, and the action "move", with Belgium played. Small enough to work every answer out by hand |
 | the small world plus `Fixtures/Functions/<name>.json` | the functions of that file added to it: `working.json` (functions with answers), `refused.json` (one function per refusal) |
 | `europe.json` | the real game, copied from `PaxServer/wwwroot/` at each build |
 
@@ -20,6 +20,7 @@
 | `EntityTests` | an army goes when its `Destroyed_when` holds, what pointed at it reads `nothing`, and bad conditions are refused; entity templates stay out of the game, and an entity or a template that does not fit is refused |
 | `CreationTests` | a `Creates` rule gives as many entities as its count, with their template's figures, at its location, numbered without reusing a dead one's number; a negative count and the maximum log; bad rules are refused |
 | `FormulaTests` | two tables. A formula as a value of a given type on the small world, with its answer (110 rows: arithmetic, int rules, bools, number functions, lists, comprehensions, reducers, `key=lambda`, `@Kind`, actors, entities, chance, `str`, `hasattr`, `flatten`, calling `next_step`), and formulas that must be refused, with the heart of the message (43 rows) |
+| `ActionTests` | what an army can do and the choices it is given; "move" changes the destination and nothing else, and a turn keeps it; a parameter of every type; each bad order refused and logged with the game unchanged; each mistake in an action, a `Kind` or the `Player` refusing the document; the French army of `europe.json` standing still, going where it is sent, and stopping |
 | `NoticeTests` | a formula that answers instead of failing writes its notice to `notices.log`, and one with nothing to say writes nothing |
 | `FunctionTests` | the functions of `working.json` called from a formula (31 rows: loops, padding a list, copies, chance, the budget), and the 30 problems `refused.json` must give |
 | `GameViewTests` | what the page receives: every field of an entity and of a province, with the values it should hold; no location for an entity standing nowhere, and "Nobody" for an unowned province |

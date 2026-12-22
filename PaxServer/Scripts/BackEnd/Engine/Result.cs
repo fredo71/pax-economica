@@ -1,4 +1,7 @@
+using System.Text.Json.Serialization;
+
 // what evaluating a formula, or one part of it, gives
+[JsonConverter(typeof(ResultJsonConverter))]
 public abstract record Result;
 
 public record NumberResult(double Figure) : Result;

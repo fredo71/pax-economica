@@ -21,6 +21,9 @@ public class GameState
     // the scenario's functions (engineSpec.md §2, Functions), each its Python source as a list of lines, keyed by name.
     // read and checked by FunctionReader and FunctionChecker when a game is created, and read again for every call
     public Dictionary<string, List<string>> Functions { get; }
+    // what the player can do, keyed by id ("move"). ActionChecker checks them when a game is created
+    public Dictionary<string, ScenarioAction> Actions { get; }
+    public string Player { get; }                                           // the tag of the nation being played
     [JsonPropertyName("Actor")]
     public Dictionary<string, Actor> Actors { get; }                        // keyed by actor tag
     public Dictionary<string, Province> Provinces { get; }                  // keyed by province id
@@ -30,19 +33,23 @@ public class GameState
     public List<string> DestroyedEntities { get; }
 
     [JsonConstructor]
-    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world, int seed = 0, Dictionary<string, List<string>>? functions = null, List<string>? destroyedEntities = null, Dictionary<string, Entity>? entityTemplates = null)
+    public GameState(int turn, Dictionary<string, Institution>? templates, Dictionary<string, Actor> actors, Dictionary<string, Province> provinces, World world, int seed = 0, Dictionary<string, List<string>>? functions = null, List<string>? destroyedEntities = null, Dictionary<string, Entity>? entityTemplates = null, Dictionary<string, ScenarioAction>? actions = null, string? player = null)
     {
         Require(IsNotNegative(turn), $"turn cannot be negative, not {turn}");
         Turn = turn;
         Seed = seed;
         Templates = templates ?? [];
         Functions = functions ?? [];
+        Actions = actions ?? [];
         Actors = actors;
         Provinces = provinces;
         World = world;
         DestroyedEntities = destroyedEntities ?? [];
         EntityTemplates = entityTemplates ?? [];
         CheckActorTags();
+        Require(player != null, "the document does not say which nation is the Player");
+        Require(Actors.ContainsKey(player), $"the Player is {player}, which is not an actor");
+        Player = player;
         Require(!Provinces.ContainsKey(NowhereId), $"no province may be called {NowhereId}: that id stands for no province at all");
         CheckEntitiesFollowTemplates();
         CheckCreationRules();
@@ -163,6 +170,29 @@ public class GameState
         bool isNowhere = provinceId == NowhereId;
         if (isNowhere) return new ActorResult(NobodyTag);
         return Provinces[provinceId].Owner.CalculatedValue;
+    }
+
+    // what the holder at that path carries: the world, an actor, a province or an entity. null when there is none
+    public Dictionary<string, Institution>? FindInstitutions(string holderPath)
+    {
+        if (holderPath == WorldPathRoot) return World.Institutions;
+        string? actorTag = FindActorTag(holderPath);
+        if (actorTag != null) return Actors[actorTag].Institutions;
+        string? provinceId = FindProvinceId(holderPath);
+        if (provinceId != null) return Provinces.GetValueOrDefault(provinceId)?.Institutions;
+        string? entityId = FindEntityId(holderPath);
+        if (entityId != null) return FindEntity(entityId)?.Institutions;
+        return null;
+    }
+
+    // every province, actor and entity it names exists. nowhere, nobody and nothing are none
+    public bool HasEveryReference(Result result)
+    {
+        if (result is ProvinceResult province) return Provinces.ContainsKey(province.ProvinceId);
+        if (result is ActorResult actor) return Actors.ContainsKey(actor.ActorTag);
+        if (result is EntityResult entity) return FindEntity(entity.EntityId) != null;
+        if (result is ListResult list) return list.Items.All(HasEveryReference);
+        return true;
     }
 
     // steps are an institution, or an institution and a value. only what the holder itself carries counts, never its
@@ -325,7 +355,8 @@ public class GameState
     }
 
     // engineSpec.md §7.3: every institution has a template, and every value it carries is declared there with the
-    // same Type. an instance need not carry them all. after AssignPaths, so a problem can name the value
+    // same Type, changeable in both or in neither. only the template lists actions, and an instance need not carry every
+    // value. after AssignPaths, so a problem can name the value
     void CheckInstitutionsFollowTemplates()
     {
         foreach ((string actorTag, Actor actor) in Actors)
@@ -351,11 +382,13 @@ public class GameState
         {
             Institution? template = Templates.GetValueOrDefault(institutionName);
             Require(template != null, $"{holderPath}.{institutionName} has no template in the document's top-level Institution block");
+            Require(institution.ActionIds.Count == 0, $"{holderPath}.{institutionName} lists actions, which only its template does");
             foreach ((string valueName, Value value) in institution.Values)
             {
                 Value? declared = template.Values.GetValueOrDefault(valueName);
                 Require(declared != null, $"{value.Path} is not declared by the template {institutionName}");
                 Require(value.Type == declared.Type, $"{value.Path} is of type \"{value.Type}\", but the template {institutionName} declares \"{declared.Type}\"");
+                Require(value.IsChangeable == declared.IsChangeable, $"{value.Path} is of kind \"{value.Kind}\", but the template {institutionName} declares \"{declared.Kind}\"");
             }
         }
     }
@@ -737,13 +770,16 @@ public class Institution
 {
     public string DisplayName { get; }                                      // "Economy"
     public Dictionary<string, Value> Values { get; }                        // keyed by value name ("gdp")
+    [JsonPropertyName("Actions")]
+    public List<string> ActionIds { get; }                                  // the actions done on it, keys into GameState.Actions. only a template lists them
 
     [JsonConstructor]
-    public Institution(string displayName, Dictionary<string, Value> values)
+    public Institution(string displayName, Dictionary<string, Value> values, List<string>? actionIds = null)
     {
         Require(IsNonEmpty(displayName), "an institution has no display name");
         DisplayName = displayName;
         Values = values;
+        ActionIds = actionIds ?? [];
     }
 
     // the one remaining step is a value name ("gdp"). null when it is missing or more steps follow
@@ -758,7 +794,8 @@ public class Value
 {
     public string DisplayName { get; }                                      // "GDP"
     public string Type { get; }                                             // "float"
-    public string Formula { get; }                                          // evaluated every tick: "0.5", "prev.base + growth*prev.base"
+    public string Kind { get; }                                             // "formula" when the document does not say, "value" or "changeable"
+    public string? Formula { get; }                                         // evaluated every tick: "0.5", "prev.base + growth*prev.base". null when changeable
     [JsonPropertyName("calculated_value")]
     [JsonConverter(typeof(ResultJsonConverter))]
     public Result CalculatedValue                                           // of its Type once built: StoredResults converts what was read
@@ -775,15 +812,25 @@ public class Value
     public string Description { get; }
     [JsonIgnore]
     public string Path { get; internal set; } = "";                         // "provinces.ad_06.institution_economy_province.gdp", set by GameState
+    [JsonIgnore]
+    public bool IsChangeable => Kind == ChangeableKind;                     // it keeps its figure until an action changes it
+
+    public const string FormulaKind = "formula";
+    public const string ValueKind = "value";                                // calculated every tick, exactly as a formula is
+    public const string ChangeableKind = "changeable";
 
     [JsonConstructor]
-    public Value(string displayName, string type, string formula, Result calculatedValue, string unit = "", string description = "")
+    public Value(string displayName, string type, string? formula, Result calculatedValue, string unit = "", string description = "", string kind = FormulaKind)
     {
         Require(IsNonEmpty(displayName), "a value has no display name");
         Require(IsNonEmpty(type), $"value {displayName} has no type");
-        Require(IsNonEmpty(formula), $"value {displayName} has no formula");
+        Require(kind is FormulaKind or ValueKind or ChangeableKind, $"value {displayName} is of kind \"{kind}\", which is not {FormulaKind}, {ValueKind} or {ChangeableKind}");
+        bool isCalculated = kind != ChangeableKind;
+        if (isCalculated) Require(!string.IsNullOrWhiteSpace(formula), $"value {displayName} has no formula");
+        else Require(formula == null, $"value {displayName} is {ChangeableKind}, so it cannot have a formula");
         DisplayName = displayName;
         Type = type;
+        Kind = kind;
         Formula = formula;
         CalculatedValue = StoredResults.ConvertToDeclaredType(calculatedValue, type, displayName);
         Unit = unit;

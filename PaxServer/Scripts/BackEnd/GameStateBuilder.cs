@@ -11,8 +11,8 @@ public static class GameStateBuilder
         return Build(SampleGameStatePath, MapFilePath);
     }
 
-    // throws if a file is missing or not valid JSON, the provinces do not match the map, or a function or a formula
-    // fails its check: there is nothing to play without it. the tests load their own documents through it
+    // throws if a file is missing or not valid JSON, the provinces do not match the map, or a function, a formula
+    // or an action fails its check: there is nothing to play without it. the tests load their own documents through it
     public static GameState Build(string gameStatePath, string mapPath)
     {
         string gameStateJson = File.ReadAllText(gameStatePath);
@@ -22,6 +22,7 @@ public static class GameStateBuilder
         ConfirmFunctions(gameState, gameStatePath);
         ConfirmFormulaTypes(gameState, gameStatePath);
         ConfirmEntityTemplates(gameState, gameStatePath);
+        ConfirmActions(gameState, gameStatePath);
         return gameState;
     }
 
@@ -72,6 +73,14 @@ public static class GameStateBuilder
 
         bool hasProblems = problems.Count > 0;
         if (hasProblems) throw new InvalidDataException($"{gameStatePath} has entity templates that fail their type check, each tried as an entity of {ownerTag}:\n{string.Join("\n", problems)}");
+    }
+
+    // throws listing every problem of every action
+    static void ConfirmActions(GameState gameState, string gameStatePath)
+    {
+        List<string> problems = ActionChecker.CheckActions(gameState);
+        bool hasProblems = problems.Count > 0;
+        if (hasProblems) throw new InvalidDataException($"{gameStatePath} has actions that fail their check:\n{string.Join("\n", problems)}");
     }
 
     // throws naming the first province without an outline, or the first outline without a province
