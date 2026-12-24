@@ -1,7 +1,8 @@
 import { Action, ActionOrder, Parameter } from "./action.js";
+import { describeError, reportProblem } from "./errorBox.js";
 import { fetchActions, runAction } from "./gameApi.js";
 import { showCurrentGame } from "./main.js";
-import { cloneTemplate, describeError, findElement, findIn, reportProblem } from "./page.js";
+import { cloneTemplate, findElement, findIn } from "./pageElements.js";
 
 const actionListTitle = "Actions";
 const doneMessage = "Done";

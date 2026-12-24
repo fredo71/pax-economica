@@ -1,6 +1,6 @@
 // the raw data of a clicked province, printed as text: a tool for building the real panel, not something players see
 import { Game, Province } from "./game.js";
-import { findElement } from "./page.js";
+import { findElement } from "./pageElements.js";
 
 const debugTextElementId = "province-text";   // the <pre> in index.html
 const jsonIndentSpaces = 2;

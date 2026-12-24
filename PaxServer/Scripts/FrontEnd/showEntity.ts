@@ -1,6 +1,6 @@
 import { ActionPanel } from "./actionPanel.js";
 import { Entity, Game, Owner, Province } from "./game.js";
-import { findElement } from "./page.js";
+import { findElement } from "./pageElements.js";
 import * as sidePanel from "./sidePanel.js";
 
 const panelElementId = "entity-panel";   // the <aside> in index.html

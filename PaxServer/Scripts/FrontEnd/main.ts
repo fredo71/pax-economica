@@ -1,8 +1,9 @@
 import * as debugPanel from "./debugPanel.js";
+import { clearProblems, describeError, reportProblem } from "./errorBox.js";
 import { Game } from "./game.js";
 import { fetchCurrentGame, runTick } from "./gameApi.js";
 import { createMap, updateMap } from "./map.js";
-import { clearProblems, describeError, findElement, reportProblem } from "./page.js";
+import { findElement } from "./pageElements.js";
 import * as sidePanel from "./sidePanel.js";
 
 const tickButtonElementId = "tick-button";   // the <button> in index.html, switched off until the first game is shown

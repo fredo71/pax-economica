@@ -1,7 +1,8 @@
 import * as debugPanel from "./debugPanel.js";
 import { EntityDot, entityClassName } from "./entityDot.js";
+import { reportProblem } from "./errorBox.js";
 import { Entity, Game, Province } from "./game.js";
-import { findElement, reportProblem } from "./page.js";
+import { findElement } from "./pageElements.js";
 import { Outline, ProvinceShape, provinceClassName } from "./provinceShape.js";
 import * as sidePanel from "./sidePanel.js";
 
