@@ -11,7 +11,7 @@ public class GameViewTests
     public void AnEntityIsSentWithTheFieldsThePageReads()
     {
         JsonNode view = SendToPage(TestWorlds.LoadSmallWorld());
-        const string expected = """[{ "id": "bel.army_1", "name": "Belgian Army", "owner": { "name": "Belgium", "colour": "#cf8a26" }, "location": "be_vwv" }]""";
+        const string expected = """[{ "id": "bel.army_1", "path": "actors.bel.entities.army_1", "name": "Belgian Army", "owner": { "name": "Belgium", "colour": "#cf8a26" }, "location": "be_vwv" }]""";
         AssertSameJson(expected, view["entities"]!);
     }
 
@@ -22,6 +22,7 @@ public class GameViewTests
         const string expected = """
             {
               "id": "be_vwv",
+              "path": "provinces.be_vwv",
               "name": "Flemish",
               "owner": { "name": "Belgium", "colour": "#cf8a26" },
               "institutions": [

@@ -8,6 +8,7 @@ export interface Game {
 
 export interface Province {
   readonly id: string;               // "fr_18", the same id as in provinces.geojson
+  readonly path: string;             // "provinces.fr_18", to ask the server for its actions
   readonly name: string;             // "Cher"
   readonly owner: Owner;
   readonly institutions: readonly Institution[];
@@ -15,6 +16,7 @@ export interface Province {
 
 export interface Entity {
   readonly id: string;               // "bel.army_1"
+  readonly path: string;             // "actors.bel.entities.army_1", to ask the server for its actions
   readonly name: string;             // "Belgian Army"
   readonly owner: Owner;
   readonly location: string | null;  // a province's id, or null when it stands nowhere

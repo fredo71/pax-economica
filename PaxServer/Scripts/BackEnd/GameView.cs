@@ -1,13 +1,14 @@
 using System.Text.Json.Serialization;
 
-// what the page shows of a game, as flat lists: no formulas, no paths, nothing left to look up.
+// what the page shows of a game, as flat lists: no formulas, nothing left to look up. a Path is what the page sends back
+// to ask for the actions of a province or an entity.
 // game.ts declares the same fields by hand, so renaming one here means renaming it there
 public record GameView(List<ProvinceView> Provinces, List<EntityView> Entities);
 
-public record ProvinceView(string Id, string Name, OwnerView Owner, List<InstitutionView> Institutions);
+public record ProvinceView(string Id, string Path, string Name, OwnerView Owner, List<InstitutionView> Institutions);
 
 // Id is unique in the whole game ("bel.army_1"). Location is a province's id, or null when it stands nowhere
-public record EntityView(string Id, string Name, OwnerView Owner, string? Location);
+public record EntityView(string Id, string Path, string Name, OwnerView Owner, string? Location);
 
 public record OwnerView(string Name, string Colour);
 
@@ -34,7 +35,8 @@ public static class GameViewBuilder
             string ownerTag = ((ActorResult)province.Owner.CalculatedValue).ActorTag;
             OwnerView owner = BuildOwner(state, ownerTag);
             List<InstitutionView> institutions = BuildInstitutions(province.Institutions);
-            provinces.Add(new ProvinceView(id, province.Name, owner, institutions));
+            string path = $"{GameState.ProvincesPathRoot}.{id}";
+            provinces.Add(new ProvinceView(id, path, province.Name, owner, institutions));
         }
         return provinces;
     }
@@ -48,9 +50,10 @@ public static class GameViewBuilder
             foreach ((string idWithinOwner, Entity entity) in actor.Entities)
             {
                 string id = $"{ownerTag}.{idWithinOwner}";
+                string path = $"{GameState.ActorsPathRoot}.{ownerTag}.{Actor.EntitiesStep}.{idWithinOwner}";
                 string provinceId = ((ProvinceResult)entity.Location.CalculatedValue).ProvinceId;
                 string? location = provinceId == GameState.NowhereId ? null : provinceId;
-                entities.Add(new EntityView(id, entity.Name, owner, location));
+                entities.Add(new EntityView(id, path, entity.Name, owner, location));
             }
         }
         return entities;

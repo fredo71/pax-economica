@@ -22,6 +22,7 @@
         <div class="value-name">Location</div>
         <button id="entity-location" class="panel-button"></button>
       </div>
+      <div id="entity-actions"></div>
     </aside>
     <aside id="province-panel" class="panel" hidden>
       <h2 id="province-name" class="panel-title"></h2>
@@ -31,6 +32,7 @@
       </div>
       <div id="province-entities"></div>
       <div id="institution-panel"></div>
+      <div id="province-actions"></div>
     </aside>              <!-- last: painted on top -->
     <button id="tick-button" class="tick-button" disabled>Next turn</button>
     <pre id="province-text" class="text-box"></pre>
@@ -48,6 +50,19 @@
     <span class="owner-swatch"></span>
     <span class="entity-row-name"></span>
   </button>
+</template>
+<template id="action-template">
+  <div class="action-description"></div>
+  <div class="action-parameters"></div>
+  <button class="action-done panel-button">Done</button>
+  <div class="action-outcome"></div>
+</template>
+<template id="parameter-template">
+  <label class="value-row">
+    <span class="value-name"></span>
+    <input class="parameter-text" type="text" autocomplete="off">
+  </label>
+  <div class="parameter-choices"></div>
 </template>
 <template id="value-row-template">
   <div class="value-row">

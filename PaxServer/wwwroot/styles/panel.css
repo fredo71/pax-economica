@@ -100,3 +100,16 @@
 .value-name {
     font-weight: 600;
 }
+
+.action-description { margin: 6px 0; }
+
+.parameter-choices {
+    margin-bottom: 8px;
+    font-size: 0.8em;
+    color: #777;
+}
+
+.action-outcome {
+    margin-top: 6px;
+    white-space: pre-line;   /* a refusal can have several reasons, one per line */
+}
