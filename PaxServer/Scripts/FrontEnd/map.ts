@@ -2,6 +2,7 @@ import * as debugPanel from "./debugPanel.js";
 import { EntityDot, entityClassName } from "./entityDot.js";
 import { reportProblem } from "./errorBox.js";
 import { Entity, Game, Province } from "./game.js";
+import { startEdgeMovement } from "./mapEdges.js";
 import { findElement } from "./pageElements.js";
 import { Outline, ProvinceShape, provinceClassName } from "./provinceShape.js";
 import * as sidePanel from "./sidePanel.js";
@@ -32,6 +33,7 @@ export async function createMap(): Promise<void> {
     provinceShapes.set(outline.properties.id, new ProvinceShape(map, outline));
   }
   requestAnimationFrame(moveDots);
+  startEdgeMovement(map);
 }
 
 // the map hears every click, province and entity clicks included; those have their own listeners
