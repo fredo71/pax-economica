@@ -280,25 +280,33 @@ public class ActionTests
         Assert.NotNull(strength.Formula);
     }
 
-    // the French army of the real game: still until ordered, then one province further, then still again
-    [Fact]
-    public void TheFrenchArmyGoesWhereItIsSentAndStops()
+    // the French armies of the real game, the first one and one raised on the first turn: still until ordered, then on
+    // their way to a province that is not a neighbour, then still again
+    [Theory]
+    [InlineData("army_1")]
+    [InlineData("army_2")]
+    public void AFrenchArmyGoesWhereItIsSentAndStops(string armyName)
     {
-        const string FrenchArmy = "actors.fra.entities.army_1";
-        const int EnoughTurns = 10;
+        const string Start = "fr_45";
+        const string FarGoal = "fr_62";
+        const int EnoughTurns = 20;
+        string army = $"actors.fra.entities.{armyName}";
         GameState europe = TestWorlds.LoadEurope();
         europe = TickRunner.RunTick(europe);
         europe = TickRunner.RunTick(europe);
-        Assert.Equal(new ProvinceResult("fr_45"), europe.FindEntityLocation("fra.army_1"));
-        Assert.Equal(new NumberResult(0), europe.FindValue($"{FrenchArmy}.institution_army.progress")!.CalculatedValue);
+        europe = TickRunner.RunTick(europe);
+        Assert.Equal(new ProvinceResult(Start), europe.FindEntityLocation($"fra.{armyName}"));
+        Assert.Equal(new NumberResult(0), europe.FindValue($"{army}.institution_army.progress")!.CalculatedValue);
+        string neighbours = FormulaProbe.RequireAnswer(europe, "list[ref(province)]", $"provinces.{Start}.institution_geography.neighbors");
+        Assert.DoesNotContain(FarGoal, neighbours);
 
-        ActionView move = Assert.Single(ActionLister.ListActions(europe, FrenchArmy)!);
-        Result goal = move.Parameters[0].Choices![0];
-        string order = $$"""{ "Action": "move", "Target": "{{move.Target}}", "Arguments": { "goal": "{{FormulaProbe.DescribeResult(goal)}}" } }""";
+        ActionView move = Assert.Single(ActionLister.ListActions(europe, army)!);
+        Assert.Equal(europe.Provinces.Count, move.Parameters[0].Choices!.Count);
+        string order = $$"""{ "Action": "move", "Target": "{{move.Target}}", "Arguments": { "goal": "{{FarGoal}}" } }""";
         europe = RequireDone(europe, order);
         for (int turn = 0; turn < EnoughTurns; turn++) europe = TickRunner.RunTick(europe);
-        Assert.Equal(goal, europe.FindEntityLocation("fra.army_1"));
-        Assert.Equal(new NumberResult(0), europe.FindValue($"{FrenchArmy}.institution_army.progress")!.CalculatedValue);
+        Assert.Equal(new ProvinceResult(FarGoal), europe.FindEntityLocation($"fra.{armyName}"));
+        Assert.Equal(new NumberResult(0), europe.FindValue($"{army}.institution_army.progress")!.CalculatedValue);
     }
 
     static GameState LoadWithMove(Action<JsonNode> change)

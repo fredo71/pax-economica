@@ -5,13 +5,13 @@
     "Actions": {
         "move": {
             "DisplayName": "Move",
-            "Description": "Send this army to a neighbouring province.",
+            "Description": "Send this army to any province. It takes the shortest route.",
             "Condition": "@Entity.owner == player",
             "Parameters": [
                 {
                     "Name": "goal",
                     "Type": "ref(province)",
-                    "Condition": "goal in @Entity.location.institution_geography.neighbors"
+                    "Condition": "True"
                 }
             ],
             "Effects": [
@@ -158,7 +158,7 @@
                 "progress": {
                     "DisplayName": "Progress",
                     "Type": "float",
-                    "Formula": "0 if destination == @Entity.location else prev.base - 1 if prev.base >= 1 else prev.base + speed / next_step(@Entity.location, destination).institution_geography.crossing_cost",
+                    "Formula": "0 if destination == provinces.nowhere or destination == @Entity.location else prev.base - 1 if prev.base >= 1 else prev.base + speed / next_step(@Entity.location, destination).institution_geography.crossing_cost",
                     "calculated_value": 0,
                     "Unit": "",
                     "Description": "how far it has got into the next province on its route; at 1 it steps in, and it is 0 while the army stands still."
@@ -174,9 +174,9 @@
             "Location": {
                 "DisplayName": "Location",
                 "Type": "ref(province)",
-                "Formula": "choice(prev.base.institution_geography.neighbors) if len(prev.base.institution_geography.neighbors) > 0 else prev.base",
+                "Formula": "next_step(prev.base, @Entity.institution_army.destination) if @Entity.institution_army.progress >= 1 else prev.base",
                 "calculated_value": "nowhere",
-                "Description": "walks each turn to one of its province's neighbours, picked at random, and stays put where there is none."
+                "Description": "steps along the shortest route to its destination whenever its progress reaches 1."
             },
             "Institution": {
                 "institution_army": {
@@ -197,6 +197,30 @@
                             "calculated_value": 0,
                             "Unit": " M$",
                             "Description": "the gdp of the province it stands on, read from the turn before."
+                        },
+                        "speed": {
+                            "DisplayName": "Speed",
+                            "Type": "float",
+                            "Formula": "prev.base",
+                            "calculated_value": 1,
+                            "Unit": " / turn",
+                            "Description": "how much progress it makes each turn towards entering the next province."
+                        },
+                        "destination": {
+                            "DisplayName": "Destination",
+                            "Type": "ref(province)",
+                            "Kind": "changeable",
+                            "calculated_value": "nowhere",
+                            "Unit": "",
+                            "Description": "where it is walking to, chosen by the player; it stands still once there."
+                        },
+                        "progress": {
+                            "DisplayName": "Progress",
+                            "Type": "float",
+                            "Formula": "0 if destination == provinces.nowhere or destination == @Entity.location else prev.base - 1 if prev.base >= 1 else prev.base + speed / next_step(@Entity.location, destination).institution_geography.crossing_cost",
+                            "calculated_value": 0,
+                            "Unit": "",
+                            "Description": "how far it has got into the next province on its route; at 1 it steps in, and it is 0 while the army stands still."
                         }
                     }
                 }
@@ -663,7 +687,7 @@
                                 "progress": {
                                     "DisplayName": "Progress",
                                     "Type": "float",
-                                    "Formula": "0 if destination == @Entity.location else prev.base - 1 if prev.base >= 1 else prev.base + speed / next_step(@Entity.location, destination).institution_geography.crossing_cost",
+                                    "Formula": "0 if destination == provinces.nowhere or destination == @Entity.location else prev.base - 1 if prev.base >= 1 else prev.base + speed / next_step(@Entity.location, destination).institution_geography.crossing_cost",
                                     "calculated_value": 0,
                                     "Unit": "",
                                     "Description": "how far it has got into the next province on its route; at 1 it steps in, and it is 0 while the army stands still."
