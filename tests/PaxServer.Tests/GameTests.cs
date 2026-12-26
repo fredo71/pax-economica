@@ -149,8 +149,8 @@ public class GameTests
         Assert.Equal(["bel.army_1", "bel.army_2", "bel.army_3", "fra.army_1", "fra.army_2", "fra.army_3"], state.ListEntityIds());
     }
 
-    // a province changes hands exactly when foreign armies stand there without one of the owner's. most armies wander
-    // over the borders, so the run must see at least one conquest
+    // a province changes hands exactly when foreign armies stand there without one of the owner's. the first Belgian
+    // army wanders over the borders, so the run must see at least one conquest
     [Fact]
     public void ProvincesChangeHandsOnlyUnderAForeignArmy()
     {

@@ -372,6 +372,8 @@ formula    a calculation over named values and formulas, recomputed
            computes, modify one of the things it reads instead.
 ```
 
+As built, the stored kind is written `changeable`, has no formula at all, and only an action changes it; `Kind` left out means `formula`.
+
 A `formula` may reference its own last figure as `prev.base` or `prev.effective` (§4) — there is no bare `prev`. A `formula` referencing its own name any other way is a load error.
 
 ### Type
@@ -1157,6 +1159,8 @@ ENGINE — as built
 ## 11. Agency
 
 ### 11.1 Actions
+
+As built, an action has another shape, described in docs/paxServer.md (Actions): it is done on one institution, whose template lists it, and its effects change that institution's `changeable` values. `available`, `approval`, `write` and `arg` do not exist yet.
 
 The vocabulary for a choice with real structure — a requirement, a cost, an effect that creates something or reaches toward another actor's consent. Not the only way a value changes: a field the owner is directly permitted to write (§8) needs none of this and shouldn't be wrapped in an action just to have one. A raw settable number is a UI over `writable_by`; an action is for everything a bare write can't express.
 

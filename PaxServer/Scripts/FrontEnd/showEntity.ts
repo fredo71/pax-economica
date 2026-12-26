@@ -1,9 +1,12 @@
+import { ActionPanel } from "./actionPanel.js";
 import { Entity, Game, Owner, Province } from "./game.js";
-import { findElement } from "./page.js";
+import { findElement } from "./pageElements.js";
 import * as sidePanel from "./sidePanel.js";
 
 const panelElementId = "entity-panel";   // the <aside> in index.html
 const nowhereLabel = "Nowhere";          // shown as the location of an entity that stands on no province
+
+const actionPanel = new ActionPanel("entity-actions");
 
 let shownGame: Game | null = null;
 // an id, not an Entity: each turn brings a new game, and the id finds the selected entity's new figures in it
@@ -19,6 +22,7 @@ export function showGame(game: Game): void {
     sidePanel.hideEntity();
   }
   drawPanel();
+  showActions();
 }
 
 export function selectEntity(entityId: string): void {
@@ -26,6 +30,12 @@ export function selectEntity(entityId: string): void {
   if (isSameEntity) return;
   selectedEntityId = entityId;
   drawPanel();
+  showActions();
+}
+
+function showActions(): void {
+  const entity: Entity | null = findSelectedEntity();
+  if (entity !== null) actionPanel.showHolder(entity.path);
 }
 
 function drawPanel(): void {

@@ -21,12 +21,22 @@ public class GameManager
         return game;
     }
 
-    // reading needs no lock: a tick builds a whole new state and swaps it in with one assignment
+    // reading needs no lock: a tick or an action builds a whole new state and swaps it in with one assignment
     public void RunTick(Game game)
     {
-        lock (game.TickLock)
+        lock (game.ChangeLock)
         {
             game.State = TickRunner.RunTick(game.State);
+        }
+    }
+
+    // a refused order leaves the game as it was, and its reasons in problems
+    public void RunAction(Game game, ActionOrder order, List<string> problems)
+    {
+        lock (game.ChangeLock)
+        {
+            GameState? changedState = ActionRunner.RunAction(game.State, order, problems);
+            if (changedState != null) game.State = changedState;
         }
     }
 }
@@ -34,5 +44,5 @@ public class GameManager
 public class Game
 {
     public required GameState State;
-    public readonly Lock TickLock = new();        // one tick at a time: two at once would both start from the same state, and one would be lost
+    public readonly Lock ChangeLock = new();      // one tick or action at a time: two at once would both start from the same state, and one would be lost
 }

@@ -18,12 +18,14 @@ public static class StoredResults
         if (declared is FloatType)
         {
             Require(stored is NumberResult, $"calculated value of {displayName} holds {stored}, which is not a number");
+            RequireFinite(stored, displayName);
             return stored;
         }
         if (declared is IntegerType)
         {
             bool isWhole = stored is NumberResult number && Math.Floor(number.Figure) == number.Figure;
             Require(isWhole, $"calculated value of {displayName} holds {stored}, which is not a whole number");
+            RequireFinite(stored, displayName);
             return stored;
         }
         if (declared is BooleanType)
@@ -41,6 +43,13 @@ public static class StoredResults
         if (declared is EntityType) return ConvertToEntity(stored, displayName);
         if (declared is ListType list) return ConvertToList(stored, list.Element, displayName);
         throw new InvalidOperationException($"{declared} is a declared type with no stored form yet");
+    }
+
+    // 1e999 in the document reads as infinity, which could not be written back
+    static void RequireFinite(Result stored, string displayName)
+    {
+        double figure = ((NumberResult)stored).Figure;
+        Require(IsFiniteFigure(figure), $"calculated value of {displayName} must be a finite number");
     }
 
     // a ProvinceResult arrives here when a value is built in code rather than read

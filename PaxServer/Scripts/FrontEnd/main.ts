@@ -1,12 +1,14 @@
 import * as debugPanel from "./debugPanel.js";
+import { clearProblems, describeError, reportProblem } from "./errorBox.js";
 import { Game } from "./game.js";
-import { createGame, fetchGame, runTick } from "./gameApi.js";
+import { fetchCurrentGame, runTick } from "./gameApi.js";
 import { createMap, updateMap } from "./map.js";
-import { clearProblems, findElement, reportProblem } from "./page.js";
+import { findElement } from "./pageElements.js";
 import * as sidePanel from "./sidePanel.js";
 
 const tickButtonElementId = "tick-button";   // the <button> in index.html, switched off until the first game is shown
-const tokenStorageKey = "gameToken";   // sessionStorage: one per tab, kept through a refresh
+
+let gameRequestCount = 0;
 
 start();
 
@@ -27,10 +29,7 @@ async function runTurn(): Promise<void> {
   setTickButtonEnabled(false);
   clearProblems();
   try {
-    const token: string | null = sessionStorage.getItem(tokenStorageKey);
-    if (token === null) throw new Error("there is no game to run a turn on: reload the page");
-    const tickRan: boolean = await runTick(token);
-    if (!tickRan) throw new Error("this game has expired: reload the page to start a new one");
+    await runTick();
     await showCurrentGame();
   } catch (error) {
     reportError(error);
@@ -38,25 +37,17 @@ async function runTurn(): Promise<void> {
   setTickButtonEnabled(true);
 }
 
-async function showCurrentGame(): Promise<void> {
+// also called once an action is done
+export async function showCurrentGame(): Promise<void> {
+  gameRequestCount++;
+  const requestNumber: number = gameRequestCount;
   const game: Game = await fetchCurrentGame();
+  // an action and a turn can each ask for the game at the same time: an older answer must not replace a newer one
+  const isOutdated = requestNumber !== gameRequestCount;
+  if (isOutdated) return;
   updateMap(game);
   sidePanel.showGame(game);
   debugPanel.showGame(game);
-}
-
-// the tab's game, or a new one when the tab has none yet or its game has expired
-async function fetchCurrentGame(): Promise<Game> {
-  const storedToken: string | null = sessionStorage.getItem(tokenStorageKey);
-  if (storedToken !== null) {
-    const storedGame: Game | null = await fetchGame(storedToken);
-    if (storedGame !== null) return storedGame;
-  }
-  const newToken: string = await createGame();
-  sessionStorage.setItem(tokenStorageKey, newToken);
-  const newGame: Game | null = await fetchGame(newToken);
-  if (newGame === null) throw new Error("the server lost the game it just created");
-  return newGame;
 }
 
 function setTickButtonEnabled(isEnabled: boolean): void {
@@ -64,6 +55,5 @@ function setTickButtonEnabled(isEnabled: boolean): void {
 }
 
 function reportError(error: unknown): void {
-  const message: string = error instanceof Error ? error.message : String(error);
-  reportProblem(message);
+  reportProblem(describeError(error));
 }

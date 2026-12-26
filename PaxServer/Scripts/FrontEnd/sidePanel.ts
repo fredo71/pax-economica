@@ -1,5 +1,5 @@
 import { Game } from "./game.js";
-import { findElement } from "./page.js";
+import { findElement } from "./pageElements.js";
 import * as entityPanel from "./showEntity.js";
 import * as provincePanel from "./showProvince.js";
 

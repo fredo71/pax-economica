@@ -9,6 +9,7 @@ public static class TickRunner
         List<Value> valuesToFill = nextGameState.GetValues();
         foreach (Value value in valuesToFill)
         {
+            if (value.IsChangeable) continue;
             // reads only previousGameState, so the order values are filled in never matters (§1)
             value.CalculatedValue = FormulaEvaluator.Evaluate(previousGameState, value);
         }

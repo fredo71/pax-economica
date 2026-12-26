@@ -1,9 +1,12 @@
+import { ActionPanel } from "./actionPanel.js";
 import { Entity, Game, Institution, Owner, Province, Value } from "./game.js";
-import { findElement } from "./page.js";
+import { cloneTemplate, findElement, findIn } from "./pageElements.js";
 import * as sidePanel from "./sidePanel.js";
 
 const panelElementId = "province-panel";   // the <aside> in index.html
 const entityListTitle = "Entities";
+
+const actionPanel = new ActionPanel("province-actions");
 
 let shownGame: Game | null = null;
 // an id, not a Province: each turn brings a new game, and the id finds the selected province's new figures in it
@@ -18,6 +21,7 @@ export function showGame(game: Game): void {
   if (isSameGame) return;
   shownGame = game;
   drawPanel();
+  showActions();
 }
 
 export function selectProvince(provinceId: string): void {
@@ -25,6 +29,7 @@ export function selectProvince(provinceId: string): void {
   if (isSameProvince) return;
   selectedProvinceId = provinceId;
   drawPanel();
+  showActions();
 }
 
 export function setInstitutionOpen(institutionName: string, isOpen: boolean): void {
@@ -39,6 +44,11 @@ export function setEntityListOpen(isOpen: boolean): void {
   if (isOpen === isEntityListOpen) return;
   isEntityListOpen = isOpen;
   drawPanel();
+}
+
+function showActions(): void {
+  const province: Province | null = findSelectedProvince();
+  if (province !== null) actionPanel.showHolder(province.path);
 }
 
 function drawPanel(): void {
@@ -143,17 +153,4 @@ function buildValueRow(value: Value): DocumentFragment {
   // the browser's own tooltip on hover; an empty description shows none. phones have no hover, so they never see it
   findIn(row, ".value-row").title = value.description;
   return row;
-}
-
-function cloneTemplate(templateId: string): DocumentFragment {
-  const template: HTMLElement = findElement(templateId);
-  if (!(template instanceof HTMLTemplateElement)) throw new Error(`#${templateId} is not a <template>`);
-  return template.content.cloneNode(true) as DocumentFragment;
-}
-
-// looks inside a fragment that isn't attached to the page yet, so findElement's getElementById can't reach it
-function findIn(fragment: DocumentFragment, selector: string): HTMLElement {
-  const element: Element | null = fragment.querySelector(selector);
-  if (!(element instanceof HTMLElement)) throw new Error(`template is missing an element matching "${selector}"`);
-  return element;
 }

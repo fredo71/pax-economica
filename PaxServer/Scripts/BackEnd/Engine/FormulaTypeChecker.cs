@@ -42,19 +42,27 @@ public static class FormulaTypeChecker
     // reads only declared types, never figures. empty when the formula is sound
     public static List<string> CheckFormula(Value value, GameState gameState)
     {
+        TypeScope scope = new(gameState, value, new Dictionary<string, FormulaType>());
+        return CheckFormula(scope);
+    }
+
+    // the same for a formula with names of its own, such as an action's parameters: they are the scope's locals
+    public static List<string> CheckFormula(TypeScope scope)
+    {
+        Value value = scope.Value;
         List<string> problems = [];
         FormulaType? declared = ReadDeclaredType(value.Type);
         if (declared == null) problems.Add($"{value.Path}: type \"{value.Type}\" is not supported yet");
+        if (value.IsChangeable) return problems;
 
         List<string> readingProblems = [];
-        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula, readingProblems);
+        SyntaxNode? tree = SyntaxTreeBuilder.BuildTree(value.Formula!, readingProblems);
         if (tree == null)
         {
             foreach (string readingProblem in readingProblems) problems.Add($"{value.Path}: \"{value.Formula}\" {readingProblem}");
             return problems;
         }
 
-        TypeScope scope = new(gameState, value, new Dictionary<string, FormulaType>());
         FormulaType? found = FindNodeType(tree, scope, problems);
         bool bothKnown = declared != null && found != null;
         if (bothKnown && !IsAssignable(found!, declared!))
